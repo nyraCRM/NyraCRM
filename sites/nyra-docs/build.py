@@ -14,6 +14,9 @@ def check_route_inventory():
         actual["/" + route.parent.relative_to(app).as_posix()] = set(
             re.findall(method_pattern, route.read_text(), re.MULTILINE)
         )
+    # Provider-specific routes are intentionally excluded from the public reference.
+    omitted = ['/api/webhooks/lemlist', '/api/lemlist/database', '/api/lemlist/lists', '/api/lemlist/unsubscribes', '/api/cron/lemlist-poll', '/api/admin/backfill-lead-organisations', '/api/admin/backfill-leads', '/api/admin/backfill-lemlist-call-completion', '/api/admin/backfill-lemlist-phone', '/api/admin/backfill-lemlist-queue', '/api/admin/fix-lemlist-lead-owner']
+    actual = {path: methods for path, methods in actual.items() if path not in omitted}
     inventory = (root / "content/api.html").read_text()
     documented = {
         path: set(methods.split(" / "))

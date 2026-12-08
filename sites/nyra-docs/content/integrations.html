@@ -4,9 +4,6 @@
 <h2 id="gojiberry">Gojiberry AI</h2>
 <p>Create separate lead-creation and reply webhooks in Gojiberry. Configure <code>GOJIBERRY_WEBHOOK_SECRET</code> and <code>GOJIBERRY_WEBHOOK_SECRET_REPLY</code> and use the matching event URLs in the <a href="hooks.html#provider-hooks">webhook reference</a>. Send one test event of each type. Check Outreach → Leads and the matched lead’s timeline. Check runtime logs if a reply cannot be matched.</p>
 
-<h2 id="lemlist">Lemlist</h2>
-<p>Set <code>LEMLIST_API_KEY</code> and open <strong>Admin → Integrations → Lemlist</strong>. Configure <code>LEMLIST_WEBHOOK_SECRET</code> and register the <a href="hooks.html#provider-hooks">Lemlist callback</a> for inbound activity. Use a test campaign to verify campaign visibility and a test reply or call event. Connected workspaces can also enable optional Lemlist tools in the <a href="mcp.html#mcp-lemlist">MCP catalog</a>.</p>
-
 <h2 id="microsoft">Microsoft</h2>
 <p>Register an Entra application and add your origin plus <code>/api/mailboxes/microsoft/callback</code> as a Web redirect URI. Configure delegated <code>Mail.Send</code>, <code>Mail.Read</code> and <code>User.Read</code>. Nyra also requests <code>offline_access</code>. Set <code>MS_CLIENT_ID</code>, <code>MS_CLIENT_SECRET</code> and optionally <code>MS_TENANT_ID</code>. Use <strong>Admin → Integrations → Microsoft → Manage</strong> to connect a mailbox and run a test sequence.</p>
 
