@@ -58,3 +58,7 @@ The UI and MCP share the GTM Engine data and workflow code. The Drizzle schema a
 - [Outreach sequencing](docs/outreach-engine.md)
 - [MCP server](docs/mcp-server.md)
 - [Provider integration and release notes](docs/release-notes.md)
+
+## License
+
+NyraCRM is licensed under the [Apache License 2.0](LICENSE). Third-party dependencies and assets remain subject to their own licenses.
