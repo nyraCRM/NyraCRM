@@ -1,6 +1,6 @@
 # Contributing to Nyra
 
-Start with the [local setup](README.md#local-testing). Use demo mode for layout changes and point database work at a disposable Postgres database. Use fictional records and your own test provider accounts when checking an integration.
+Start with the [local setup](README.md#quick-start). Use demo mode for layout changes and point database work at a disposable Postgres database. Use fictional records and your own test provider accounts when checking an integration.
 
 ## Check your change
 
@@ -24,7 +24,6 @@ Edit the HTML chapters in `sites/nyra-docs/content` and the OpenAPI definitions 
 
 ```sh
 python3 sites/nyra-docs/build.py
-python3 -m http.server 3229 --bind 127.0.0.1 --directory sites/nyra-docs/dist
 ```
 
-Review the affected page at [localhost:3229](http://127.0.0.1:3229/). Include regenerated output and note which features, providers and deployment paths you verified when submitting a change.
+The published documentation is available at [nyracrm.github.io/docs](https://nyracrm.github.io/docs/). Include regenerated output and note which features, providers and deployment paths you verified when submitting a change. The published site reflects the separate documentation repository; it does not automatically update from this repository.
