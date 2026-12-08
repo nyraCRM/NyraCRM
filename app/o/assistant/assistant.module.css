@@ -1,0 +1,15 @@
+.connection, .workflows, .records { margin-top: 20px; }
+.connectionBody, .promptBody { padding: 16px 18px; }
+.connectionBody p, .promptBody p { font-size: 14px; line-height: 1.55; margin: 0 0 12px; }
+.connectionBody p { max-width: 72ch; }
+.endpoint { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.endpoint code { overflow-wrap: anywhere; min-width: 0; }
+.workflows h2 { font-size: 20px; margin-bottom: 10px; }
+.promptGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.promptGrid article { display: flex; flex-direction: column; }
+.promptBody { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.promptBody button { margin-top: auto; }
+.records { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) {
+  .promptGrid { grid-template-columns: minmax(0, 1fr); }
+}

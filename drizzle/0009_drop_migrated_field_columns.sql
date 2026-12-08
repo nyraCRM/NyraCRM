@@ -1,0 +1,24 @@
+ALTER TABLE "accounts" DROP COLUMN "sector";--> statement-breakpoint
+ALTER TABLE "accounts" DROP COLUMN "hq";--> statement-breakpoint
+ALTER TABLE "accounts" DROP COLUMN "employees";--> statement-breakpoint
+ALTER TABLE "accounts" DROP COLUMN "fit_score";--> statement-breakpoint
+ALTER TABLE "contacts" DROP COLUMN "job_title";--> statement-breakpoint
+ALTER TABLE "contacts" DROP COLUMN "role";--> statement-breakpoint
+ALTER TABLE "contacts" DROP COLUMN "phone";--> statement-breakpoint
+ALTER TABLE "contacts" DROP COLUMN "linkedin";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "last_name";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "mobile_no";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "phone";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "organization";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "website";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "job_title";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "industry";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "territory";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "no_of_employees";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "annual_revenue";--> statement-breakpoint
+ALTER TABLE "leads" DROP COLUMN "linkedin";--> statement-breakpoint
+ALTER TABLE "opportunities" DROP COLUMN "expected_value";--> statement-breakpoint
+ALTER TABLE "opportunities" DROP COLUMN "probability";--> statement-breakpoint
+ALTER TABLE "opportunities" DROP COLUMN "currency";--> statement-breakpoint
+ALTER TABLE "opportunities" DROP COLUMN "expected_close_date";--> statement-breakpoint
+ALTER TABLE "opportunities" DROP COLUMN "closed_date";

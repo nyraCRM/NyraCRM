@@ -1,0 +1,64 @@
+<h2 id="inbound-hooks">Receive leads from a form or an app</h2>
+<p>Open <strong>Admin → Integrations → Webhooks → Inbound</strong>. Create a token for the sender, give it a default lead source, and copy the token into the sender’s secret store. Send one JSON object per request to your CRM host.</p>
+<pre><code>curl -X POST "$NYRA_URL/api/webhooks/lead?dryRun=1" \
+  -H "Authorization: Bearer $NYRA_LEAD_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"Ada","lastName":"Chen","email":"ada@example.com","company":"Example Co"}'</code></pre>
+<p>Inspect <code>fields</code> to see which input mapped to each CRM field and <code>ignored</code> to see what was dropped. Remove <code>?dryRun=1</code> to import. If a form service cannot set headers, it can send the token as <code>?token=…</code>. Keep the resulting URL private.</p>
+<details><summary>Accepted fields and aliases</summary>
+<p><code>firstName</code>, <code>lastName</code> and <code>email</code> are required. Use <code>source</code> to override the token’s default lead source. Optional fields are <code>company</code>, <code>job_title</code>, <code>phone</code> and <code>website</code>. Names are matched case-insensitively. For example, <code>organisation</code> maps to company and <code>surname</code> maps to last name. Unmapped keys are discarded.</p>
+<p><code>GET /api/webhooks/lead</code> returns each field’s label, required flag, and full list of accepted names. Use this to map inputs from your form builder.</p></details>
+<details><summary>Responses, duplicates and failed imports</summary>
+<p>A successful import returns <code>ok</code>, <code>source</code>, <code>fields</code>, <code>ignored</code> and <code>result</code>. Read <code>result.imported</code>, <code>result.skipped</code> and <code>result.errors</code>. An email already on a lead or contact is skipped, including on a later retry.</p>
+<p><code>400</code> means the body must be a single valid JSON object. <code>401</code> means the token is missing, revoked or invalid. <code>422</code> identifies missing mapped fields. Storage and import failures can return HTTP <code>200</code> with <code>ok: false</code>. Check the response body before marking a submission complete.</p></details>
+
+<h2 id="provider-hooks">Receive provider events</h2>
+<p>Register the relevant HTTPS URL on your CRM host with each connected provider. For the four endpoints under <code>/api/webhooks/</code> below, a GET checks availability and a POST delivers events. Read the JSON result even on HTTP 200. Individual events can be dropped or skipped.</p>
+<details><summary>Gojiberry · lead creation and replies</summary>
+<p>Register two destinations in Gojiberry, one per trigger. Append <code>?event=lead_created</code> or <code>?event=lead_reply</code> to <code>/api/webhooks/gojiberry</code>. Supply the trigger’s own secret via <code>X-Webhook-Token</code> or append <code>&amp;token=…</code>. Configure the matching server secrets as <code>GOJIBERRY_WEBHOOK_SECRET</code> and <code>GOJIBERRY_WEBHOOK_SECRET_REPLY</code>.</p>
+<p>Send a contact object or contact fields nested under <code>contact</code>. Nyra reads the contact ID, email, name, company, job title, profile URL, phone and other profile fields when supplied. Replies read <code>lastMessage</code>, then <code>intent</code> or <code>note</code>. Repeat deliveries with the same serialized payload share an activity key.</p>
+<pre><code>{"id":42,"firstName":"Ada","lastName":"Chen","email":"ada@example.com"}</code></pre></details>
+<details><summary>Lemlist · campaign activity</summary>
+<p>In <strong>Admin → Integrations → Lemlist</strong>, register the CRM webhook after setting <code>LEMLIST_WEBHOOK_SECRET</code>. The target is <code>/api/webhooks/lemlist</code>. A manual registration accepts <code>X-Webhook-Token</code> or <code>?token=…</code>.</p>
+<p>Send the provider’s original activity object or an array of activities. Nyra reads the activity ID and type, campaign, and available lead identifiers. First outgoing email, LinkedIn, WhatsApp, SMS and Aircall activity can create or match the lead. Activity IDs deduplicate timeline entries. Inspect each item in <code>results</code> for batch errors.</p></details>
+<details><summary>Traxio · LinkedIn messages</summary>
+<p>Point Traxio to <code>/api/webhooks/traxio</code> and configure <code>TRAXIO_WEBHOOK_SECRET</code> on the CRM. Traxio sends <code>X-Traxio-Signature: sha256=&lt;hex&gt;</code> using HMAC-SHA256 over the original request body.</p>
+<pre><code>{"id":"evt_example","event":"message.sent","prospect":{"name":"Ada Chen","linkedin_url":"https://www.linkedin.com/in/example"},"message":{"text":"Thanks for connecting."}}</code></pre>
+<p>Supply <code>id</code> and <code>prospect.linkedin_url</code>, plus <code>prospect.name</code> for a new lead. Nyra matches the LinkedIn URL and checks previously seen event IDs. Simultaneous copies can still produce duplicate activity.</p></details>
+<details><summary>Power Dialer · queue contacts and call outcomes</summary>
+<p>Send JSON to <code>/api/webhooks/dialer</code>. Supply <code>DIALER_WEBHOOK_SECRET</code> in <code>X-Webhook-Token</code> or <code>?token=…</code>. Queue sync accepts a <code>contacts</code> array with names, email, phone, company, title, LinkedIn URL, website and optional Lemlist identifiers. It returns counts for <code>created</code>, <code>matched</code> and <code>skipped</code>.</p>
+<pre><code>{"contacts":[{"firstName":"Ada","email":"ada@example.com","company":"Example Co"}]}</code></pre>
+<p>To log a call, send one outcome object with <code>callSid</code>, an email or phone to match the lead, and available <code>disposition</code>, <code>sentiment</code> and <code>notes</code>. The result reports <code>inserted</code> or <code>duplicate</code> and whether a lead or contact matched. Include the original call SID so a retry can be recognized.</p></details>
+<details><summary>Telnyx and Twilio · voice and messaging callbacks</summary>
+<p>Set the Telnyx voice application and inbound messaging webhook to <code>/api/telnyx/webhook</code>. Configure <code>TELNYX_PUBLIC_KEY</code>. Nyra verifies <code>Telnyx-Signature-Ed25519</code> over the timestamp, a pipe character and the raw body, with a five-minute tolerance. A missing key returns <code>503</code> and an invalid signature returns <code>401</code>. The handler processes message receipt and delivery, call initiation, machine detection and hangup.</p>
+<p>For Twilio, point the voice application at <code>/api/twilio/voice</code> and the inbound messaging webhook at <code>/api/twilio/sms</code>. Set <code>TWILIO_WEBHOOK_BASE_URL</code> to the public CRM origin so the URL used for signature checks matches Twilio’s. Twilio supplies form fields and <code>X-Twilio-Signature</code>. The API reference lists the separate recording notice, status, machine detection, conference and transcription callbacks.</p></details>
+
+<h2 id="outbound-hooks">Send CRM changes to your system</h2>
+<p>Open <strong>Admin → Integrations → Webhooks → Outbound</strong>. Name the destination, enter its HTTPS URL, choose the events your receiver needs, and save the signing secret. An empty selection subscribes to all eight events.</p>
+<ul><li><code>lead.created</code> and <code>lead.updated</code></li><li><code>account.created</code> and <code>account.updated</code></li><li><code>contact.created</code> and <code>contact.updated</code></li><li><code>opportunity.created</code> and <code>opportunity.updated</code></li></ul>
+<p>Nyra POSTs JSON with <code>X-Gtm-Event</code> and <code>X-Gtm-Signature</code> headers. The <code>id</code> identifies the CRM record. Use it to create or update the corresponding record in your system. This example shows selected fields.</p>
+<pre><code>{
+  "event": "lead.updated",
+  "occurredAt": "2026-10-15T09:12:44.102Z",
+  "id": "9867aa35-fcc4-4560-adc3-4ffd5dd4f12d",
+  "data": {
+    "id": "9867aa35-fcc4-4560-adc3-4ffd5dd4f12d",
+    "firstName": "Ada",
+    "email": "ada@example.com",
+    "status": "Working",
+    "source": "Website form"
+  }
+}</code></pre>
+<p><code>data</code> carries the record snapshot. Leads include status and source labels, and opportunities include the stage label. If the row cannot be fetched, <code>data</code> is <code>null</code>.</p>
+<details><summary>Verify a delivery signature in Node.js</summary>
+<p>Read the raw request bytes before parsing JSON. Compute HMAC-SHA256 using the complete signing secret and compare the digest with the hex signature header. Reject the request if the check fails.</p>
+<pre><code>import { createHmac, timingSafeEqual } from "node:crypto";
+
+function validDelivery(rawBody, signature, secret) {
+  if (!secret || !/^[0-9a-f]{64}$/.test(signature ?? "")) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest();
+  return timingSafeEqual(expected, Buffer.from(signature, "hex"));
+}</code></pre></details>
+<details><summary>Test a receiver and recover a missed delivery</summary>
+<p><strong>Send test</strong> delivers a real <code>lead.updated</code> event containing the most recently created lead to every active matching subscription. A lead must exist. Check the last-delivery column for the HTTP status or error.</p>
+<p>Return a 2xx response within five seconds. Nyra attempts each delivery once and keeps only the latest status per subscription. After downtime, reconcile missed changes against CRM records. Deletes, some bulk operations and maintenance backfills do not emit events.</p></details>

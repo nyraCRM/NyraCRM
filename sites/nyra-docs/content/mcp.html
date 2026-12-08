@@ -1,0 +1,597 @@
+<h2>Model Context Protocol</h2>
+<p>Connect an agent to Nyra to find leads, inspect calls, manage workflow rules or enroll leads in native sequences. Use the remote endpoint for a hosted workspace or launch the local server from a CRM checkout.</p>
+<h3 id="mcp-connect">Get your endpoint and key</h3>
+<ol>
+<li>Open <strong>Admin → Integrations → Nyra → Manage keys</strong>. Choose <strong>New key</strong>, select an active user, and start with the <strong>read</strong> scope. Save the key in your agent’s credential store when Nyra displays it.</li>
+<li>Use <code>https://crm.example.com/api/mcp</code> as the endpoint, replacing the example origin with your CRM origin. Remote agents must be able to reach it over HTTPS.</li>
+<li>After connecting, ask <q>Use Nyra’s <code>list_lead_statuses</code> tool and show the results.</q> You should see the statuses from your workspace. Create a separate key for each agent so you can revoke access independently.</li>
+</ol>
+<h3 id="mcp-agents">Choose your agent</h3>
+<table><thead><tr><th>Agent</th><th>Connection</th></tr></thead><tbody>
+<tr><td><a href="#mcp-grok">Grok Build</a></td><td>Streamable HTTP with a bearer header</td></tr>
+<tr><td><a href="#mcp-chatgpt">ChatGPT</a></td><td>ChatGPT web needs an OAuth integration. The OpenAI Responses API and Codex provide alternative paths.</td></tr>
+<tr><td><a href="#mcp-claude">Claude</a></td><td>Custom connector with <code>x-api-key</code> or Claude Code with a bearer header</td></tr>
+<tr><td><a href="#mcp-muse">Muse Code</a></td><td>Streamable HTTP with an environment-backed bearer header</td></tr>
+<tr><td><a href="#mcp-hermes">Hermes Agent</a></td><td>Streamable HTTP with a bearer header in its YAML configuration</td></tr>
+</tbody></table>
+
+<h3 id="mcp-grok">Grok Build</h3>
+<ol><li>Open or create your personal <code>~/.cursor/mcp.json</code>, the global MCP configuration location documented for Grok Build. Merge the Nyra entry into <code>mcpServers</code>.</li>
+<li>Replace the origin and substitute your Nyra key locally. Keep the key out of shared project files.</li>
+<li>Restart Grok Build. Open <strong>Customize → MCPs</strong>, confirm Nyra is enabled, then run the lead-status check.</li></ol>
+<pre><code>{
+  "mcpServers": {
+    "nyra": {
+      "url": "https://crm.example.com/api/mcp",
+      "headers": { "Authorization": "Bearer YOUR_NYRA_KEY" }
+    }
+  }
+}</code></pre>
+<p><a href="https://grok.com/help/customization/mcp">Grok Build MCP documentation</a></p>
+
+<h3 id="mcp-chatgpt">ChatGPT and OpenAI</h3>
+<p><strong>ChatGPT web.</strong> Custom apps cannot send Nyra’s static key. Connecting from the ChatGPT web app requires an OAuth-capable MCP gateway or OAuth support in Nyra. Nyra’s current MCP endpoint requires a key and has no built-in MCP OAuth flow. <a href="https://developers.openai.com/plugins/build/auth">ChatGPT app authentication</a></p>
+<details><summary>Connect a programmatic OpenAI agent</summary>
+<p>With the OpenAI Responses API, configure a remote MCP tool on the server side. Set <code>OPENAI_API_KEY</code> for the model API, <code>OPENAI_MODEL</code> to a model available in your account that supports remote MCP, and <code>NYRA_MCP_KEY</code> to your read key. The <code>authorization</code> field takes the raw token. The API sends it as a bearer header to the MCP server.</p>
+<pre><code>import os
+from openai import OpenAI
+
+client = OpenAI()
+model = os.environ["OPENAI_MODEL"]
+nyra = {
+    "type": "mcp",
+    "server_label": "nyra",
+    "server_url": "https://crm.example.com/api/mcp",
+    "authorization": os.environ["NYRA_MCP_KEY"],
+    "allowed_tools": ["list_lead_statuses"],
+    "require_approval": "always",
+}
+response = client.responses.create(
+    model=model,
+    input="Use Nyra to list the available lead statuses.",
+    tools=[nyra],
+)
+for item in response.output:
+    if item.type == "mcp_approval_request":
+        print(response.id, item.id, item.name, item.arguments)</code></pre>
+<p>Install the OpenAI Python SDK before running the example. Review the tool and arguments it prints. Then approve the specific read request using the returned IDs.</p>
+<pre><code>result = client.responses.create(
+    model=model,
+    previous_response_id="REPLACE_WITH_RESPONSE_ID",
+    input=[{
+        "type": "mcp_approval_response",
+        "approval_request_id": "REPLACE_WITH_APPROVAL_REQUEST_ID",
+        "approve": True,
+    }],
+    tools=[nyra],
+)
+print(result.output_text)</code></pre>
+<p><a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp">OpenAI Responses API MCP setup and approvals</a></p>
+</details>
+<details><summary>Connect Codex directly</summary>
+<p>Set <code>NYRA_MCP_KEY</code> in the environment that launches Codex. Add this entry to <code>~/.codex/config.toml</code>, restart Codex, and run the lead-status check.</p>
+<pre><code>[mcp_servers.nyra]
+url = "https://crm.example.com/api/mcp"
+bearer_token_env_var = "NYRA_MCP_KEY"</code></pre>
+<p><a href="https://learn.chatgpt.com/docs/extend/mcp">Codex MCP configuration</a></p>
+</details>
+
+<h3 id="mcp-claude">Claude</h3>
+<ol><li>In Claude, open <strong>Customize → Connectors → Add custom connector</strong>. For a team-wide connector, go through your organization’s connector admin settings.</li>
+<li>Name it Nyra and enter your deployment’s <code>/api/mcp</code> URL.</li>
+<li>Choose <strong>No sign in</strong> for the OAuth sign-in step. Under <strong>Request headers</strong>, add <code>x-api-key</code> and enter the bare Nyra key. This header authenticates Claude’s requests.</li>
+<li>Enable Nyra in the conversation and run the lead-status check. A shared connector’s calls use the Nyra user assigned to its key.</li></ol>
+<p><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude custom connector setup</a></p>
+<details><summary>Connect Claude Code</summary>
+<pre><code>claude mcp add --transport http --scope user nyra \
+  https://crm.example.com/api/mcp \
+  --header "Authorization: Bearer $NYRA_MCP_KEY"</code></pre>
+<p>Load <code>NYRA_MCP_KEY</code> into your shell from your secret store first. Claude Code saves the expanded header in its personal configuration. In Claude Code, use <code>/mcp</code> to check Nyra, then run the lead-status check. <a href="https://code.claude.com/docs/en/mcp">Claude Code MCP setup</a></p>
+</details>
+
+<h3 id="mcp-muse">Muse Code</h3>
+<ol><li>Load <code>NYRA_MCP_KEY</code> into the environment that starts Muse Code.</li>
+<li>Merge this entry into <code>~/.config/muse/settings.json</code>. Use a Muse Code release that supports header environment-variable expansion.</li>
+<li>Start a new Muse Code session and use <code>/mcp</code> to confirm the tools are available. Run the lead-status check.</li></ol>
+<pre><code>{
+  "mcp_servers": {
+    "nyra": {
+      "transport": "streamable_http",
+      "url": "https://crm.example.com/api/mcp",
+      "headers": { "Authorization": "Bearer ${NYRA_MCP_KEY}" }
+    }
+  }
+}</code></pre>
+<p><a href="https://dev.meta.ai/docs/muse-code/extending?project_id=1661600634933790&amp;team_id=2096920474558192">Muse Code MCP configuration</a></p>
+
+<h3 id="mcp-hermes">Hermes Agent</h3>
+<ol><li>Open the active Hermes profile’s <code>config.yaml</code>, normally <code>~/.hermes/config.yaml</code>. Merge Nyra under <code>mcp_servers</code>.</li>
+<li>Replace the example endpoint and key in your private configuration. Restart Hermes Agent to discover the tools.</li>
+<li>Run the lead-status check in a new session.</li></ol>
+<pre><code>mcp_servers:
+  nyra:
+    url: "https://crm.example.com/api/mcp"
+    headers:
+      Authorization: "Bearer YOUR_NYRA_KEY"</code></pre>
+<p><a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/mcp.md">Hermes Agent MCP configuration</a></p>
+
+<h3 id="mcp-other">Connect another MCP client</h3>
+<p>Choose <strong>Streamable HTTP</strong> and set the full <code>/api/mcp</code> URL. Use <code>Authorization: Bearer YOUR_NYRA_KEY</code> or <code>X-API-Key: YOUR_NYRA_KEY</code>. Nyra uses stateless HTTP and returns JSON to MCP POST requests. An agent that can launch a local command can also use the stdio server below.</p>
+<h3 id="mcp-local">Run locally over stdio</h3>
+<p>Start the client in the CRM project directory with dependencies installed. Set <code>DATABASE_URL</code> in <code>.env.local</code> and supply the email of an active Nyra user for <code>MCP_ACTOR_EMAIL</code>. The subprocess uses the configured database directly.</p>
+<pre><code>{
+  "mcpServers": {
+    "nyra-local": {
+      "command": "node_modules/.bin/tsx",
+      "args": [
+        "--tsconfig", "scripts/tsconfig.scripts.json",
+        "scripts/mcp-server.ts"
+      ],
+      "env": { "MCP_ACTOR_EMAIL": "agent@example.com" }
+    }
+  }
+}</code></pre>
+<p>Local stdio registers the write toolset and applies the actor’s permissions when a tool runs. Use <code>npm run --silent mcp</code> from the project directory to check server startup.</p>
+<h3 id="mcp-permissions">Scopes and permissions</h3>
+<p>A read key exposes lookup tools. A write key also exposes mutations, subject to the assigned user’s current role. Members can create leads and edit permitted records. Reassignment requires Manager access. Lead deletion and workflow-rule changes require Admin access. Restricted custom fields follow the user’s role. Revoke a key under <strong>Manage keys</strong> to end access immediately.</p>
+<p>An HTTP <code>401</code> means the key is missing, invalid, revoked or belongs to an inactive user. A <code>503</code> with “no database connected” means the server needs a database connection. If a tool is absent, check the key scope and the provider connection, then refresh the client’s tool list.</p>
+<h3 id="mcp-object-access">Read CRM objects and fields</h3>
+<p>In <strong>Admin → Agents → Manage MCP access</strong>, choose a minimum role for Read, Write (create), Edit, and Delete. Each action can be disabled. New object types appear as Needs review and remain unavailable to agents until an admin saves all four choices. Field overrides and existing custom-field restrictions apply as well. Changes need a write key and a supported tool.</p>
+<ol><li>Use <code>list_crm_objects</code> to see the business objects available to your key.</li>
+<li>Use <code>describe_crm_object</code> with an object name to discover its visible fields. Defined and imported custom fields use <code>custom.&lt;key&gt;</code>.</li>
+<li>Use <code>list_crm_records</code> to read authorized fields. Choose the fields you need, filter on relationship IDs, and use <code>next_offset</code> to get the next page.</li></ol>
+<pre><code>{
+  "object": "opportunities",
+  "fields": ["id", "name", "accountId", "nextStep"],
+  "filters": [{ "field": "id", "equals": "OPPORTUNITY_ID" }]
+}</code></pre>
+<p>The object tools provide reads. Run approved changes through the specialized write tools. Authentication secrets and raw provider payloads are excluded.</p>
+<h3 id="mcp-research">Research a lead</h3>
+<p>Open a lead in Nyra and copy the research prompt. A connected assistant can read the lead and its activity, research with sources it can access, and show its proposed findings for review. After approval, a write-scoped key can call <code>save_lead_research</code>. Each finding needs a source URL or an activity ID belonging to the lead. Nyra saves the brief to the lead timeline and attributes it to the connected user. Use <code>list_lead_research</code> to read saved briefs.</p>
+<p>The assistant supplies research and performs the source checks. Nyra stores the provided references for review and does not independently verify them.</p>
+<h3 id="mcp-first-call">Find a lead</h3>
+<p>After initialization, a client can send this JSON-RPC request. The result contains a text content block with matching lead records. Use the returned ID for later changes. To filter on a custom field, first discover its key with <code>list_lead_fields</code>.</p>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "find_leads",
+    "arguments": { "query": "ada@example.com", "limit": 5 }
+  }
+}</code></pre>
+<h3 id="mcp-tools">Workspace tools</h3>
+<p>These 31 tools are built into Nyra. Expand a tool for its key scope and input parameters.</p>
+<p>Start a rep workflow with the tools below. Use the same key in your preferred assistant.</p>
+<details id="mcp-tool-list_my_tasks"><summary><code>list_my_tasks</code> · List my CRM tasks</summary><p>Open tasks assigned to the connected user, sorted by due date. Use <code>done</code> for completed tasks. <code>limit</code> defaults to 20 and <code>offset</code> to 0. Use <code>next_offset</code> to fetch more.</p><p>Key scope · Read</p></details>
+<details id="mcp-tool-list_my_opportunities"><summary><code>list_my_opportunities</code> · List my opportunities</summary><p>Opportunities owned by the connected user, with account, stage, next step, expected close date and the workspace currency. Set <code>include_closed</code> to include closed deals. <code>limit</code> defaults to 20 and <code>offset</code> to 0.</p><p>Key scope · Read</p></details>
+<details id="mcp-tool-get_lead_activity"><summary><code>get_lead_activity</code> · Read a lead’s recent activity</summary><p>Pass <code>lead_id</code> from <code>find_leads</code>. Supply <code>include_content</code> to include up to 2,000 characters of each message or note. <code>limit</code> defaults to 20 and <code>offset</code> to 0.</p><p>Key scope · Read</p></details>
+<details id="mcp-tool-create_follow_up_task"><summary><code>create_follow_up_task</code> · Create my follow-up task</summary><p>Pass a <code>title</code> and optionally a <code>lead_id</code> and <code>due_at</code>. Use an ISO 8601 timestamp with a time zone. The task is assigned to the connected user. Requires Member or higher.</p><p>Key scope · Write</p></details>
+<details id="mcp-tool-complete_my_task"><summary><code>complete_my_task</code> · Complete my CRM task</summary><p>Pass a <code>task_id</code> returned by <code>list_my_tasks</code>. Only the assigned user can complete this task through the tool. Requires Member or higher.</p><p>Key scope · Write</p></details>
+<details id="mcp-tool-add_lead"><summary><code>add_lead</code> · Add lead</summary>
+<p>Create a lead. Warns instead of creating a duplicate when the email already exists.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>first_name</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>email</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>status</code></dt><dd><code>string</code> · Optional<br>Status label; defaults to the pipeline&#x27;s Open status</dd>
+<dt><code>source</code></dt><dd><code>string</code> · Optional<br>Lead source label; created if new</dd>
+<dt><code>verified_phone</code></dt><dd><code>string</code> · Optional<br>Normalized to E.164 on write</dd>
+<dt><code>custom_fields</code></dt><dd><code>object</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-create_rule"><summary><code>create_rule</code> · Create automation rule</summary>
+<p>Create a workflow rule. status_reached fires when a record reaches to_status; no_activity fires on a schedule after trigger_config.days; field_condition fires on save when conditions match.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>name</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>entity_type</code></dt><dd><code>lead | opportunity | account | contact</code> · Required</dd>
+<dt><code>message</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>trigger_type</code></dt><dd><code>status_reached | no_activity | field_condition</code> · Optional · Default <code>&quot;status_reached&quot;</code></dd>
+<dt><code>to_status</code></dt><dd><code>string</code> · Optional<br>Required when trigger_type is status_reached</dd>
+<dt><code>trigger_config</code></dt><dd><code>object</code> · Optional<br>no_activity takes { days: number }</dd>
+<dt><code>conditions</code></dt><dd><code>object</code> · Optional<br>Condition group; required and non-empty for field_condition</dd>
+<dt><code>action_type</code></dt><dd><code>notify_owner | create_task | update_field | set_status | disqualify</code> · Optional · Default <code>&quot;notify_owner&quot;</code></dd>
+<dt><code>action_config</code></dt><dd><code>object</code> · Optional<br>create_task {dueInDays} · update_field {key,value} · set_status {status} · disqualify {category,reason}</dd>
+<dt><code>enabled</code></dt><dd><code>boolean</code> · Optional · Default <code>true</code></dd>
+</dl>
+</details>
+<details id="mcp-tool-delete_lead"><summary><code>delete_lead</code> · Delete lead</summary>
+<p>Soft-delete a lead: it stops appearing everywhere in the app but the row and its call/dial history are kept. There is no restore tool — reversible only by a direct DB update.</p><p><strong>Key scope</strong> · Write only · Destructive action</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>uuid</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-delete_rule"><summary><code>delete_rule</code> · Delete automation rule</summary>
+<p>Permanently delete a workflow rule. Prefer update_rule with enabled:false to pause one.</p><p><strong>Key scope</strong> · Write only · Destructive action</p>
+<dl>
+<dt><code>rule_id</code></dt><dd><code>uuid</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-disqualify_lead"><summary><code>disqualify_lead</code> · Disqualify lead</summary>
+<p>Disqualify a lead with a category/reason from list_disqualify_reasons. No-ops on an already-disqualified or converted lead.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>uuid</code> · Required</dd>
+<dt><code>category</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>reason</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-enroll_in_engine_sequence"><summary><code>enroll_in_engine_sequence</code> · Enrol leads in a GTM Engine sequence</summary>
+<p>Puts leads into a GTM Engine sequence; its steps then go out from the sequence&#x27;s mailboxes (real emails/texts). Skips leads that are Do Not Contact, unsubscribed/bounced, already in a sequence, or in an external campaign (unless allow_external_campaign). Needs the Member role.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>sequence_id</code></dt><dd><code>uuid</code> · Required</dd>
+<dt><code>lead_ids</code></dt><dd><code>uuid[]</code> · Required</dd>
+<dt><code>allow_external_campaign</code></dt><dd><code>boolean</code> · Optional</dd>
+<dt><code>allow_lemlist</code></dt><dd><code>boolean</code> · Optional<br>Deprecated alias for allow_external_campaign</dd>
+</dl>
+</details>
+<details id="mcp-tool-find_leads"><summary><code>find_leads</code> · Find leads</summary>
+<p>Search non-deleted leads. Returns every lead field (built-in columns, status/source/owner labels, and all custom fields) and lead ids — call this before any tool that takes a lead_id. <code>filters</code> can target any field from list_lead_fields, including custom fields added later.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>query</code></dt><dd><code>string</code> · Optional<br>Matches first name or email (substring, case-insensitive)</dd>
+<dt><code>status</code></dt><dd><code>string</code> · Optional<br>Exact status label, e.g. Open / Working</dd>
+<dt><code>source</code></dt><dd><code>string</code> · Optional<br>Lead source label, case-insensitive, e.g. Traxio / Lemlist</dd>
+<dt><code>filters</code></dt><dd><code>{ field, op, value }[]</code> · Optional<br>ANDed together. Text matching is case-insensitive.</dd>
+<dt><code>limit</code></dt><dd><code>integer</code> · Optional · Default <code>25</code></dd>
+</dl>
+</details>
+<details id="mcp-tool-get_call_transcript"><summary><code>get_call_transcript</code> · Get call transcript</summary>
+<p>Live transcription of a dialer call (Rep/Lead lines), by the call_sid from list_calls.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>call_sid</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_engine_sequence"><summary><code>get_engine_sequence</code> · Get a GTM Engine sequence</summary>
+<p>A GTM Engine sequence&#x27;s settings (time zone, sending window and days, stop-on-reply, tracking) and its steps in order (type, delay in days, subject/body with {{variables}}, A/B variant), with sent/opened/clicked/replied counts per step.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>sequence_id</code></dt><dd><code>uuid</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_lead_engine_sequences"><summary><code>get_lead_engine_sequences</code> · Get a lead&#x27;s GTM Engine sequences</summary>
+<p>Every GTM Engine sequence a lead has been in: status (active, paused, completed, replied, bounced, unsubscribed, stopped, failed), next step and when it&#x27;s due, and why it stopped.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>uuid</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-list_calls"><summary><code>list_calls</code> · List call activity</summary>
+<p>Call log, newest first: outcome, disposition, sentiment, notes, source and call_sid. Pass a call_sid to get_call_transcript for the transcript. For an exact window pass from/to (ISO 8601, e.g. 2026-10-19T00:00:00-04:00 to 2026-10-20T00:00:00-04:00 for one Toronto day); when has_more is true, call again with offset = next_offset until it is false. source=dialer returns native dialer calls.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>uuid</code> · Optional<br>Only calls with this lead (from find_leads)</dd>
+<dt><code>since_days</code></dt><dd><code>integer</code> · Optional · Default <code>30</code><br>Ignored when from is set</dd>
+<dt><code>from</code></dt><dd><code>string</code> · Optional<br>Inclusive start, ISO 8601</dd>
+<dt><code>to</code></dt><dd><code>string</code> · Optional<br>Exclusive end, ISO 8601</dd>
+<dt><code>source</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>limit</code></dt><dd><code>integer</code> · Optional · Default <code>50</code></dd>
+<dt><code>offset</code></dt><dd><code>integer</code> · Optional · Default <code>0</code></dd>
+</dl>
+</details>
+<details id="mcp-tool-list_disqualify_reasons"><summary><code>list_disqualify_reasons</code> · List disqualify reasons</summary>
+<p>Valid category/reason pairs accepted by disqualify_lead.</p><p><strong>Key scope</strong> · Read or write</p>
+<p>This tool takes no parameters. Send <code>{}</code> as the arguments.</p>
+</details>
+<details id="mcp-tool-list_engine_sequences"><summary><code>list_engine_sequences</code> · List GTM Engine sequences</summary>
+<p>Sequences run by GTM Engine itself: id, name, status (draft/active/paused), and how many leads are in each by enrolment status.</p><p><strong>Key scope</strong> · Read or write</p>
+<p>This tool takes no parameters. Send <code>{}</code> as the arguments.</p>
+</details>
+<details id="mcp-tool-list_lead_fields"><summary><code>list_lead_fields</code> · List lead fields</summary>
+<p>Every field find_leads returns and can filter on: built-in columns, status/source/owner labels, admin-defined custom fields, and custom keys present in data but not yet defined. Read live, so new fields appear automatically.</p><p><strong>Key scope</strong> · Read or write</p>
+<p>This tool takes no parameters. Send <code>{}</code> as the arguments.</p>
+</details>
+<details id="mcp-tool-list_lead_statuses"><summary><code>list_lead_statuses</code> · List lead statuses</summary>
+<p>Valid lead status labels, in pipeline order.</p><p><strong>Key scope</strong> · Read or write</p>
+<p>This tool takes no parameters. Send <code>{}</code> as the arguments.</p>
+</details>
+<details id="mcp-tool-list_rules"><summary><code>list_rules</code> · List automation rules</summary>
+<p>All workflow rules with their triggers, conditions and actions.</p><p><strong>Key scope</strong> · Read or write</p>
+<p>This tool takes no parameters. Send <code>{}</code> as the arguments.</p>
+</details>
+<details id="mcp-tool-reassign_leads"><summary><code>reassign_leads</code> · Reassign lead owner</summary>
+<p>Bulk-reassign the owner of specific leads. Pass explicit lead ids from find_leads.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>lead_ids</code></dt><dd><code>uuid[]</code> · Required</dd>
+<dt><code>new_owner_email</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-set_lead_status"><summary><code>set_lead_status</code> · Move lead to a status</summary>
+<p>Move a lead to another pipeline status, writing a status-change audit entry. The move leads between stages tool.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>uuid</code> · Required</dd>
+<dt><code>status</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-stop_engine_enrollment"><summary><code>stop_engine_enrollment</code> · Stop or pause a lead&#x27;s GTM Engine sequence</summary>
+<p>Stops (for good) or pauses a lead&#x27;s enrolment in a GTM Engine sequence. Enrolment ids come from get_lead_engine_sequences.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>enrollment_id</code></dt><dd><code>uuid</code> · Required</dd>
+<dt><code>action</code></dt><dd><code>stop | pause</code> · Optional · Default <code>&quot;stop&quot;</code></dd>
+</dl>
+</details>
+<details id="mcp-tool-update_lead"><summary><code>update_lead</code> · Update lead</summary>
+<p>Edit a lead&#x27;s fields. Omitted fields are left untouched; custom_fields merges into the existing values.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>uuid</code> · Required</dd>
+<dt><code>first_name</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>email</code></dt><dd><code>[&#x27;string&#x27;, &#x27;null&#x27;]</code> · Optional</dd>
+<dt><code>status</code></dt><dd><code>string</code> · Optional<br>Status label — prefer set_lead_status, which writes an audit trail</dd>
+<dt><code>source</code></dt><dd><code>[&#x27;string&#x27;, &#x27;null&#x27;]</code> · Optional</dd>
+<dt><code>verified_phone</code></dt><dd><code>[&#x27;string&#x27;, &#x27;null&#x27;]</code> · Optional</dd>
+<dt><code>do_not_contact</code></dt><dd><code>boolean</code> · Optional<br>Setting true also blacklists the lead&#x27;s phone and is not reversible by setting it back to false</dd>
+<dt><code>custom_fields</code></dt><dd><code>object</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-update_rule"><summary><code>update_rule</code> · Update automation rule</summary>
+<p>Change fields on an existing rule. Omitted fields are left untouched. Use enabled:false to pause a rule instead of deleting it.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>rule_id</code></dt><dd><code>uuid</code> · Required</dd>
+<dt><code>name</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>entity_type</code></dt><dd><code>lead | opportunity | account | contact</code> · Optional</dd>
+<dt><code>message</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>trigger_type</code></dt><dd><code>status_reached | no_activity | field_condition</code> · Optional</dd>
+<dt><code>to_status</code></dt><dd><code>string</code> · Optional<br>Required when trigger_type is status_reached</dd>
+<dt><code>trigger_config</code></dt><dd><code>object</code> · Optional<br>no_activity takes { days: number }</dd>
+<dt><code>conditions</code></dt><dd><code>object</code> · Optional<br>Condition group; required and non-empty for field_condition</dd>
+<dt><code>action_type</code></dt><dd><code>notify_owner | create_task | update_field | set_status | disqualify</code> · Optional</dd>
+<dt><code>action_config</code></dt><dd><code>object</code> · Optional<br>create_task {dueInDays} · update_field {key,value} · set_status {status} · disqualify {category,reason}</dd>
+<dt><code>enabled</code></dt><dd><code>boolean</code> · Optional</dd>
+</dl>
+</details>
+<h3 id="mcp-lemlist">Optional Lemlist tools</h3>
+<p>Connecting Lemlist adds these 32 tools to the workspace. A key’s scope and the assigned user’s role determine which actions it can take.</p>
+<details id="mcp-tool-add_lemlist_note"><summary><code>add_lemlist_note</code> · Add a note in Lemlist</summary>
+<p>Adds a note to a lemlist contact (ctc_… or email) or company (cpn_…).</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>id_or_email</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>note</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-add_sequence_step"><summary><code>add_sequence_step</code> · Add a step to a Lemlist sequence</summary>
+<p>Appends a step (email, LinkedIn, WhatsApp, SMS, call, manual task, condition…) to a sequence. Use main_sequence_id from get_campaign_sequence, or a branch&#x27;s sequence id.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>sequence_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>type</code></dt><dd><code>email | linkedinInvite | linkedinSend | linkedinVisit | linkedinInMail | linkedinVoiceNote | linkedinFollow | linkedinLikeLastPost | linkedinCommentLastPost | linkedinEndorse | linkedinWithdrawInvitation | whatsappMessage | sms | phone | manual | api | sendToAnotherCampaign | conditional</code> · Required</dd>
+<dt><code>delay</code></dt><dd><code>integer</code> · Optional<br>Days after the previous step</dd>
+<dt><code>subject</code></dt><dd><code>string</code> · Optional<br>email / linkedinInMail</dd>
+<dt><code>message</code></dt><dd><code>string</code> · Optional<br>Step body; HTML for email. {{firstName}}-style variables work</dd>
+<dt><code>altMessage</code></dt><dd><code>string</code> · Optional<br>LinkedIn invite: Premium note; LinkedIn message/voice note: out-of-network note</dd>
+<dt><code>title</code></dt><dd><code>string</code> · Optional<br>manual steps</dd>
+<dt><code>conditionKey</code></dt><dd><code>hasEmailAddress | hasLinkedinUrl | hasPhoneNumber | customLeadInfo | hasScore | emailsOpened | emailsClicked | emailsUnsubscribed | meetingBooked | linkedinInviteAccepted | linkedinOpened | aircallDone | linkedinNetworkCheck | hasWhatsappAccount</code> · Optional<br>conditional steps</dd>
+<dt><code>delayType</code></dt><dd><code>within | waitUntil</code> · Optional</dd>
+<dt><code>customField</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>customOperator</code></dt><dd><code>equal | contains | empty | notEmpty</code> · Optional</dd>
+<dt><code>customValue</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-check_lemlist_unsubscribe"><summary><code>check_lemlist_unsubscribe</code> · Is this on Lemlist&#x27;s unsubscribe list?</summary>
+<p>Checks an email, domain, LinkedIn URL or phone number against lemlist&#x27;s team-wide unsubscribe list, and says why it&#x27;s there.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>value</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-complete_lemlist_task"><summary><code>complete_lemlist_task</code> · Complete or reschedule a Lemlist task</summary>
+<p>Marks a Lemlist task done, or moves its due date.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>task_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>done</code></dt><dd><code>boolean</code> · Optional</dd>
+<dt><code>due_date</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-create_campaign"><summary><code>create_campaign</code> · Create a Lemlist campaign</summary>
+<p>Creates a draft campaign with an empty sequence and a default schedule. Nothing sends until steps and leads are added and it is started.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>name</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>timezone</code></dt><dd><code>string</code> · Optional<br>IANA timezone for the default schedule, e.g. Europe/London</dd>
+</dl>
+</details>
+<details id="mcp-tool-create_lemlist_task"><summary><code>create_lemlist_task</code> · Create a Lemlist task</summary>
+<p>Adds a task to Lemlist&#x27;s task list for a lemlist lead (lea_…), contact (ctc_…) or company (cpn_…, manual tasks only).</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>type</code></dt><dd><code>manual | phone | email | linkedin | whatsapp</code> · Required</dd>
+<dt><code>record_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>assigned_to</code></dt><dd><code>string</code> · Required<br>lemlist user id</dd>
+<dt><code>due_date</code></dt><dd><code>string</code> · Required<br>ISO 8601</dd>
+<dt><code>title</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>message</code></dt><dd><code>string</code> · Optional<br>Instructions</dd>
+<dt><code>draft_subject</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>draft_content</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-duplicate_campaign"><summary><code>duplicate_campaign</code> · Duplicate a Lemlist campaign</summary>
+<p>Copies a campaign&#x27;s steps, schedules and templates (not CRM settings or leads) into a new draft.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>name</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-enrich_person"><summary><code>enrich_person</code> · Find a person&#x27;s email or phone with Lemlist</summary>
+<p>Starts a lemlist enrichment — spends lemlist credits whether or not it finds anything. Needs a Manager key. Phone needs a LinkedIn URL; email needs a LinkedIn URL or name + company name + domain. Poll get_enrichment with the returned id.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>find</code></dt><dd><code>find_email | find_phone | verify | linkedin_enrichment[]</code> · Required</dd>
+<dt><code>linkedin_url</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>email</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>first_name</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>last_name</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>company_name</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>company_domain</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_campaign"><summary><code>get_campaign</code> · Get a Lemlist campaign</summary>
+<p>One campaign in full: status, health issues, lifetime stats by channel and by step, schedules and sender pool.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_campaign_sequence"><summary><code>get_campaign_sequence</code> · Get a campaign&#x27;s sequence</summary>
+<p>Every step of a Lemlist campaign in order — type, delay in days, subject and message (email bodies are HTML) — plus the steps of each condition branch. Step ids feed update_sequence_step.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_enrichment"><summary><code>get_enrichment</code> · Read a Lemlist enrichment result</summary>
+<p>The email/phone an enrich_person run found, by its id. <code>done: false</code> while lemlist is still working.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>enrichment_id</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_lemlist_contact"><summary><code>get_lemlist_contact</code> · Get a Lemlist contact or company</summary>
+<p>One lemlist contact (ctc_… or email) with its fields, campaigns, unsubscribed flag and notes — or a company (cpn_…).</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>id_or_email</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_lemlist_conversation"><summary><code>get_lemlist_conversation</code> · Read a Lemlist conversation</summary>
+<p>Every message with one lemlist contact (ctc_…) across email, LinkedIn, WhatsApp and SMS, oldest first. Does not mark anything as read. Bodies are lemlist&#x27;s HTML.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>contact_id</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_lemlist_lead"><summary><code>get_lemlist_lead</code> · Get a person&#x27;s Lemlist enrolments</summary>
+<p>Every Lemlist campaign an email is enrolled in: lemlist lead id, campaign, state, paused or not, email status and variables. Lead ids feed the lemlist lead tools.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>email</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-get_lemlist_workspace"><summary><code>get_lemlist_workspace</code> · Get the Lemlist workspace</summary>
+<p>The connected Lemlist team: name, member ids, remaining credits, and which member sends in which campaign on which channels.</p><p><strong>Key scope</strong> · Read or write</p>
+<p>This tool takes no parameters. Send <code>{}</code> as the arguments.</p>
+</details>
+<details id="mcp-tool-list_campaigns"><summary><code>list_campaigns</code> · List Lemlist campaigns</summary>
+<p>Every Lemlist campaign with its status and lifetime stats (leads, reached, replied, interested, meetings). Pass a campaign_id to get_campaign for detail.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>status</code></dt><dd><code>running | paused | draft | ended | archived | errors</code> · Optional<br>Only campaigns in this status</dd>
+</dl>
+</details>
+<details id="mcp-tool-list_lemlist_inbox"><summary><code>list_lemlist_inbox</code> · List a sender&#x27;s Lemlist inbox</summary>
+<p>Conversations in one lemlist sender&#x27;s inbox, newest activity first, with channels, unread and replied flags. Senders (user ids and their channels) come from this tool&#x27;s <code>senders</code> field when user_id is omitted.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>user_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>page</code></dt><dd><code>integer</code> · Optional · Default <code>1</code></dd>
+</dl>
+</details>
+<details id="mcp-tool-list_lemlist_tasks"><summary><code>list_lemlist_tasks</code> · List Lemlist tasks</summary>
+<p>Lemlist&#x27;s task list (calls, LinkedIn, emails, manual tasks), soonest due first. Filter by status, assignee (lemlist user id), lead or campaign.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>status</code></dt><dd><code>due | upcoming | paused | done | ignored | pending</code> · Optional · Default <code>&quot;pending&quot;</code></dd>
+<dt><code>assigned_to</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>lead_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>page</code></dt><dd><code>integer</code> · Optional · Default <code>1</code></dd>
+</dl>
+</details>
+<details id="mcp-tool-list_message_templates"><summary><code>list_message_templates</code> · List Lemlist templates and snippets</summary>
+<p>The workspace&#x27;s saved message templates (name, subject, body, tags) and snippets, to reuse when writing sequence steps.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>search</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-list_signals"><summary><code>list_signals</code> · List Lemlist signals</summary>
+<p>Buying signals (hiring, funding, job changes, website visits…) found by lemlist Signal Agents, newest first, plus the agents themselves.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>agent_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>status</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-mark_signals"><summary><code>mark_signals</code> · Mark Lemlist signals handled or ignored</summary>
+<p>Clears signals from lemlist&#x27;s to-review list.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>signal_ids</code></dt><dd><code>string[]</code> · Required</dd>
+<dt><code>status</code></dt><dd><code>handled | ignored</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-pause_campaign"><summary><code>pause_campaign</code> · Pause a Lemlist campaign</summary>
+<p>Stops sending until resumed; leads keep their place in the sequence. Needs a Manager key. No-op if not running.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-pause_lemlist_lead"><summary><code>pause_lemlist_lead</code> · Pause a Lemlist lead</summary>
+<p>Stops sending to one enrolment (with campaign_id) or every enrolment of the lemlist lead. Resumable with resume_lemlist_lead.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>
+<details id="mcp-tool-rename_campaign"><summary><code>rename_campaign</code> · Rename a Lemlist campaign</summary>
+<p>Changes a campaign&#x27;s name in Lemlist. Nothing else about the campaign changes.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>name</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-resume_lemlist_lead"><summary><code>resume_lemlist_lead</code> · Resume a paused Lemlist lead</summary>
+<p>Lemlist carries on sending the campaign&#x27;s next steps to this person. Needs a Manager key.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>lead_id</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-search_lemlist_contacts"><summary><code>search_lemlist_contacts</code> · Search Lemlist&#x27;s contacts or companies</summary>
+<p>Searches lemlist&#x27;s own CRM (separate from this CRM&#x27;s leads): people by name/email, or companies by name. Returns ids, campaigns and CRM-sync state.</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>kind</code></dt><dd><code>contacts | companies</code> · Optional · Default <code>&quot;contacts&quot;</code></dd>
+<dt><code>search</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>offset</code></dt><dd><code>integer</code> · Optional · Default <code>0</code></dd>
+</dl>
+</details>
+<details id="mcp-tool-search_people_database"><summary><code>search_people_database</code> · Search Lemlist&#x27;s people or company database</summary>
+<p>Searches lemlist&#x27;s B2B database (free; no credits). Get valid filterIds and values with mode + list_filters=true first. Returns names, titles, companies and LinkedIn URLs — no emails (enrich_person finds those, for credits).</p><p><strong>Key scope</strong> · Read or write</p>
+<dl>
+<dt><code>mode</code></dt><dd><code>leads | companies</code> · Optional · Default <code>&quot;leads&quot;</code></dd>
+<dt><code>filters</code></dt><dd><code>{ filterId, in, out }[]</code> · Optional · Default <code>[]</code></dd>
+<dt><code>page</code></dt><dd><code>integer</code> · Optional · Default <code>1</code></dd>
+<dt><code>keyword</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>list_filters</code></dt><dd><code>boolean</code> · Optional · Default <code>false</code><br>Return the available filters instead of searching</dd>
+</dl>
+</details>
+<details id="mcp-tool-send_lemlist_message"><summary><code>send_lemlist_message</code> · Send a message through Lemlist</summary>
+<p>Delivers a real message to a person through lemlist&#x27;s inbox, as a team sender. Needs a Manager key. Email needs mailbox_id + sender_email (from list_lemlist_inbox&#x27;s senders) and a subject unless reply_to_activity_id is set; LinkedIn needs lead_id + contact_id; WhatsApp needs account_id + lead_id + contact_id; SMS needs <code>from</code> (a team number, E.164) and uses SMS credits.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>channel</code></dt><dd><code>email | linkedin | whatsapp | sms</code> · Required</dd>
+<dt><code>sender_user_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>message</code></dt><dd><code>string</code> · Required<br>HTML for email; plain text otherwise</dd>
+<dt><code>contact_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>lead_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>sender_email</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>mailbox_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>subject</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>reply_to_activity_id</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>account_id</code></dt><dd><code>string</code> · Optional<br>WhatsApp account id</dd>
+<dt><code>from</code></dt><dd><code>string</code> · Optional<br>SMS: the team number to send from, E.164</dd>
+</dl>
+</details>
+<details id="mcp-tool-set_lemlist_lead_interest"><summary><code>set_lemlist_lead_interest</code> · Mark a Lemlist lead interested or not</summary>
+<p>Sets the lead&#x27;s interest in that campaign, as the thumbs up/down in Lemlist&#x27;s inbox does.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>lead_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>interested</code></dt><dd><code>boolean</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-start_campaign"><summary><code>start_campaign</code> · Start or resume a Lemlist campaign</summary>
+<p>Starts sending the campaign&#x27;s steps to its leads on its schedule — real messages go out. Needs a Manager key. No-op if already running.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-unsubscribe_in_lemlist"><summary><code>unsubscribe_in_lemlist</code> · Add to Lemlist&#x27;s unsubscribe list</summary>
+<p>Adds emails, domains, LinkedIn URLs or phone numbers to lemlist&#x27;s team-wide unsubscribe list — no campaign contacts them again. Needs a Manager key. Re-subscribing is admin-only in the app, not available here.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>values</code></dt><dd><code>string[]</code> · Required</dd>
+</dl>
+</details>
+<details id="mcp-tool-update_sequence_step"><summary><code>update_sequence_step</code> · Edit a Lemlist sequence step</summary>
+<p>Partial update — only fields given change; <code>type</code> must match the step&#x27;s current type. Applies to sends that haven&#x27;t happened yet.</p><p><strong>Key scope</strong> · Write only</p>
+<dl>
+<dt><code>campaign_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>sequence_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>step_id</code></dt><dd><code>string</code> · Required</dd>
+<dt><code>type</code></dt><dd><code>email | linkedinInvite | linkedinSend | linkedinVisit | linkedinInMail | linkedinVoiceNote | linkedinFollow | linkedinLikeLastPost | linkedinCommentLastPost | linkedinEndorse | linkedinWithdrawInvitation | whatsappMessage | sms | phone | manual | api | sendToAnotherCampaign | conditional</code> · Required</dd>
+<dt><code>delay</code></dt><dd><code>integer</code> · Optional<br>Days after the previous step</dd>
+<dt><code>subject</code></dt><dd><code>string</code> · Optional<br>email / linkedinInMail</dd>
+<dt><code>message</code></dt><dd><code>string</code> · Optional<br>Step body; HTML for email. {{firstName}}-style variables work</dd>
+<dt><code>altMessage</code></dt><dd><code>string</code> · Optional<br>LinkedIn invite: Premium note; LinkedIn message/voice note: out-of-network note</dd>
+<dt><code>title</code></dt><dd><code>string</code> · Optional<br>manual steps</dd>
+<dt><code>conditionKey</code></dt><dd><code>hasEmailAddress | hasLinkedinUrl | hasPhoneNumber | customLeadInfo | hasScore | emailsOpened | emailsClicked | emailsUnsubscribed | meetingBooked | linkedinInviteAccepted | linkedinOpened | aircallDone | linkedinNetworkCheck | hasWhatsappAccount</code> · Optional<br>conditional steps</dd>
+<dt><code>delayType</code></dt><dd><code>within | waitUntil</code> · Optional</dd>
+<dt><code>customField</code></dt><dd><code>string</code> · Optional</dd>
+<dt><code>customOperator</code></dt><dd><code>equal | contains | empty | notEmpty</code> · Optional</dd>
+<dt><code>customValue</code></dt><dd><code>string</code> · Optional</dd>
+</dl>
+</details>

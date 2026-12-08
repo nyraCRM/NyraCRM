@@ -1,0 +1,16 @@
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+.env*
+!.env.example
+.vercel/
+
+# Local editor and design-review artifacts
+.codex/
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/review/
+.impeccable/mocks/
+**/.openai/hosting.json

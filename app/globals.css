@@ -1,0 +1,998 @@
+/* ─────────────────────────────────────────────────────────────
+   GTM Engine styles
+   Ported from docs/prototypes/gtm-engine.html (source of truth).
+   Plain CSS, theme-aware. No Tailwind.
+   ───────────────────────────────────────────────────────────── */
+/* --t40 was 0.40 alpha (~2.9:1 against --bg/--card) — failed WCAG AA's 4.5:1 for the empty-value
+   "—" placeholders and "No records yet" states it's used on everywhere. Raised to 0.55 (light) /
+   0.52 (dark), each independently checked against both --bg and --card, ~4.7-4.9:1. */
+/* --reddeep/--pkdeep: --red/--pk fail WCAG AA (~3.2-3.8:1) as TEXT on light --bg/--card — use these
+   for text, --red/--pk stay for backgrounds/dots/borders. Same role --green already plays for
+   --mint. Dark theme aliases them straight to --red/--pk since those already pass on dark surfaces. */
+/* --p-oncolor/--pk-oncolor: a DIFFERENT problem than --pdeep/--pkdeep above — the .pillbtn.grad/
+   .msg-bubble.out gradient (var(--p) -> var(--pk)) carries fixed WHITE text, and both raw stops
+   fail 4.5:1 against white (3.44:1 / 3.23:1 measured) regardless of page theme, since the bubble's
+   own color doesn't change with --bg/--card. No dark-theme override needed (unlike --pkdeep) —
+   this fixes the same failure in both themes, not a light-only one. ~20% darker than --p/--pk,
+   chosen to clear 4.5:1 with margin (5.06:1 / 4.81:1) while staying visibly the same hue family. */
+:root{
+  --p:#FF6B5B; --pdeep:#B8443A; --link:var(--pdeep); --p-oncolor:#A43D34; --pk:#D95663; --pkdeep:#A33B48; --pk-oncolor:#A43D34; --blue:#1A8AF6; --sky:#5FC4F0;
+  --org:#F28B68; --yel:#E6B800; --mint:#3DD680; --green:#1B8A4A; --red:#EF4444; --reddeep:#B91C1C;
+  --bg:#F4EDE0; --card:#FFF9EF; --tile:#FBF4E9;
+  --text:#14213D; --t72:rgba(20,33,61,0.78); --t55:rgba(20,33,61,0.62); --t40:rgba(20,33,61,0.58);
+  --border:rgba(20,33,61,0.08); --border-s:rgba(20,33,61,0.16); --hair:rgba(20,33,61,0.07); --line:var(--hair);
+  --shadow:0 1px 12px rgba(20,33,61,0.07); --shadow-lg:0 8px 30px -12px rgba(20,33,61,0.22);
+  --hover:rgba(255,107,91,0.08); --soft:rgba(255,107,91,0.14);
+  --rail:#14213D; --rail2:#0F1830; --stone:#59657A; --rail-b:rgba(244,237,224,0.18);
+  --nav-bg:#FF6B5B; --nav-hover:rgba(20,33,61,0.10); --nav-active:#14213D; --nav-ink:#14213D; --nav-active-ink:#F4EDE0;
+  --font-display:"Nyra Barlow Condensed","Arial Narrow",sans-serif;
+  --font:"TT Interphases Pro",var(--font-inter),Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",var(--font-geist-mono),"JetBrains Mono",SFMono-Regular,monospace;
+  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:22px; --r-pill:999px;
+}
+:root[data-theme="dark"]{
+  --stone:rgba(244,237,224,0.64); --bg:#14213D; --card:#0F1830; --tile:#192747;
+  --text:#F4EDE0; --t72:rgba(244,237,224,0.78); --t55:rgba(244,237,224,0.62); --t40:rgba(244,237,224,0.58);
+  --border:rgba(244,237,224,0.10); --border-s:rgba(244,237,224,0.18); --hair:rgba(244,237,224,0.08);
+  --shadow:0 1px 12px rgba(0,0,0,0.35); --shadow-lg:0 10px 34px -12px rgba(0,0,0,0.55);
+  --hover:rgba(255,107,91,0.14); --soft:rgba(255,107,91,0.20);
+  --nav-bg:#FF6B5B; --nav-hover:rgba(20,33,61,0.10); --nav-active:#14213D; --nav-ink:#14213D; --nav-active-ink:#F4EDE0;
+  --reddeep:var(--red); --pkdeep:var(--pk); --link:var(--p);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --stone:rgba(244,237,224,0.64); --bg:#14213D; --card:#0F1830; --tile:#192747;
+  --text:#F4EDE0; --t72:rgba(244,237,224,0.78); --t55:rgba(244,237,224,0.62); --t40:rgba(244,237,224,0.58);
+  --border:rgba(244,237,224,0.10); --border-s:rgba(244,237,224,0.18); --hair:rgba(244,237,224,0.08);
+  --shadow:0 1px 12px rgba(0,0,0,0.35); --shadow-lg:0 10px 34px -12px rgba(0,0,0,0.55);
+  --hover:rgba(255,107,91,0.14); --soft:rgba(255,107,91,0.20);
+  --nav-bg:#FF6B5B; --nav-hover:rgba(20,33,61,0.10); --nav-active:#14213D; --nav-ink:#14213D; --nav-active-ink:#F4EDE0;
+  --reddeep:var(--red); --pkdeep:var(--pk); --link:var(--p);
+}}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--rail);color:var(--text);font-size:13px;line-height:1.45;letter-spacing:-0.005em;-webkit-font-smoothing:antialiased}
+@font-face{font-family:"Nyra Barlow Condensed";src:url("/fonts/bc-500.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"Nyra Barlow Condensed";src:url("/fonts/bc-700.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:"Nyra Barlow Condensed";src:url("/fonts/bc-800.woff2") format("woff2");font-style:normal;font-weight:800;font-display:swap}
+:where(h1,h2,h3,.crm-brand,.crm-modes a,.crm-section-link){font-family:var(--font-display)}
+:where(h1,h2,h3){text-transform:uppercase;letter-spacing:.015em}
+a{color:inherit;text-decoration:none}
+/* color:inherit too — the UA default is an opaque black, which every plain (unstyled) button in
+   the app was silently getting instead of the surrounding theme text color. Invisible-in-dark-mode
+   text on any button that doesn't set its own color (e.g. a row used as a click target) was the
+   result; components with their own explicit color (.pillbtn, .tab, .dialbtn, ...) are unaffected
+   since an explicit rule always wins over this element-selector default regardless of source order. */
+button{font-family:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- welcome ---------- */
+.welcome{position:fixed;inset:0;z-index:200;background:
+  radial-gradient(ellipse 50% 60% at 22% 8%, rgba(255,107,91,0.28), transparent 58%),
+  radial-gradient(ellipse 46% 55% at 52% -6%, rgba(244,237,224,0.20), transparent 60%),
+  radial-gradient(ellipse 50% 60% at 82% 10%, rgba(255,107,91,0.18), transparent 58%),
+  #14213D;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;overflow-y:auto}
+.w-brand{display:flex;align-items:center;gap:10px;margin-bottom:34px}
+.w-brand .nm{color:#fff;font-weight:600;font-size:15px;letter-spacing:-0.02em}
+.w-brand .tag{font-family:var(--mono);font-size:8.5px;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-top:2px}
+.w-eye{font-family:var(--mono);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.45);text-align:center}
+.w-hero{font-size:48px;font-weight:600;letter-spacing:-0.045em;color:#F6F4EF;text-align:center;margin:14px 0 10px;line-height:1.03;text-wrap:balance}
+.w-hero em{color:rgba(255,255,255,0.42);font-style:normal}
+.w-sub{color:rgba(255,255,255,0.55);font-size:14px;text-align:center;max-width:52ch;margin:0 auto 40px;line-height:1.5}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,320px));gap:20px;width:100%;max-width:1000px}
+.wcard{background:linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:24px;cursor:pointer;transition:.2s ease-out;position:relative;overflow:hidden;text-align:left;color:inherit;font:inherit;width:100%;display:block}
+.wcard::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--g);opacity:.75;transition:.2s}
+.wcard::after{content:"";position:absolute;top:-40%;right:-30%;width:60%;height:80%;background:radial-gradient(circle,var(--glow),transparent 70%);opacity:.5;transition:.2s;pointer-events:none}
+.wcard:hover{transform:translateY(-4px);border-color:rgba(255,255,255,0.22);background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))}
+.wcard:hover::after{opacity:.9}
+.wcard.locked{cursor:not-allowed}
+.wcard.locked:hover{transform:none}
+.wcard .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--tint);color:#fff;margin-bottom:16px}
+.wcard .ic svg{width:22px;height:22px}
+.wcard .ctag{font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:8px}
+.wcard .soon{font-family:var(--mono);font-size:8.5px;letter-spacing:0.08em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);border-radius:var(--r-pill);padding:2px 8px}
+.wcard h2{margin:6px 0 8px;font-size:26px;font-weight:600;letter-spacing:-0.03em;color:#fff}
+.wcard p{color:rgba(255,255,255,0.6);font-size:13px;line-height:1.55;margin:0 0 16px;min-height:60px}
+.wchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.wchips span{font-family:var(--mono);font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.72);background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--r-pill);padding:3px 9px}
+.wcard .enter{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff}
+.wcard .enter svg{width:15px;height:15px;transition:.2s}
+.wcard:hover:not(.locked) .enter svg{transform:translateX(3px)}
+.wcard .enter.muted{color:rgba(255,255,255,0.4)}
+.w-bridge{margin-top:34px;font-family:var(--mono);font-size:10px;letter-spacing:0.08em;color:rgba(255,255,255,0.38);text-align:center;display:flex;align-items:center;gap:9px}
+.w-bridge .d{width:5px;height:5px;border-radius:50%;background:var(--mint)}
+
+.app{display:flex;min-height:100vh}
+
+/* ---------- icon rail ---------- */
+/* overflow-y:auto + a hidden scrollbar (nav redesign: every nav item is now a direct rail icon,
+   no flyout) — a safety net for shorter viewports or a mode with unusually many items; the rail
+   otherwise fits comfortably within 100vh at normal desktop heights. */
+.iconrail{width:56px;flex-shrink:0;background:radial-gradient(ellipse 120% 16% at 50% 0%, rgba(255,107,91,0.34), transparent 60%),var(--rail);
+  border-right:1px solid var(--rail-b);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;position:sticky;top:0;height:100vh;
+  overflow-y:auto;scrollbar-width:none}
+.iconrail::-webkit-scrollbar{display:none}
+.iconrail .k{width:34px;height:34px;flex-shrink:0;cursor:pointer;margin-bottom:6px;filter:drop-shadow(0 0 12px rgba(255,107,91,0.45));background:none;border:none;padding:0;position:relative}
+.iconrail .sw{width:30px;height:30px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);border:1px solid transparent;transition:.15s;position:relative;background:none}
+.iconrail .sw:hover{color:#fff;background:rgba(255,255,255,0.06)}
+.iconrail .sw.on{color:#fff;background:var(--rail2);border-color:rgba(255,255,255,0.09)}
+.iconrail .sw svg{width:16px;height:16px}
+.iconrail .orb{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#FF6B5B,#14213D)}
+.iconrail .spring{margin-top:auto}
+.iconrail .me{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p-oncolor),var(--pk-oncolor));display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:600;cursor:pointer}
+/* colourful entity-object badges (nav redesign) — same rail slot sizing as .iconrail .sw, but
+   sized to show the badge's own colour rather than being forced to icon-rail's 16px line-icon
+   size */
+.badge-sw{width:30px;height:30px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid transparent;transition:.15s;background:none;position:relative}
+.badge-sw:hover{background:rgba(255,255,255,0.06)}
+.badge-sw.on{background:var(--rail2);border-color:rgba(255,255,255,0.09)}
+.badge-sw svg{border-radius:6px}
+/* Rail hover tooltips are portal-rendered with inline styles now (components/crm/RailTip.tsx),
+   not CSS classes — see that file's comment for why the earlier CSS-only :hover version was
+   dropped (the same ancestor issue that broke the flyout panels, most likely). */
+/* theme toggle — show the icon for the theme you'd switch TO, driven purely by CSS */
+.theme-sun{display:none}.theme-moon{display:inline-flex}
+:root[data-theme="dark"] .theme-sun{display:inline-flex}:root[data-theme="dark"] .theme-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme-sun{display:inline-flex}:root:not([data-theme="light"]) .theme-moon{display:none}}
+
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;background:var(--bg);position:relative;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 22px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+/* min-width:0 overrides the flex-item default of min-width:auto — without it, a nowrap
+   breadcrumb never shrinks below its full text width and pushes the topbar's trailing buttons
+   (calendar, notifications) off the right edge of the viewport on narrow screens instead of
+   truncating. */
+.crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t40);white-space:nowrap;min-width:0;flex:1 1 auto;max-width:calc(50% - 110px);overflow:hidden}
+.crumb b{color:var(--text);font-weight:600}.crumb svg{width:13px;height:13px;opacity:.6}
+/* the current-page segment gets its own truncation so a long record name shrinks gracefully;
+   the leading "GTM Engine · Section >" trail just disappears below 640px (see media query) —
+   ellipsis-truncating every segment independently produced unreadable fragments like "D" / "O…". */
+.crumb-current{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Outreach/Deals toggle (nav redesign) — absolutely centered on .topbar (which is already
+   position:sticky, a valid containing block for this) so it sits at the true horizontal middle of
+   the header regardless of how wide the breadcrumb or search bar are, rather than competing with
+   .search's own centering below. Same pill visual as the toggle's original design, just moved
+   here from the (now single) icon rail per direct instruction. */
+.topbar-modeseg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:3px;
+  background:var(--nav-hover);border:1px solid var(--border);border-radius:var(--r-pill);padding:3px;z-index:5}
+/* Below ~520px there isn't room to center the pill over the topbar without it colliding with the
+   crumb/search/icon buttons also fighting for that space (the collision is with whichever of
+   those happens to be nearest the true center at a given width — a record title on one page, a
+   toolbar icon on another). Drops out of absolute centering and onto its own full-width row
+   instead of trying to still float over row 1. */
+@media (max-width:520px){
+  .topbar{flex-wrap:wrap;row-gap:8px}
+  .topbar-modeseg{position:static;left:auto;top:auto;transform:none;order:3;width:100%;justify-content:center}
+  .crumb{max-width:none}
+}
+.topbar-modeseg .seg{padding:6px 14px;border-radius:var(--r-pill);font-size:11.5px;font-weight:600;color:var(--t55);cursor:pointer;transition:.13s;display:flex;align-items:center;gap:5px;background:none;border:none}
+.topbar-modeseg .seg:hover{color:var(--text)}
+.topbar-modeseg .seg .sd{width:6px;height:6px;border-radius:50%}
+.topbar-modeseg .seg.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+/* No longer auto-centered (the toggle above now owns the header's true center) — hugs the right
+   side, ahead of the calendar/notification buttons, same as before functionally, just not
+   competing for the same visual midpoint. */
+.search{flex:1;max-width:min(440px,calc(50% - 290px));margin-left:auto;display:flex;align-items:center;gap:9px;padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-pill);color:var(--t40);font-size:12.5px;cursor:pointer;font-family:var(--font);text-align:left;white-space:nowrap;overflow:hidden;transition:.15s}
+.search:hover{border-color:var(--border-s)}
+.search svg{width:15px;height:15px;flex-shrink:0}.search .kbd{margin-left:auto;font-family:var(--mono);font-size:10px;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:var(--t40);flex-shrink:0}
+.tbtn{width:34px;height:34px;flex-shrink:0;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--t55);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;position:relative}
+.tbtn:hover{color:var(--p);border-color:var(--border-s)}.tbtn svg{width:16px;height:16px}
+.tbtn .badge9{position:absolute;top:-5px;right:-5px;background:var(--pk-oncolor);color:#fff;font-family:var(--mono);font-size:8px;font-weight:600;border-radius:99px;padding:1px 4px;min-width:15px;text-align:center}
+.aurora{position:absolute;top:0;left:0;right:0;height:420px;pointer-events:none;z-index:0;background:
+  radial-gradient(ellipse 44% 100% at 22% -6%, rgba(255,107,91,0.20), transparent 60%),
+  radial-gradient(ellipse 40% 90% at 52% -12%, rgba(244,237,224,0.16), transparent 62%),
+  radial-gradient(ellipse 42% 90% at 82% -10%, rgba(255,107,91,0.12), transparent 60%)}
+/* position:relative is only here to anchor .aurora (position:absolute) — no z-index: a stacking
+   context here would trap every fixed-position overlay nested inside (modals, the dialer drawer)
+   below anything outside .scroll that has its own z-index, e.g. modals or .topbar. */
+.scroll{flex:1;overflow-y:auto;position:relative}
+.content{padding:26px 34px 110px}
+/* pages that need to fill to the bottom of the viewport (e.g. Vidya) opt in with
+   .fill-page; :has() scopes this to just that page so ordinary pages keep their natural,
+   content-driven height. */
+.content:has(.fill-page){display:flex;flex-direction:column;min-height:100%}
+.fill-page{display:flex;flex-direction:column;flex:1;min-height:0}
+
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t40);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.eyebrow .sep{opacity:.5}
+.hero{font-size:46px;line-height:1.02;font-weight:600;letter-spacing:-0.045em;margin:14px 0 0;text-wrap:balance;max-width:15ch}
+.hero em{color:var(--stone);font-style:italic;font-weight:600}
+.herostats{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;font-size:12.5px;color:var(--t55)}
+.herostats b{color:var(--text);font-weight:600}.herostats .sep{color:var(--t40);opacity:.6}
+.sdot{display:inline-flex;align-items:center;gap:5px}.sdot .d{width:7px;height:7px;border-radius:50%}
+.herobar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.heroactions{display:flex;gap:8px;flex-shrink:0;margin-top:6px}
+/* Phone width: actions drop under the headline and wrap, instead of running off-screen. */
+@media (max-width:640px){.herobar{flex-direction:column;gap:12px}.heroactions{flex-wrap:wrap;flex-shrink:1;margin-top:0}}
+.pillbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.pillbtn:hover{transform:translateY(-1px);opacity:.9}.pillbtn svg{width:14px;height:14px}
+.pillbtn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.pillbtn.dark{background:var(--text);color:var(--bg);border-color:transparent}
+.pillbtn.grad{background:linear-gradient(120deg,var(--p-oncolor),var(--pk-oncolor));color:#fff;border-color:transparent}
+.pillbtn.danger{background:var(--red);color:#fff;border-color:transparent}
+.tabs{display:inline-flex;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-pill);padding:4px;margin:24px 0 16px;box-shadow:var(--shadow)}
+.tab{padding:6px 14px;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:var(--t55);cursor:pointer;transition:.13s;background:none;border:none}
+.tab:hover{color:var(--text)}.tab.on{background:var(--text);color:var(--bg)}
+.tab:disabled{opacity:.5;cursor:not-allowed}
+/* Compact segmented toggle (ProviderToggle, primitives.tsx) — same pill/tab look, shrunk to sit
+   inline next to a small label instead of standing alone as page-level navigation. */
+.tabs.sm{padding:3px;gap:3px}
+.tabs.sm .tab{padding:4px 10px;font-size:11px}
+/* EditableCard's/DemoOutcomeControl's per-card "Edit" toggle — a .tab with an icon, so it reads
+   as a real button (bare text felt too weak in a card header) while staying compact enough to
+   repeat several times on one page. */
+.editbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--card)}
+.editbtn:hover{border-color:var(--p)}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:5px}
+.slab{font-family:var(--mono);font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t40)}
+.sdesc{color:var(--t55);font-size:12.5px;margin-top:4px;max-width:66ch}
+
+.board{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+.bcol{flex:0 0 264px;min-width:264px;border-radius:var(--r-lg);padding:6px;transition:.15s}
+.bcol-h{display:flex;align-items:center;gap:8px;padding:0 4px 10px}
+.bcol.drop-blocked{opacity:.35}
+.bcol.drop-ok{background:var(--hover)}
+.bcard{cursor:grab}
+.bcard:active{cursor:grabbing}
+.bcard.dragging{opacity:.5}
+.board-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--border-s);border-radius:var(--r-md);padding:10px 14px;box-shadow:var(--shadow-lg);font-size:12.5px;font-weight:500;z-index:100;max-width:min(90vw,480px)}
+.board-toast-x{background:none;border:none;cursor:pointer;color:var(--t40);font-size:16px;line-height:1;padding:0 2px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);margin-top:14px}
+.stat{background:var(--card);padding:16px 18px}
+.stat .l{font-family:var(--mono);font-size:9px;letter-spacing:0.11em;text-transform:uppercase;color:var(--t40)}
+.stat .v{font-size:27px;font-weight:600;letter-spacing:-0.035em;margin-top:10px;font-variant-numeric:tabular-nums}
+.stat .m{font-size:11px;color:var(--t55);margin-top:3px}
+.stat .m b{color:var(--mint)}.stat .m b.w{color:var(--yel)}.stat .m b.r{color:var(--red)}
+
+.card .stats{margin:0 18px;box-shadow:none;width:auto}
+.statsgrouplabel{font-family:var(--mono);font-size:9.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t40);padding:0 18px}
+.statsgroupbar{display:flex;align-items:center;gap:10px;padding:18px 18px 0}
+
+/* Record list pages keep summaries, controls, and tables on a consistent rhythm. */
+.record-list-page .kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.record-list-page .kpi-v { overflow-wrap: anywhere; }
+.record-list-page .kpis + .card { margin-top: 24px; }
+.record-list-page .herobar > :first-child { min-width: 0; }
+.record-list-page .heroactions { flex-wrap: wrap; justify-content: flex-end; }
+.record-list-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 18px 12px; }
+.record-list-search { flex: 1 1 220px; min-width: 0; }
+.record-list-search .field { margin-bottom: 0 !important; }
+@media (max-width: 640px) {
+  .record-list-page .heroactions { justify-content: flex-start; }
+  .record-list-search { flex-basis: 100%; }
+}
+
+/* KPI tiles — bolder stat treatment (colour accent + icon + big number) than the plain .stats grid */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;margin-top:18px}
+.kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:18px 20px}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent, var(--p))}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kpi-ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--accent, var(--p)) 16%, transparent);color:var(--accent, var(--p));flex-shrink:0}
+.kpi-ic svg{width:14px;height:14px}
+.kpi-l{font-family:var(--mono);font-size:9px;letter-spacing:0.11em;text-transform:uppercase;color:var(--t40)}
+.kpi-v{font-size:32px;font-weight:700;letter-spacing:-0.03em;margin-top:12px;font-variant-numeric:tabular-nums;line-height:1.05}
+.kpi-m{font-size:11.5px;color:var(--t55);margin-top:4px}
+
+/* stage distribution strip — one glanceable bar showing pipeline shape across stages */
+.stagestrip{display:flex;height:30px;border-radius:9px;overflow:hidden;background:var(--hair);margin:14px 18px 4px;box-shadow:inset 0 0 0 1px var(--border)}
+.stagestrip .seg{height:100%;transition:.2s ease-out}
+.stagestrip .seg:hover{filter:brightness(1.08)}
+.stagelegend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 18px 14px;font-size:10.5px;color:var(--t55)}
+.stagelegend .it{display:inline-flex;align-items:center;gap:5px}
+
+.miniring{position:relative;width:56px;height:56px;flex-shrink:0}
+.miniring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.card.link{cursor:pointer;transition:.15s}
+.card.link:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg);border-color:var(--border-s)}
+.card-h{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--hair)}
+.card-h h2,.card-h h3{margin:0;font-size:13.5px;font-weight:600;letter-spacing:-0.02em}
+.card-h .r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.grounded{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--green);background:rgba(64,203,104,0.10);border:1px solid rgba(64,203,104,0.22);border-radius:var(--r-pill);padding:2px 8px}
+.grounded .d{width:5px;height:5px;border-radius:50%;background:var(--mint)}
+.see{font-family:var(--mono);font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--p);cursor:pointer}.see:hover{opacity:.8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.grid12{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}
+/* Both dashboard chart rows share the same columns and card insets. */
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:stretch}
+.dashboard-grid > *{min-width:0;display:flex;flex-direction:column}
+.dashboard-grid > * > *{flex:1 1 auto}
+.dashboard-stats{display:grid;grid-template-rows:repeat(3,minmax(min-content,1fr));gap:16px;min-width:0}
+.dashboard-stats-two{grid-template-rows:repeat(2,minmax(min-content,1fr))}
+.dashboard-card-body{padding:16px 18px;min-width:0}
+.dashboard-outcomes{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+@media (max-width:920px){.dashboard-grid{grid-template-columns:minmax(0,1fr)}.dashboard-stats,.dashboard-stats-two{grid-template-rows:auto}}
+@media (max-width:500px){.dashboard-card-body{padding:14px}}
+/* Outreach home rows (app/o/page.tsx). Cards keep their own height (align start) so a short card
+   never pads itself out to a tall neighbour; .fill rows are the exception, for paired charts that
+   should end flush. */
+.dashrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+/* .wide: a table that needs the room beside a short summary rail (Reports). */
+.dashrow.wide{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+.dashrow.fill{align-items:stretch}
+.dashrow.fill>*{min-width:0;display:flex;flex-direction:column}
+.dashrow.fill>*>*{flex:1 1 auto}
+.seqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));padding:6px 0}
+@media (max-width:920px){
+  .dashrow,.dashrow.wide{grid-template-columns:minmax(0,1fr)}
+}
+/* Explicit column pinning for record-detail pages (Lead/Opportunity/Account/Contact) — a class,
+   not an inline style, so the mobile breakpoint below can actually override it. An inline
+   grid-column always wins over any stylesheet rule, so a card pinned that way stays pinned to a
+   column that no longer exists once .grid12 collapses to one column, creating a phantom implicit
+   column and breaking out of the viewport on mobile. */
+.grid12 .gc1{grid-column:1}
+.grid12 .gc2{grid-column:2}
+
+/* Configurator-mode record-detail grid — 12 equal columns, cards placed via an inline
+   grid-column:span N (see components/crm/RecordGrid.tsx), not the gc1/gc2 pinned-column scheme
+   above (kept separate/untouched since .grid12 is also used outside record-detail pages, e.g.
+   app/o/page.tsx's dashboard panel). The mobile breakpoint below resets every child to
+   grid-column:auto — an inline style otherwise always wins over a stylesheet rule, so without that
+   override a card spanning e.g. 12 columns on a 1-column mobile grid could force extra implicit
+   columns into existence instead of just stacking full-width. */
+.gridcfg{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:16px}
+/* Record cards share row edges and collapse with the available content width. */
+.record-grid {
+  container-type: inline-size;
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.record-grid-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.record-grid-row:empty { display: none; }
+.record-grid-cell {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.record-grid-cell > .card { flex: 1; }
+@container (max-width: 720px) {
+  .record-grid-row {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.record-grid-cell .card-h { min-height: 50px; padding-block: 10px; }
+.record-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+}
+.record-identity h1 { overflow-wrap: anywhere; }
+.record-identity-actions,
+.record-identity-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.record-identity-actions-stack { flex-direction: column; align-items: flex-end; }
+.record-identity-badges { justify-content: flex-end; }
+@media (max-width: 580px) {
+  .record-identity { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .record-identity-actions { grid-column: 2; align-items: flex-start; }
+  .record-identity-badges { justify-content: flex-start; }
+}
+.lead-identity {
+  grid-template-columns: auto minmax(0, 1fr) minmax(16rem, 24rem) auto;
+  align-items: center;
+}
+.lead-activity-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lead-activity-counts li {
+  display: grid;
+  grid-template-columns: auto auto;
+  place-content: center;
+  align-items: center;
+  column-gap: 5px;
+  row-gap: 1px;
+}
+.lead-activity-emoji { font-size: 14px; }
+.lead-activity-counts strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.lead-activity-label {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 11px;
+  color: var(--t72);
+}
+@media (max-width: 1000px) {
+  .lead-identity { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .lead-activity-counts { grid-column: 1 / -1; grid-row: 2; }
+  .lead-identity .record-identity-actions { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 580px) {
+  .lead-identity { grid-template-columns: auto minmax(0, 1fr); }
+  .lead-identity .record-identity-actions { grid-column: 2; grid-row: 3; }
+}
+.record-highlights {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .record-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The one card-body inset. Every record card's content starts here, so left edges and the first
+   field row line up with the .card-h title above it and with the card beside it. */
+.card-b{padding:16px 18px}
+/* One field rhythm for every record card (read + edit), Salesforce "Details" style: a fixed
+   two-column grid, label over a regular-weight value, a hairline under every field. Fixed columns
+   (not auto-fill) so a card's first field always sits on the same x as its neighbour's, whatever
+   the card's width; a narrow card (container query on the RecordGrid cell) drops to one column. */
+.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.gridcfg>*{container-type:inline-size}
+@container (max-width:440px){.fieldgrid{grid-template-columns:minmax(0,1fr)}}
+/* A full-width card would otherwise stretch two columns to ~640px each, parking every value far
+   from its label; a third column keeps label-to-value travel short once the card is wide enough. */
+@container (min-width:960px){.fieldgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fld{min-width:0;padding:8px 0 7px;border-bottom:1px solid var(--hair)}
+/* Brand v6 mono label (Geist Mono caps, 0.1em) over UI-default value; empty = stone italic. */
+.fld-l,.fieldgrid>.field>label{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--t55)}
+.fld-l{margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld-v{font-size:13px;font-weight:400;line-height:1.45;letter-spacing:-0.005em;color:var(--text);min-height:19px;overflow-wrap:anywhere}
+a.fld-v{color:var(--link)}a.fld-v:hover{text-decoration:underline}
+.fld-v.unset{color:var(--stone);font-style:italic}
+/* Record card titles carry the brand pill-tag dot. */
+.gridcfg .card-h h2::before,.record-grid .card-h h2::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--p);margin-right:8px;vertical-align:middle;position:relative;top:-1px}
+.fieldgrid>.field{padding:7px 0}
+
+.feed{padding:6px 0}
+.fi{display:flex;gap:12px;padding:13px 18px;border-bottom:1px solid var(--hair)}
+.fi:last-child{border-bottom:none}
+.fi.link{cursor:pointer}.fi.link:hover{background:var(--hover)}
+.fi .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.fi .bd{flex:1;min-width:0}
+.fi .tx{font-size:13px;line-height:1.5;color:var(--t72)}.fi .tx b{color:var(--text);font-weight:600}
+
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t40);font-weight:500;padding:11px 18px;border-bottom:1px solid var(--hair);white-space:nowrap}
+tbody td{padding:12px 18px;border-bottom:1px solid var(--hair);font-size:12.5px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.rowlink{cursor:pointer;transition:.12s}tbody tr.rowlink:hover{background:var(--hover)}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+th.num{text-align:right}
+/* Reports → Source performance: a source row opens into its deals (SourcePerformanceTable). */
+.srctoggle{display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:0;margin-left:-2px;font:inherit;font-weight:600;color:var(--text);cursor:pointer;min-height:24px}
+.srctoggle svg{width:13px;height:13px;color:var(--t55);transition:transform .15s ease-out}
+.srcrow.open .srctoggle svg{transform:rotate(90deg)}
+.srctoggle:hover{color:var(--p)}
+.srcname{padding-left:19px}
+.srcrow.open td{border-bottom-color:transparent}
+.srcopps td{padding:0 18px 12px 37px;background:var(--hover)}
+.srcopps ul{list-style:none;margin:0;padding:6px 0 0}
+.srcopps li a{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto 96px;align-items:center;gap:14px;padding:8px 10px;border-radius:var(--r-sm);font-size:12.5px}
+.srcopps li a:hover{background:var(--card)}
+.srcopp-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.srcopp-acct{color:var(--t55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcopp-val{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+@media (pointer:coarse){.srctoggle{min-height:44px}}
+
+/* Row-selection checkbox column (list-view bulk actions) — no checkbox styling existed anywhere
+   in this design system before this; kept deliberately plain/native rather than inventing a new
+   custom-checkbox visual language for one column. */
+th.selectcol,td.selectcol{width:36px;padding-left:16px!important;padding-right:0!important}
+td.selectcol input[type="checkbox"],th.selectcol input[type="checkbox"]{width:15px;height:15px;cursor:pointer;accent-color:var(--p)}
+
+/* "N selected" strip — sits above a list-view table once useRowSelection's selected set is
+   non-empty (components/crm/BulkActionBar.tsx). */
+.bulkbar{display:flex;align-items:center;gap:12px;padding:10px 16px;margin-bottom:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow)}
+.bulkbar-count{font-size:12.5px;font-weight:600;color:var(--text)}
+.bulkbar-actions{display:flex;align-items:center;gap:8px;margin-left:8px}
+.bulkbar-clear{margin-left:auto;background:none;border:none;padding:4px;cursor:pointer;color:var(--t55);display:flex;align-items:center;border-radius:var(--r-sm)}
+.bulkbar-clear:hover{color:var(--text);background:var(--hover)}
+.bulkbar-clear svg{width:14px;height:14px}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:var(--r-pill);font-size:11px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;font-weight:500;padding:3px 8px;border-radius:var(--r-sm);border:1px solid var(--border);color:var(--t55)}
+.chip svg{width:11px;height:11px}
+.av{border-radius:50%;color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.av svg{width:14px;height:14px}
+.person{display:flex;align-items:center;gap:10px}.person .nm{font-weight:600;font-size:12.5px}.person .rl{font-size:11px;color:var(--t55)}
+.ring{position:relative;width:34px;height:34px;flex-shrink:0}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.back{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t55);cursor:pointer;margin-bottom:16px}
+.back:hover{color:var(--p)}.back svg{width:13px;height:13px}
+.recgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+
+.timeline{padding:4px 18px 12px}
+/* padding is horizontal too (not just 13px 0) — the icon was sitting flush against the card's
+   left edge and the date flush against the right edge with no breathing room. */
+.tl{display:flex;gap:12px;padding:13px 18px;border-bottom:1px solid var(--hair)}
+.tl:last-child{border-bottom:none}
+.tl .ic{width:30px;height:30px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.tl .ic svg{width:15px;height:15px}
+.tl .top{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;min-height:30px}
+.tl .ttl{font-size:12.5px;font-weight:600}
+.tl .when{font-family:var(--mono);font-size:10px;color:var(--t55);margin-left:auto}
+.tl .tx{font-size:12px;color:var(--t55);line-height:1.5}
+.tl .synced{font-family:var(--mono);font-size:8.5px;letter-spacing:0.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px}
+.tl .synced svg{width:11px;height:11px}
+/* click-to-expand row header (Timeline.tsx) — notes stay collapsed until clicked */
+.tl-head{display:block;width:100%;background:none;border:none;padding:0;cursor:pointer;text-align:left}
+.tl-head:hover .ttl{color:var(--p)}
+.tl-chev{width:11px!important;height:11px!important;color:var(--t40);flex-shrink:0;transition:transform .15s}
+.tl-chev.open{transform:rotate(90deg)}
+.tl-foot{margin-top:6px;display:flex;align-items:center;gap:10px;font-size:10.5px;color:var(--t55)}
+.tl-actions{margin-left:auto;display:flex;gap:12px}
+.tl-action{background:none;border:none;padding:0;cursor:pointer;color:var(--t55);font-size:10.5px;font-weight:600;font-family:inherit}
+.tl-action:hover{color:var(--p)}
+.tl-action.danger:hover{color:var(--red)}
+.tl-undo{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--hair);font-size:12px;color:var(--t55)}
+.tl-undo:last-child{border-bottom:none}
+.tl-undo button{background:none;border:none;padding:0;cursor:pointer;color:var(--p);font-size:12px;font-weight:600;font-family:inherit;margin-left:auto}
+.tl-undo button:hover{text-decoration:underline}
+.contactrow{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.contactrow svg{width:14px;height:14px;color:var(--t40);flex-shrink:0}
+.activitytile{text-align:center}
+.activitytile-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.activitytile-ic svg{width:15px;height:15px}
+.activitytile-v{font-size:20px;font-weight:700;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.activitytile-l{font-size:10.5px;color:var(--t40);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+/* Larger Activity tile variant — for the Opportunity page, where Activity now sits alongside a
+   full-height card (MEDDPICC) instead of a compact one and needs real visual weight instead of
+   looking like a stub. Scoped via .lg so /o/leads/[id]'s 4-tile Activity card is untouched. */
+.activitytile.lg .activitytile-ic{width:46px;height:46px;border-radius:13px;margin-bottom:10px}
+.activitytile.lg .activitytile-ic svg{width:20px;height:20px}
+.activitytile.lg .activitytile-v{font-size:26px}
+.activitytile.lg .activitytile-l{font-size:11px;margin-top:4px}
+
+.assoc{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--hair);transition:.12s}
+.assoc:last-child{border-bottom:none}.assoc.link{cursor:pointer}.assoc.link:hover{background:var(--hover)}
+.assoc svg.chev{width:15px;height:15px;color:var(--t40);margin-left:auto}
+/* Attachments card (components/deals/AttachmentsCard.tsx) — Icon has no intrinsic size of its
+   own (every other usage pairs it with a sizing rule like this one or .pillbtn svg's); this one
+   was missed, which is why the file/link/delete icons there rendered at the browser's unstyled
+   SVG default (huge) instead of favicon-scale. */
+.attach-ic{width:15px;height:15px;flex-shrink:0}
+.star{color:var(--yel);width:13px;height:13px;flex-shrink:0}
+.kv{display:flex;justify-content:space-between;padding:9px 18px;border-bottom:1px solid var(--hair);font-size:12.5px}
+.kv:last-child{border-bottom:none}.kv .k{color:var(--t55)}.kv .v{font-weight:600;font-variant-numeric:tabular-nums}
+.note{font-size:11.5px;color:var(--t55);background:var(--soft);border:1px solid var(--border);border-radius:var(--r-md);padding:11px 13px;display:flex;gap:9px;align-items:flex-start;margin-top:16px}
+.note svg{width:15px;height:15px;color:var(--p);flex-shrink:0;margin-top:1px}.note b{color:var(--text)}
+/* Possible-duplicate warning (New Lead / New Account / New Contact) — same shape as .note but the
+   amber "warn" treatment .costs-insight.warn already established, plus an inline "create anyway"
+   override so the rep isn't hard-blocked by a soft signal. */
+.dup-warning{font-size:12px;color:var(--text);background:rgba(230,184,0,0.08);border:1px solid rgba(230,184,0,0.35);border-radius:var(--r-md);padding:10px 13px;display:flex;gap:9px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.dup-warning svg{width:16px;height:16px;color:var(--yel);flex-shrink:0}
+.dup-warning a{color:var(--p);font-weight:600;text-decoration:none}
+.dup-warning a:hover{text-decoration:underline}
+.dup-warning button{margin-left:auto;font-size:12px;font-weight:600;color:var(--text);background:none;border:1px solid var(--border-s);border-radius:var(--r-sm);padding:5px 10px;cursor:pointer;flex-shrink:0}
+.dup-warning button:hover{background:var(--hover)}
+/* "My records" / "All" list-scope toggle — same pill language as .topbar-modeseg, sized down for
+   sitting inline next to a list's search box (RecordSearch). */
+.scope-toggle{display:flex;gap:3px;background:var(--soft);border:1px solid var(--border);border-radius:var(--r-pill);padding:3px;flex-shrink:0}
+.scope-btn{padding:5px 12px;border-radius:var(--r-pill);font-size:11.5px;font-weight:600;color:var(--t55);cursor:pointer;transition:.13s;background:none;border:none;white-space:nowrap}
+.scope-btn:hover{color:var(--text)}
+.scope-btn.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+/* Icons have no intrinsic size (see components/crm/Icon) — this sizes the large centered icon
+   a full-card empty state uses (e.g. PowerDialQueue's "no queue yet" / "queue complete" states). */
+.empty-icon{width:32px;height:32px;color:var(--t40)}
+
+.tasklist{padding:2px 0}
+.ti{display:flex;align-items:flex-start;gap:11px;padding:11px 18px;border-bottom:1px solid var(--hair);cursor:pointer;transition:.12s;width:100%;text-align:left;background:none;border-left:none;border-right:none;border-top:none}
+.ti:last-child{border-bottom:none}.ti:hover{background:var(--hover)}
+.cbx{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--border-s);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ti:hover .cbx{border-color:var(--p)}.cbx svg{width:11px;height:11px;opacity:0;color:#fff}
+.ti.done .cbx{background:var(--mint);border-color:var(--mint)}.ti.done .cbx svg{opacity:1}
+.ti.done .tt{text-decoration:line-through;color:var(--t40)}
+.ti .tt{font-size:12.5px;font-weight:500}
+.ti .tm{font-size:11px;color:var(--t55);margin-top:2px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.due{font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:var(--r-pill);white-space:nowrap}
+.due.today{background:rgba(230,184,0,0.16);color:#8a6d00}.due.over{background:rgba(239,68,68,0.13);color:#c23636}.due.up{background:var(--soft);color:var(--p)}
+:root[data-theme="dark"] .due.today{color:#E6B800}:root[data-theme="dark"] .due.over{color:#ff7a7a}
+.grph{font-family:var(--mono);font-size:9.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t40);padding:15px 2px 7px;display:flex;align-items:center;gap:8px}
+.grph .n{background:var(--soft);color:var(--p);border-radius:var(--r-pill);padding:0 7px;font-size:9px}
+.empty{padding:26px 18px;text-align:center;color:var(--t40);font-size:12.5px}
+
+/* ---------- messages inbox (two-pane: conversation list + chat thread) ---------- */
+.msg-inbox{display:flex;height:min(640px,70vh);min-height:0}
+.msg-list{width:300px;flex-shrink:0;border-right:1px solid var(--hair);display:flex;flex-direction:column;min-width:0}
+.msg-list-scroll{flex:1;overflow-y:auto;min-height:0}
+.msg-list-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px 14px;border:none;border-bottom:1px solid var(--hair);background:transparent;cursor:pointer;font-family:inherit;color:inherit;transition:.12s}
+.msg-list-item:last-child{border-bottom:none}
+.msg-list-item:hover{background:var(--hover)}
+.msg-list-item.active{background:var(--soft)}
+.msg-list-bd{min-width:0;flex:1}
+.msg-list-row1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.msg-list-name{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-list-when{font-family:var(--mono);font-size:11px;color:var(--t40);flex-shrink:0}
+.msg-list-row2{font-size:11.5px;color:var(--t55);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-list-you{color:var(--t40)}
+.msg-thread{flex:1;min-width:0;display:flex;flex-direction:column}
+.msg-thread-h{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--hair)}
+.msg-thread-scroll{flex:1;overflow-y:auto;min-height:0;padding:18px;display:flex;flex-direction:column}
+.msg-bubble-row{display:flex;flex-direction:column;margin-bottom:14px;max-width:72%}
+.msg-bubble-row.out{margin-left:auto;align-items:flex-end}
+.msg-bubble-row.in{margin-right:auto;align-items:flex-start}
+.msg-bubble{padding:9px 13px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.msg-bubble.out{background:linear-gradient(120deg,var(--p-oncolor),var(--pk-oncolor));color:#fff;border-radius:14px 14px 4px 14px}
+.msg-bubble.in{background:var(--soft);color:var(--text);border:1px solid var(--border);border-radius:14px 14px 14px 4px}
+.msg-bubble-when{font-family:var(--mono);font-size:11px;color:var(--t40);margin-top:4px}
+
+/* Calendar (app/o/calendar) — read-only month grid, lib/data/calendar.ts's aggregated events. */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-dow{padding:8px 6px;text-align:center;font-family:var(--mono);font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t40);border-bottom:1px solid var(--hair)}
+.cal-cell{min-height:92px;padding:6px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);display:flex;flex-direction:column;gap:3px}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-cell.out{background:color-mix(in srgb,var(--card) 40%,transparent);opacity:.5}
+.cal-cell.today{background:var(--soft)}
+.cal-daynum{font-size:11.5px;font-weight:600;color:var(--t55)}
+.cal-cell.today .cal-daynum{color:var(--p)}
+.cal-event{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 4px;border-radius:4px;transition:.12s}
+.cal-event:hover{background:var(--hover)}
+.cal-event.done{opacity:.5;text-decoration:line-through}
+.cal-event .dot{width:6px;height:6px;border-radius:50%;background:var(--dot);flex-shrink:0}
+.cal-more{font-size:10px;color:var(--t40);padding:1px 4px}
+
+/* Live-call transcript bubbles (M59, TranscriptBubbles.tsx) — same .msg-bubble-row/.msg-bubble
+   in/out pattern as Messages, tightened for the compact .transcript-box it renders inside. */
+.transcript-bubbles .msg-bubble-row{margin-bottom:8px;max-width:82%}
+.transcript-bubbles .msg-bubble{padding:7px 11px;font-size:12px}
+
+/* sequence + leads */
+.seqcard{margin-bottom:14px}
+.seqcard .sh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--hair)}
+.seqcard .sh .nm{font-size:14px;font-weight:600}
+.seqmetrics{display:flex;gap:18px;margin-left:auto;font-size:11px;color:var(--t55)}
+.seqmetrics b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+a.pillbtn{text-decoration:none}
+.seqperf{padding:12px 18px;border-bottom:1px solid var(--hair);cursor:pointer;transition:.12s}
+.seqperf:hover{background:var(--hover)}
+.seqperf:last-child{border-bottom:none}
+.lemchip{text-decoration:none;color:var(--text);border-color:var(--border);cursor:pointer;transition:.13s;text-transform:none;letter-spacing:0;font-family:var(--font);font-size:11px;font-weight:600}
+.lemchip svg:last-child{width:12px;height:12px;opacity:.5}
+.lemchip:hover{border-color:#2C2CE0;box-shadow:0 0 0 3px rgba(44,44,224,0.1)}
+.lemchip:hover svg:last-child{opacity:.9;color:#2C2CE0}
+/* Enrichment vendors */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.vgrid{grid-template-columns:1fr}}
+.vcard{padding:16px 18px}
+.vcard .vh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.vcard .vlogo{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.vcard .vlogo svg{width:17px;height:17px}
+.vcard .vn{font-size:14px;font-weight:600}
+.vcard .vt{font-size:11px;color:var(--t55)}
+.vres{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.vsteps{border-top:1px solid var(--hair);padding-top:12px}
+.vsteps .sl{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--t40);margin-bottom:8px}
+.vsteps .stub{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px dashed var(--border);border-radius:var(--r-md);color:var(--t55);font-size:12px}
+.vsteps .stub svg{width:15px;height:15px;opacity:.6}
+.vstep{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:12.5px}
+.vstep .n{width:20px;height:20px;border-radius:6px;background:var(--soft);color:var(--p);font-family:var(--mono);font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stepflow{display:flex;align-items:center;gap:0;padding:16px 18px;overflow-x:auto}
+.stepchip{display:flex;align-items:center;gap:8px;background:var(--tile);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 11px;flex-shrink:0}
+.stepchip .d{font-family:var(--mono);font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:var(--t40)}
+.stepchip .ci{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center}
+.stepchip .ci svg{width:13px;height:13px}
+.stepchip .lb{font-size:11.5px;font-weight:500;white-space:nowrap}
+.stepchip .n{font-family:var(--mono);font-size:9.5px;color:var(--t55);white-space:nowrap}
+.steparrow{flex:0 0 18px;height:1.5px;background:var(--border)}
+.steps{display:inline-flex;gap:3px;vertical-align:middle}
+.steps .s{width:7px;height:7px;border-radius:50%;background:var(--border-s)}
+.steps .s.on{background:var(--p)}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--hair);overflow:hidden}
+.bar .fill{height:100%;border-radius:99px}
+
+/* ── Live-discovery demo space ── */
+.demo-aurora{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 75% 42% at 12% 0%, rgba(255,107,91,0.16), transparent 62%)}
+.demo-orb{width:64px;height:64px;filter:drop-shadow(0 0 22px rgba(255,107,91,0.45))}
+.demo-orb svg{width:64px;height:64px}
+.demo-line{animation:demoIn .35s ease-out}
+@keyframes demoIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.demo-ic{display:inline-flex;color:var(--t55)}.demo-ic svg{width:15px;height:15px}
+.demo-check svg{width:10px;height:10px}
+/* fills whatever vertical space is left in the viewport below the hero (via the .fill-page
+   flex chain, not a guessed px offset), so it reaches the bottom of the screen regardless of
+   header/hero height. container-query so it reflows to one column when narrow — including
+   when a side panel opens and narrows it, not just on small screens. */
+.demo-card{container-type:inline-size;padding:0!important;overflow:hidden;display:flex;flex-direction:column;flex:1;min-height:500px}
+.demo-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.demo-transcript{border-right:1px solid var(--line)}
+@container (max-width:800px){
+  .demo-grid{grid-template-columns:1fr}
+  .demo-transcript{border-right:none;border-bottom:1px solid var(--line)}
+}
+.compbox{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:var(--r-xl);padding:9px 12px;background:var(--card);transition:.15s}
+.compbox:focus-within{border-color:rgba(255,107,91,0.7);box-shadow:0 0 0 4px rgba(255,107,91,0.12)}
+.compbox input{flex:1;border:none;outline:none;background:transparent;font-family:var(--font);font-size:12.5px;color:var(--text)}
+.compbox .send{width:28px;height:28px;border-radius:50%;background:var(--text);color:var(--bg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.compbox .send svg{width:14px;height:14px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sugg span{font-size:11px;color:var(--t72);border:1px solid var(--border);border-radius:var(--r-pill);padding:4px 10px;cursor:pointer;transition:.13s}
+.sugg span:hover{background:var(--hover);color:var(--text)}
+
+@media (max-width:920px){
+  .search{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}.grid2,.grid12,.recgrid,.gridcfg{grid-template-columns:1fr}.content{padding:20px 18px 100px}.hero{font-size:34px}.wgrid{grid-template-columns:1fr}.w-hero{font-size:34px}
+  .grid12 .gc1,.grid12 .gc2{grid-column:auto}
+  .gridcfg>*,.gridcfg>*>*{grid-column:auto!important}
+  .msg-inbox{flex-direction:column;height:auto}
+  .msg-list{width:100%;border-right:none;border-bottom:1px solid var(--hair)}
+  .msg-list-scroll{max-height:220px}
+  .msg-thread{height:420px}
+}
+
+/* ── ⌘K command palette ── */
+.cmdk-overlay{position:fixed;inset:0;z-index:300;background:rgba(6,6,10,0.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:14vh 20px 20px}
+.cmdk{width:100%;max-width:560px;background:var(--card);border:1px solid var(--border-s);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);overflow:hidden}
+.cmdk-in{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--hair);color:var(--t40)}
+.cmdk-in svg{width:16px;height:16px}
+.cmdk-in input{flex:1;border:none;outline:none;background:transparent;font-family:var(--font);font-size:14px;color:var(--text)}
+.cmdk-in .kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--t40)}
+.cmdk-list{max-height:52vh;overflow-y:auto;padding:6px}
+.cmdk-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 11px;border-radius:var(--r-md);background:none;border:none;cursor:pointer;color:var(--text)}
+.cmdk-row.sel{background:var(--hover)}
+.cmdk-ic{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cmdk-ic svg{width:15px;height:15px}
+.cmdk-txt{flex:1;min-width:0}
+.cmdk-lb{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-sub{display:block;font-size:11px;color:var(--t55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-kind{font-family:var(--mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t40);flex-shrink:0}
+
+/* ── modal + form fields ── */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(6,6,10,0.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 20px 20px;overflow-y:auto}
+.modal{width:100%;max-width:620px;background:var(--card);border:1px solid var(--border-s);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);overflow:hidden;margin:auto}
+.modal-h{display:flex;align-items:center;gap:11px;padding:15px 18px;border-bottom:1px solid var(--hair)}
+.modal-h .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--p);flex-shrink:0}
+.modal-h .ic svg{width:16px;height:16px}
+.modal-h h3{margin:0;font-size:14.5px;font-weight:600}
+.modal-h .sub{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--t40)}
+.modal-h .sub.linklike{background:none;border:none;padding:0;cursor:pointer}
+.modal-h .sub.linklike:hover{color:var(--p)}
+.modal-h .x{margin-left:auto;color:var(--t40);background:none;border:none;cursor:pointer;display:flex}.modal-h .x:hover{color:var(--text)}.modal-h .x svg{width:18px;height:18px}
+.modal-b{padding:16px 18px;max-height:64vh;overflow-y:auto}
+.fsec{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--t40);margin:0 0 10px}
+.fsec.mt{margin-top:20px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1 / -1}
+.field label{font-size:11px;font-weight:600;color:var(--t72)}
+.field label .req{color:var(--pk)}
+.field input:not([type="checkbox"]):not([type="radio"]),.field select,.field textarea{font-family:var(--font);font-size:13px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 10px;outline:none;transition:.15s;width:100%}
+.field textarea{resize:vertical;min-height:60px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(255,107,91,0.7);box-shadow:0 0 0 3px rgba(255,107,91,0.12)}
+
+/* ── brand select (components/crm/Select.tsx) ──
+   Replaces every native <select> app-wide — a native select's open popup is rendered by the OS/
+   browser and can't be restyled at all, so this is a headless radix-ui Select dressed in the app's
+   own tokens instead. .bselect-trigger intentionally mirrors ".field select" above (same font
+   size/padding/radius/focus ring) so swapping the two reads as a no-op inside an existing .field;
+   .sm is the smaller inline-picker variant used outside .field contexts (e.g. a table-cell owner
+   picker). z-index:400 clears every overlay in this file (.modal-overlay/.cmdk-overlay at 300,
+   .drawer-overlay at 340) since radix portals the open menu to document.body — a sibling of those
+   overlays, not a descendant, so it needs a higher z-index of its own to stack above them. */
+.bselect-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font-family:var(--font);font-size:13px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 10px;outline:none;transition:.15s;cursor:pointer;text-align:left}
+.bselect-trigger[data-placeholder]{color:var(--t40)}
+.bselect-trigger:hover{border-color:var(--border-s)}
+.bselect-trigger:focus-visible,.bselect-trigger[data-state="open"]{border-color:rgba(255,107,91,0.7);box-shadow:0 0 0 3px rgba(255,107,91,0.12)}
+.bselect-trigger[data-disabled]{opacity:.5;cursor:not-allowed}
+.bselect-trigger.sm{font-size:12px;padding:3px 7px;border-radius:6px}
+.bselect-chev{width:13px;height:13px;flex-shrink:0;color:var(--t40);transition:transform .15s ease-out;transform:rotate(90deg)}
+.bselect-trigger[data-state="open"] .bselect-chev{transform:rotate(-90deg)}
+.bselect-menu{z-index:400;min-width:var(--radix-select-trigger-width);max-height:min(var(--radix-select-content-available-height),320px);background:var(--card);border:1px solid var(--border-s);border-radius:var(--r-md);box-shadow:var(--shadow-lg);overflow:hidden}
+.bselect-viewport{padding:4px}
+.bselect-scroll{display:flex;align-items:center;justify-content:center;padding:4px;background:var(--card)}
+.bselect-scroll-ic{width:13px;height:13px}
+.bselect-scroll-ic.up{transform:rotate(-90deg)}
+.bselect-scroll-ic.down{transform:rotate(90deg)}
+.bselect-item{position:relative;display:flex;align-items:center;gap:8px;padding:7px 28px 7px 10px;border-radius:7px;font-size:13px;color:var(--text);cursor:pointer;outline:none;user-select:none}
+.bselect-item[data-highlighted]{background:var(--hover)}
+.bselect-item[data-disabled]{opacity:.4;cursor:not-allowed}
+.bselect-item[data-state="checked"]{color:var(--p);font-weight:600}
+.bselect-check{position:absolute;right:8px;display:flex;align-items:center;color:var(--p)}
+.bselect-check svg{width:13px;height:13px}
+
+.modal-f{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--hair)}
+.err{color:var(--red);font-size:12px;font-weight:500}
+.modal-f .sp{margin-left:auto}
+@media(max-width:620px){.fgrid{grid-template-columns:1fr}}
+@media(max-width:640px){.crumb-trail{display:none}}
+
+/* ── dialer / SMS slide-in drawer ──
+   Same 340px width as other side panels — no dimmed backdrop. The wrapper stays fixed with
+   pointer-events:none; only .drawer is interactive. Close via the header X, not click-outside. */
+.drawer-overlay{position:fixed;inset:0;z-index:340;display:flex;justify-content:flex-end;pointer-events:none}
+.drawer{width:340px;max-width:100%;height:100%;background:var(--card);border-left:1px solid var(--border-s);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:drawerIn .22s cubic-bezier(.2,.8,.3,1);pointer-events:auto}
+@keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer-b{padding:18px;flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.drawer-tabs{display:flex;gap:6px;padding:0 18px;border-bottom:1px solid var(--hair)}
+.drawer-tabs .tab{padding:11px 4px;border-radius:0;border-bottom:2px solid transparent}
+.drawer-tabs .tab.on{background:none;color:var(--p);border-bottom-color:var(--p)}
+.drawer-tabs .tab:not(.on):hover{color:var(--text)}
+
+.dial-stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 4px 8px}
+.dial-num{font-family:var(--mono);font-size:13px;color:var(--t55);margin-top:4px}
+.dial-status{font-size:12px;color:var(--t40);margin-top:10px;min-height:16px}
+.dial-timer{font-family:var(--mono);font-size:20px;font-weight:600;margin-top:10px;color:var(--mint)}
+
+.dial-ring{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-top:18px}
+.dial-ring.pulsing::before,.dial-ring.pulsing::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--mint);opacity:.55;animation:dialPulse 1.6s ease-out infinite}
+.dial-ring.pulsing::after{animation-delay:.55s}
+@keyframes dialPulse{0%{transform:scale(.82);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+.dialbtn{width:60px;height:60px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--mint);color:#fff;box-shadow:0 6px 20px -6px rgba(61,214,128,.55);transition:.15s}
+.dialbtn:hover{transform:scale(1.05)}
+.dialbtn:disabled{opacity:.6;cursor:default;transform:none}
+.dialbtn.end{background:var(--red);box-shadow:0 6px 20px -6px rgba(239,68,68,.55)}
+.dialbtn svg{width:24px;height:24px}
+
+.transcript-box{margin-top:18px;width:100%;background:var(--tile);border:1px solid var(--hair);border-radius:var(--r-md);padding:12px;font-size:12px;line-height:1.6;color:var(--t72);text-align:left;max-height:160px;overflow-y:auto}
+.transcript-box .live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:6px;animation:livePulse 1.2s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+.logged-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--mint);background:rgba(61,214,128,.12);border-radius:var(--r-pill);padding:5px 11px;margin-top:14px}
+.logged-chip svg{width:13px;height:13px}
+.spin{animation:spinRotate 1s linear infinite}
+@keyframes spinRotate{to{transform:rotate(360deg)}}
+
+/* Native power-dial 3-panel workspace (M56) — Active Call | Call | Up Next, structurally modeled
+   on the old embedded S9N dialer's layout (dark top bar aside — this reuses the app's own adaptive
+   card/theme tokens instead of a one-off forced-dark treatment). The right panel's own mini call
+   log (and its .dial-calllog-row styling) was removed in M58 — see PowerDialQueue.tsx's comment.
+   M60: the three panels stretch to match each other's height (`align-items:stretch`, was `start`)
+   — previously they were three visibly different-height cards in a row. Widths are a 20/60/20
+   split (`1fr 3fr 1fr` — the center Call panel, with the live transcript, gets the room), briefly
+   equal thirds (`repeat(3,1fr)`) in between, adjusted per direct instruction. */
+.dial-workspace{display:grid;grid-template-columns:1fr 3fr 1fr;gap:16px;align-items:stretch}
+.dial-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:0 1px 12px rgba(0,0,0,.06)}
+.dial-panel-h{display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--t40)}
+.dial-panel-h svg{width:13px;height:13px}
+.dial-panel-b{padding:18px}
+.dial-panel-script{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dial-upcoming-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:12.5px}
+.dial-upcoming-row:last-child{border-bottom:none}
+.dial-upcoming-num{font-family:var(--mono);font-size:10px;color:var(--t40);width:14px;flex-shrink:0}
+@media (max-width: 980px){.dial-workspace{grid-template-columns:1fr}}
+
+/* Power dialing toggle (M58, Lemlist Queue tab) */
+.pd-toggle-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pd-toggle{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.pd-toggle-sw{position:relative;width:30px;height:18px;border-radius:var(--r-pill);background:var(--hair);transition:.15s;flex-shrink:0}
+.pd-toggle-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--t40);transition:.15s}
+.pd-toggle.on .pd-toggle-sw{background:var(--mint)}
+.pd-toggle.on .pd-toggle-sw::after{left:14px;background:#fff}
+.pd-toggle-note{font-size:11.5px;color:var(--t40)}
+
+/* Dialpad tab (M58) — numeric keypad + typed-number call, ported from S9N-Dialer-CompanyAcct's
+   dialpad drawer onto this app's own card/theme tokens. */
+.dp-wrap{max-width:300px;margin:0 auto}
+.dp-screen{text-align:center;padding:6px 0 18px}
+.dp-number{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:.01em;min-height:34px;word-break:break-all}
+.dp-number.empty{color:var(--t40);font-size:15px;font-weight:500}
+.dp-status{font-size:12px;color:var(--t55);margin-top:6px}
+.dp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.dp-key{aspect-ratio:1;border-radius:50%;border:1px solid var(--border);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.12s;box-shadow:var(--shadow);padding:0;font:inherit;color:inherit}
+.dp-key:hover{background:var(--hover)}
+.dp-key:active{transform:scale(.94)}
+.dp-digit{font-size:19px;font-weight:600}
+.dp-letters{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t40);margin-top:2px;height:13px}
+.dp-actions{display:flex;gap:10px;align-items:center;justify-content:center}
+.dp-recent{margin-top:20px;border-top:1px solid var(--hair);padding-top:14px}
+.dp-recent-h{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--t40);margin-bottom:8px}
+.dp-recent-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:var(--r-md);cursor:pointer;font-size:12.5px;width:100%;border:none;background:transparent;font-family:inherit;color:inherit;text-align:left}
+.dp-recent-row:hover{background:var(--hover)}
+.dp-recent-row .t{color:var(--t40);font-size:11px}
+
+/* Call costs tab (M58) — ported analysis from S9N-Dialer-CompanyAcct's costs.html, rendered with
+   this app's own .kpis/.kpi/.card/.tablewrap system instead of that page's bespoke CSS. */
+.costs-insight{border-radius:var(--r-lg);padding:16px 18px;margin-bottom:16px;display:flex;gap:13px;align-items:flex-start;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow)}
+.costs-insight.warn{background:rgba(230,184,0,0.08);border-color:rgba(230,184,0,0.3)}
+.costs-insight.bad{background:rgba(239,68,68,0.07);border-color:rgba(239,68,68,0.25)}
+.costs-insight.ok{background:rgba(61,214,128,0.07);border-color:rgba(61,214,128,0.25)}
+.costs-insight .ic{flex-shrink:0;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--hair)}
+.costs-insight h3{font-size:13.5px;font-weight:700;margin-bottom:3px}
+.costs-insight p{font-size:12.5px;color:var(--t55);line-height:1.5}
+.costs-insight strong{color:var(--text)}
+.costs-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--hair);font-size:12.5px}
+.costs-row:last-child{border-bottom:none}
+.costs-row .dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.costs-row .nm{font-weight:600;width:120px;flex-shrink:0;text-transform:capitalize}
+.costs-row .track{flex:1;height:8px;background:var(--hair);border-radius:4px;overflow:hidden}
+.costs-row .fill{display:block;height:100%;border-radius:4px;min-width:2px}
+.costs-row .amt{font-variant-numeric:tabular-nums;width:130px;text-align:right;flex-shrink:0;color:var(--t55)}
+.costs-row .amt b{color:var(--text)}
+.costs-badge{font-size:9px;font-weight:700;padding:1px 5px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em;margin-left:6px}
+.costs-badge.est{color:#8a6d00;background:rgba(230,184,0,0.12);border:1px solid rgba(230,184,0,0.3)}
+.costs-badge.actual{color:#1a7a45;background:rgba(61,214,128,0.12);border:1px solid rgba(61,214,128,0.28)}
+.costs-bench{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px;padding:14px 16px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--border)}
+.costs-bench .big{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.costs-bench .vs{font-size:12px;color:var(--t55)}
+.costs-bench .verdict{margin-left:auto;font-size:12px;font-weight:700;padding:5px 11px;border-radius:var(--r-pill)}
+.costs-chart{width:100%;overflow:visible;display:block}
+.costs-chart .axis{fill:var(--t40);font-size:10px}
+.costs-chart .grid-line{stroke:var(--hair)}
+.costs-chart .bar{transition:opacity .12s;cursor:pointer}
+.costs-chart .bar:hover{opacity:.72}
+.costs-periods{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+
+/* Simple pagination (M58, Call log tab) */
+.pager{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--hair);font-size:12px;color:var(--t55)}
+.pager .sp{flex:1}
+
+.sms-thread{flex:1;display:flex;flex-direction:column;gap:8px;padding-bottom:12px;overflow-y:auto}
+.sms-compose{display:flex;gap:8px;align-items:flex-end;padding-top:12px;border-top:1px solid var(--hair)}
+.sms-compose textarea{flex:1;resize:none}
+
+/* App mark — rounded square + spark. Parents that set a box (.w-mark, the icon rail) fill it. */
+.sbm{position:relative;display:block;width:28px;height:28px;flex-shrink:0}
+.sbmark{display:block;width:100%;height:100%}
+.sbm.working,.sbm.thinking,.sbm.speaking{animation:markPulse 1.4s ease-in-out infinite}
+@keyframes markPulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){
+  .sbm.working,.sbm.thinking,.sbm.speaking{animation:none}
+}
+
+/* Route-transition loading screen (app/loading.tsx). */
+.loadingscreen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);z-index:9999}
+.loadingscreen .sbm{width:64px;height:64px;filter:drop-shadow(0 0 18px rgba(255,107,91,0.45))}
+.loadingscreen .loadingscreen-label{font-family:var(--mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t40)}
+.w-mark{width:34px;height:34px;flex-shrink:0;filter:drop-shadow(0 0 18px rgba(255,107,91,0.5))}
+.w-mark .sbm,.iconrail .k .sbm{width:100%;height:100%}
+
+/* ── Coming soon / blocked mode ── */
+.soonwrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 24px;position:relative;background:
+  radial-gradient(ellipse 50% 60% at 30% 6%, rgba(255,107,91,0.22), transparent 58%),
+  radial-gradient(ellipse 46% 55% at 70% 0%, rgba(26,138,246,0.18), transparent 60%),
+  #14213D}
+.soonwrap .badge-soon{font-family:var(--mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:var(--r-pill);padding:5px 12px}
+.soonwrap .ic{width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#FF6B5B,#14213D);color:#fff;margin:22px 0 6px}
+.soonwrap .ic svg{width:28px;height:28px}
+.soonwrap h1{font-size:44px;font-weight:600;letter-spacing:-0.04em;color:#F6F4EF;margin:14px 0 10px;line-height:1.04;text-wrap:balance}
+.soonwrap p{color:rgba(255,255,255,0.58);font-size:14px;max-width:52ch;line-height:1.55;margin:0 0 28px}
+.soonwrap .plan{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:30px}
+.soonwrap .plan span{font-family:var(--mono);font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,255,255,0.72);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:var(--r-pill);padding:5px 11px}
+.soonwrap .backlink{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:var(--r-pill);padding:10px 18px;transition:.15s}
+.soonwrap .backlink:hover{background:rgba(255,255,255,0.14)}
+.soonwrap .backlink svg{width:15px;height:15px}
+
+/* Touch devices: lift the small record-page controls to the 44px target (WCAG 2.5.5) without
+   changing the desktop look. Extra bottom padding on .content keeps fixed controls off the last fields. */
+@media (pointer:coarse){
+  .editbtn,.back,button.contactrow,.tbtn{min-height:44px}
+  .tbtn{min-width:44px}
+}
+/* Phone: a slimmer rail and tighter gutters hand ~30px back to the record cards. At the end of the
+   file so it wins over the earlier .content/.card-b rules and the 920px block. */
+@media (max-width:520px){
+  .iconrail{width:48px}
+  .content{padding-left:12px;padding-right:12px}
+  .card-b{padding:14px}.card-h{padding-left:14px;padding-right:14px}
+}
+
+/* List-to-record morph (components/crm/RecordMorph.tsx). The row's avatar and name fly into the
+   record header; the page around them cross-fades; the record's cards rise in a beat later. Brand
+   v6 caps a UI response at 300ms with ease-out, so the flight itself is 300ms. */
+@keyframes vt-fade-in{from{opacity:0}}
+@keyframes vt-fade-out{to{opacity:0}}
+@keyframes rec-rise{from{opacity:0;transform:translateY(12px)}}
+::view-transition-old(root){animation:vt-fade-out 150ms ease-out both}
+::view-transition-new(root){animation:vt-fade-in 220ms 40ms ease-out both}
+::view-transition-group(.rec-morph){animation-duration:300ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* Scale snapshots by height, not width: the header title is a full-width block while the list
+   name is shrink-wrapped, so width-based scaling blew the text up far past its font size. */
+::view-transition-old(.rec-morph),::view-transition-new(.rec-morph){height:100%;width:auto}
+::view-transition-old(.rec-morph){animation:vt-fade-out 140ms ease-out both}
+::view-transition-new(.rec-morph){animation:vt-fade-in 220ms 60ms ease-out both}
+::view-transition-new(.rec-rise):only-child{animation:rec-rise 280ms 80ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}

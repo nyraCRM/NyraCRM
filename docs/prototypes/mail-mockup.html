@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>GTM Engine · Mail</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --p:#8B78F5; --pdeep:#5A4CD9; --pk:#E24AF2; --blue:#1A8AF6; --sky:#5FC4F0;
+  --org:#F28B68; --yel:#E6B800; --mint:#3DD680; --green:#1B8A4A; --red:#EF4444;
+  --bg:#FAFAF7; --card:#FFFFFF;
+  --text:#0A0A14; --t72:rgba(0,0,0,0.72); --t55:rgba(0,0,0,0.55); --t40:rgba(0,0,0,0.40);
+  --border:rgba(0,0,0,0.06); --border-s:rgba(0,0,0,0.10); --hair:rgba(0,0,0,0.05);
+  --shadow:0 1px 12px rgba(0,0,0,0.06); --shadow-lg:0 8px 30px -12px rgba(0,0,0,0.16);
+  --hover:rgba(139,120,245,0.06); --soft:rgba(139,120,245,0.10);
+  --rail:#0B0B0E; --rail-b:rgba(255,255,255,0.08);
+  --font:"TT Interphases Pro",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:22px; --r-pill:999px;
+}
+:root[data-theme="dark"]{
+  --bg:#0E0E12; --card:#16151C;
+  --text:rgba(255,255,255,0.94); --t72:rgba(255,255,255,0.72); --t55:rgba(255,255,255,0.55); --t40:rgba(255,255,255,0.40);
+  --border:rgba(255,255,255,0.09); --border-s:rgba(255,255,255,0.16); --hair:rgba(255,255,255,0.07);
+  --shadow:0 1px 12px rgba(0,0,0,0.4); --shadow-lg:0 10px 34px -12px rgba(0,0,0,0.7);
+  --hover:rgba(139,120,245,0.12); --soft:rgba(139,120,245,0.16);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E0E12; --card:#16151C;
+  --text:rgba(255,255,255,0.94); --t72:rgba(255,255,255,0.72); --t55:rgba(255,255,255,0.55); --t40:rgba(255,255,255,0.40);
+  --border:rgba(255,255,255,0.09); --border-s:rgba(255,255,255,0.16); --hair:rgba(255,255,255,0.07);
+  --shadow:0 1px 12px rgba(0,0,0,0.4); --shadow-lg:0 10px 34px -12px rgba(0,0,0,0.7);
+  --hover:rgba(139,120,245,0.12); --soft:rgba(139,120,245,0.16);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;line-height:1.45;letter-spacing:-0.006em;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+svg{display:block}
+.hidden{display:none!important}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:5px}
+
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ---------- icon rail (shared GTM Engine shell) ---------- */
+.iconrail{width:56px;flex-shrink:0;background:radial-gradient(ellipse 120% 16% at 50% 0%, rgba(216,171,254,0.34), transparent 60%),var(--rail);
+  border-right:1px solid var(--rail-b);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;height:100vh}
+.iconrail .orb{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#5A4CD9,#1A8AF6);box-shadow:0 0 14px rgba(139,120,245,0.5);margin-bottom:10px;flex-shrink:0}
+.iconrail .sw{width:32px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.45);border:1px solid transparent;transition:.15s ease-out;position:relative;flex-shrink:0}
+.iconrail .sw svg{width:16px;height:16px}
+.iconrail .sw:hover{color:#fff;background:rgba(255,255,255,0.06)}
+.iconrail .sw.on{color:#fff;background:#16141F;border-color:rgba(255,255,255,0.09)}
+.iconrail .spring{margin-top:auto}
+.iconrail .me{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pk));display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:600;cursor:pointer;flex-shrink:0}
+
+/* ---------- mail left nav ---------- */
+.mailnav{width:232px;flex-shrink:0;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow-y:auto}
+.mailnav-top{padding:16px 14px 10px}
+.brandline{display:flex;align-items:center;gap:7px;margin-bottom:14px}
+.brandline .nm{font-size:14px;font-weight:600;letter-spacing:-0.02em}
+.brandline .tag{font-family:var(--mono);font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t40);margin-left:auto}
+.compose-btn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:var(--r-pill);padding:11px 18px 11px 14px;cursor:pointer;font-weight:600;font-size:13px;color:var(--text);transition:.15s ease-out;width:fit-content}
+.compose-btn:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.compose-btn svg{width:18px;height:18px;color:var(--p)}
+.navgroups{padding:8px 10px 10px}
+.grp{font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--t40);padding:14px 10px 6px}
+.ni{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:var(--r-md);cursor:pointer;color:var(--t72);font-size:13px;font-weight:500;border:1px solid transparent;transition:.13s}
+.ni:hover{background:var(--hover);color:var(--text)}
+.ni.active{background:var(--soft);color:var(--p);font-weight:600}
+.ni svg{width:16px;height:16px;flex-shrink:0;opacity:.75}
+.ni.active svg{opacity:1}
+.ni .c{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--t40);font-variant-numeric:tabular-nums}
+.ni.active .c{color:var(--p)}
+.ni .sd{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.mailnav-foot{margin-top:auto;border-top:1px solid var(--border);padding:12px 14px;font-family:var(--mono);font-size:9.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--t40);display:flex;align-items:center;gap:7px}
+.mailnav-foot .d{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 6px rgba(61,214,128,.6)}
+
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--hair);flex-shrink:0}
+.search{flex:1;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:9px;padding:9px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-pill);color:var(--t40);font-size:12.5px;cursor:text;box-shadow:var(--shadow)}
+.search svg{width:15px;height:15px;flex-shrink:0}
+.search .kbd{margin-left:auto;font-family:var(--mono);font-size:10px;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:var(--t40)}
+.tbtn{width:34px;height:34px;border-radius:var(--r-md);border:1px solid transparent;background:transparent;color:var(--t55);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;flex-shrink:0}
+.tbtn:hover{color:var(--p);background:var(--hover)}
+.tbtn svg{width:17px;height:17px}
+
+.body{flex:1;min-height:0;overflow-y:auto}
+
+/* ---------- inbox list ---------- */
+.listhead{display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:1px solid var(--hair);color:var(--t40)}
+.listhead .chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border-s);flex-shrink:0}
+.listhead .ic{width:15px;height:15px;cursor:pointer}
+.listhead .cnt{margin-left:auto;font-size:11.5px}
+
+.row{display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:1px solid var(--hair);cursor:pointer;transition:.1s;position:relative}
+.row:hover{background:var(--hover);box-shadow:inset 0 0 0 1px var(--border)}
+.row.unread{background:color-mix(in srgb,var(--card) 60%,transparent)}
+.row.unread .sender,.row.unread .subject{font-weight:700;color:var(--text)}
+.chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border-s);flex-shrink:0;cursor:pointer}
+.star{width:16px;height:16px;flex-shrink:0;color:var(--t40);cursor:pointer;transition:.12s}
+.star:hover{color:var(--yel)}
+.star.on{color:var(--yel)}
+.star.on svg{fill:var(--yel)}
+.row .av{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:600;font-size:10.5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.row .sender{width:168px;flex-shrink:0;font-size:12.5px;color:var(--t72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .snip{flex:1;min-width:0;font-size:12.5px;color:var(--t55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .subject{color:var(--text);font-weight:500}
+.matchchip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:0.04em;padding:2px 8px 2px 6px;border-radius:var(--r-pill);flex-shrink:0;white-space:nowrap}
+.matchchip .d{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.matchchip.contact{background:var(--soft);color:var(--p);border:1px solid rgba(139,120,245,0.22)}
+.matchchip.account{background:rgba(26,138,246,0.1);color:var(--blue);border:1px solid rgba(26,138,246,0.22)}
+.matchchip.new{background:rgba(230,184,0,0.12);color:#8a6d00;border:1px solid rgba(230,184,0,0.28)}
+:root[data-theme="dark"] .matchchip.new{color:#E6B800}
+.matchchip.noise{background:transparent;color:var(--t40);border:1px solid var(--border)}
+.row .time{width:56px;flex-shrink:0;text-align:right;font-family:var(--mono);font-size:10.5px;color:var(--t40)}
+.row.unread .time{color:var(--text);font-weight:600}
+.row .hoveracts{display:none;align-items:center;gap:2px;flex-shrink:0}
+.row:hover .hoveracts{display:flex}
+.row:hover .time{display:none}
+.hoveracts .tbtn{width:28px;height:28px}
+.hoveracts .tbtn svg{width:14px;height:14px}
+
+/* ---------- thread view ---------- */
+.threadwrap{padding:0 0 40px}
+.threadtoolbar{display:flex;align-items:center;gap:4px;padding:10px 22px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);z-index:5}
+.threadtoolbar .sep{width:1px;height:20px;background:var(--border);margin:0 6px}
+.threadinner{max-width:900px;margin:0 auto;padding:22px 22px 0;display:grid;grid-template-columns:1fr 260px;gap:22px;align-items:start}
+.threadsubject{font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px;grid-column:1/-1}
+.threadsubject .lbl{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--t40);margin-left:10px;vertical-align:middle}
+
+.msg{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:12px}
+.msg-h{display:flex;align-items:flex-start;gap:12px;padding:14px 16px}
+.msg-h .av{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.msg-h .who{flex:1;min-width:0}
+.msg-h .nm{font-size:13px;font-weight:600}
+.msg-h .em{font-size:11.5px;color:var(--t40)}
+.msg-h .when{font-family:var(--mono);font-size:10.5px;color:var(--t40);flex-shrink:0}
+.msg-body{padding:0 16px 18px 62px;font-size:13px;color:var(--t72);line-height:1.6}
+.msg-body p{margin:0 0 12px}
+.msg-body p:last-child{margin-bottom:0}
+
+.replybox{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow);padding:14px 16px;margin-top:6px;grid-column:1/2}
+.replybox:focus-within{border-color:rgba(139,120,245,0.7);box-shadow:0 0 0 4px rgba(139,120,245,0.12)}
+.replybox .rt{font-size:12.5px;color:var(--t40);margin-bottom:8px}
+.replyarea{width:100%;border:none;outline:none;resize:none;font-family:var(--font);font-size:13px;color:var(--text);background:transparent;min-height:52px}
+.replyarea::placeholder{color:var(--t40)}
+.replyfoot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.sendbtn{display:inline-flex;align-items:center;gap:8px;background:var(--text);color:var(--bg);border:none;border-radius:var(--r-pill);padding:8px 18px;font-weight:600;font-size:12.5px;cursor:pointer;transition:.15s}
+.sendbtn:hover{opacity:.88}
+.sendbtn svg{width:14px;height:14px}
+
+/* ---------- CRM side card ---------- */
+.crmcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.crmcard-h{padding:12px 14px;border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:9.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t40)}
+.crmrow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--hair);cursor:pointer;transition:.12s}
+.crmrow:last-child{border-bottom:none}
+.crmrow:hover{background:var(--hover)}
+.crmrow .av{width:28px;height:28px;border-radius:7px;color:#fff;font-weight:600;font-size:10.5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.crmrow .av.sq{border-radius:7px}
+.crmrow .tt{font-size:12.5px;font-weight:600;line-height:1.25}
+.crmrow .sub{font-size:11px;color:var(--t55)}
+.crmrow svg.chev{width:14px;height:14px;color:var(--t40);margin-left:auto;flex-shrink:0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--hair);font-size:12px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--t55)}
+.kv .v{font-weight:600;text-align:right}
+
+.banner{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:rgba(230,184,0,0.09);border:1px solid rgba(230,184,0,0.28);border-radius:var(--r-lg);padding:13px 16px;margin-bottom:16px}
+.banner.ok{background:rgba(61,214,128,0.09);border-color:rgba(61,214,128,0.3)}
+.banner.noise{background:var(--card);border-color:var(--border)}
+.banner .ic{width:30px;height:30px;border-radius:9px;background:rgba(230,184,0,0.18);color:#8a6d00;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.banner.ok .ic{background:rgba(61,214,128,0.2);color:var(--green)}
+.banner.noise .ic{background:var(--soft);color:var(--p)}
+.banner .ic svg{width:15px;height:15px}
+.banner .tx{flex:1;font-size:12.5px;color:var(--t72);line-height:1.5}
+.banner .tx b{color:var(--text)}
+.banner .acts{display:flex;gap:8px;flex-shrink:0}
+.pillbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.pillbtn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.pillbtn.dark{background:var(--text);color:var(--bg);border-color:transparent}
+.pillbtn.ghost{background:transparent;border-color:transparent;color:var(--t55);box-shadow:none}
+.pillbtn.ghost:hover{color:var(--text);transform:none;box-shadow:none}
+.pillbtn svg{width:13px;height:13px}
+
+/* ---------- compose ---------- */
+.compose{position:fixed;bottom:0;right:28px;width:420px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--shadow-lg);z-index:50;overflow:hidden}
+.compose-h{display:flex;align-items:center;gap:8px;padding:11px 14px;background:linear-gradient(120deg,var(--p),var(--pk));color:#fff;font-weight:600;font-size:12.5px}
+.compose-h svg{width:14px;height:14px;cursor:pointer;opacity:.85}
+.compose-h svg:hover{opacity:1}
+.compose-h .t{flex:1}
+.compose-field{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--hair);font-size:12.5px}
+.compose-field .l{color:var(--t40);width:44px;flex-shrink:0}
+.compose-field input{flex:1;border:none;outline:none;background:transparent;font-family:var(--font);font-size:12.5px;color:var(--text)}
+.compose-body{padding:12px 14px;min-height:140px}
+.compose-body textarea{width:100%;height:140px;border:none;outline:none;resize:none;background:transparent;font-family:var(--font);font-size:13px;color:var(--text)}
+.compose-body textarea::placeholder{color:var(--t40)}
+.compose-foot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--hair)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;bottom:24px;left:288px;display:flex;align-items:center;gap:10px;background:var(--text);color:var(--bg);padding:11px 18px;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;box-shadow:var(--shadow-lg);z-index:60;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s ease-out}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast svg{width:14px;height:14px;color:var(--mint)}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- shared GTM Engine icon rail -->
+  <aside class="iconrail">
+    <div class="orb" title="Home"></div>
+    <div class="sw" title="GTM Engine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+    <div class="sw on" title="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 6 9-6"/></svg></div>
+    <div class="sw" title="KIT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    <div class="spring"></div>
+    <div class="sw" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.16.5.55.9 1.04 1.04H21a2 2 0 0 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg></div>
+    <div class="me">PS</div>
+  </aside>
+
+  <!-- mail folders -->
+  <nav class="mailnav">
+    <div class="mailnav-top">
+      <div class="brandline"><span class="nm">Mail</span><span class="tag">GTM Engine</span></div>
+      <div class="compose-btn" onclick="openCompose()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        Compose
+      </div>
+    </div>
+    <div class="navgroups">
+      <div class="ni active" data-filter="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 6 9-6"/></svg><span>Inbox</span><span class="c">12</span></div>
+      <div class="ni" data-filter="starred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>Starred</span><span class="c">3</span></div>
+      <div class="ni" data-filter="snoozed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg><span>Snoozed</span></div>
+      <div class="ni" data-filter="sent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg><span>Sent</span></div>
+      <div class="ni" data-filter="drafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"/></svg><span>Drafts</span><span class="c">2</span></div>
+      <div class="grp">Synced to CRM</div>
+      <div class="ni" data-filter="matched"><span class="sd" style="background:var(--p)"></span><span>Matched</span><span class="c">7</span></div>
+      <div class="ni" data-filter="unmatched"><span class="sd" style="background:var(--yel)"></span><span>Unmatched</span><span class="c">2</span></div>
+      <div class="ni" data-filter="opp"><span class="sd" style="background:var(--blue)"></span><span>On an opportunity</span><span class="c">2</span></div>
+    </div>
+    <div class="mailnav-foot"><span class="d"></span>prashanth@example.com · synced 2m ago</div>
+  </nav>
+
+  <!-- main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Search mail<span class="kbd">/</span></div>
+      <div class="tbtn" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+      <div class="tbtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.16.5.55.9 1.04 1.04H21a2 2 0 0 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg></div>
+    </div>
+
+    <div class="body">
+
+      <!-- ============ INBOX LIST ============ -->
+      <div id="listview">
+        <div class="listhead">
+          <span class="chk"></span>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span class="cnt">1–9 of 12</span>
+        </div>
+
+        <div class="row unread" data-match="contact" data-read="0" onclick="openThread('t1')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star on" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--p)">EV</span>
+          <span class="sender">Eleanor Vance</span>
+          <span class="snip"><span class="subject">Re: Revised proposal &amp; DPA</span> — Thanks — the numbers work. Sending the signed order once our DPA questions are cleared…</span>
+          <span class="matchchip contact"><span class="d" style="background:var(--p)"></span>Halton &amp; Merrow</span>
+          <span class="time">13 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row unread" data-match="contact" data-read="0" onclick="openThread('t2')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--blue)">TR</span>
+          <span class="sender">Tomas Reyes</span>
+          <span class="snip"><span class="subject">Re: Analytics pilot scope</span> — Still keen, just need the ROI view before I can take this to procurement…</span>
+          <span class="matchchip contact"><span class="d" style="background:var(--p)"></span>Aldergate</span>
+          <span class="time">12 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row" data-match="new" data-read="1" onclick="openThread('t3')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--org)">BO</span>
+          <span class="sender">Brenda Oyelaran</span>
+          <span class="snip"><span class="subject">Quick question about GTM Engine for our portfolio</span> — Hi, a colleague mentioned you're doing interesting work with concept-first…</span>
+          <span class="matchchip new"><span class="d" style="background:var(--yel)"></span>New sender</span>
+          <span class="time">11 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row" data-match="contact" data-read="1" onclick="openThread('t4')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--mint)">PC</span>
+          <span class="sender">Priya Chandra</span>
+          <span class="snip"><span class="subject">Statement of work — draft attached</span> — Sharing the first draft SOW ahead of Thursday's call, keen for your redlines…</span>
+          <span class="matchchip contact"><span class="d" style="background:var(--p)"></span>Brackenfield</span>
+          <span class="time">10 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row" data-match="contact" data-read="1" onclick="openThread('t5')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--pk)">MW</span>
+          <span class="sender">Marcus Webb</span>
+          <span class="snip"><span class="subject">Following up from HIMSS</span> — Good to meet you both — still early days for us but will keep this on file…</span>
+          <span class="matchchip contact"><span class="d" style="background:var(--p)"></span>Northwind</span>
+          <span class="time">9 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row" data-match="account" data-read="1" onclick="openThread('t6')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--blue)">AF</span>
+          <span class="sender">Aldergate Finance</span>
+          <span class="snip"><span class="subject">Invoice query — INV-0031</span> — Could you confirm the PO number for this invoice before we release payment…</span>
+          <span class="matchchip account"><span class="d" style="background:var(--blue)"></span>Aldergate · account only</span>
+          <span class="time">8 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row" data-match="new" data-read="1" onclick="openThread('t7')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--t40)">N</span>
+          <span class="sender">Notion</span>
+          <span class="snip"><span class="subject">What's new: faster databases, better search</span> — This month's product update from the Notion team…</span>
+          <span class="matchchip noise">Not a contact</span>
+          <span class="time">7 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row" data-match="contact" data-read="1" onclick="openThread('t8')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--yel)">SP</span>
+          <span class="sender">Sanjay Patel</span>
+          <span class="snip"><span class="subject">Notes from yesterday's session</span> — Attaching my notes from the workshop — action items at the bottom…</span>
+          <span class="matchchip contact"><span class="d" style="background:var(--p)"></span>Halton &amp; Merrow</span>
+          <span class="time">6 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+
+        <div class="row" data-match="new" data-read="1" onclick="openThread('t9')">
+          <span class="chk" onclick="event.stopPropagation()"></span>
+          <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+          <span class="av" style="background:var(--t40)">LI</span>
+          <span class="sender">LinkedIn</span>
+          <span class="snip"><span class="subject">You have 3 new profile views</span> — See who's been checking out your profile this week…</span>
+          <span class="matchchip noise">Not a contact</span>
+          <span class="time">5 Jul</span>
+          <span class="hoveracts">
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+            <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ============ THREAD DETAIL VIEWS ============ -->
+      <div id="threadwrap" class="threadwrap hidden">
+        <div class="threadtoolbar">
+          <span class="tbtn" onclick="backToList()" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>
+          <span class="sep"></span>
+          <span class="tbtn" title="Archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+          <span class="tbtn" title="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg></span>
+          <span class="tbtn" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+        </div>
+
+        <!-- t1: matched contact + opportunity -->
+        <div class="thread-detail hidden" id="td-t1">
+          <div class="threadinner">
+            <h1 class="threadsubject">Re: Revised proposal &amp; DPA</h1>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--p)">EV</span><div class="who"><div class="nm">Eleanor Vance</div><div class="em">eleanor.vance@haltonmerrow.co.uk</div></div><div class="when">13 Jul, 09:41</div></div>
+              <div class="msg-body"><p>Thanks — the numbers work. Sending the signed order once our DPA questions are cleared. Can we get the addendum by Friday?</p></div>
+            </div>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:linear-gradient(135deg,var(--p),var(--pk))">PS</span><div class="who"><div class="nm">You</div><div class="em">prashanth@example.com</div></div><div class="when">12 Jul, 17:02</div></div>
+              <div class="msg-body"><p>Hi Eleanor — glad the numbers land well. I've asked legal to turn the DPA addendum around by Thursday so you have a day to review before Friday.</p></div>
+            </div>
+            <div class="replybox">
+              <div class="rt">Reply to Eleanor Vance</div>
+              <textarea class="replyarea" placeholder="Write a reply…"></textarea>
+              <div class="replyfoot"><button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button>
+                <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+              </div>
+            </div>
+            <div class="crmcard">
+              <div class="crmcard-h">Matched to CRM</div>
+              <div class="crmrow"><span class="av" style="background:var(--p)">EV</span><div><div class="tt">Eleanor Vance</div><div class="sub">COO · Halton &amp; Merrow</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="crmrow"><span class="av sq" style="background:var(--blue)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg></span><div><div class="tt">Halton &amp; Merrow</div><div class="sub">Legal · London</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="crmrow"><span class="av sq" style="background:var(--mint)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><div><div class="tt">Cognitive OS rollout</div><div class="sub">Negotiation · £42,000</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="kv"><span class="k">Logged as</span><span class="v">Interaction · email</span></div>
+              <div class="kv"><span class="k">Synced</span><span class="v">2 min ago</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- t2 -->
+        <div class="thread-detail hidden" id="td-t2">
+          <div class="threadinner">
+            <h1 class="threadsubject">Re: Analytics pilot scope</h1>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--blue)">TR</span><div class="who"><div class="nm">Tomas Reyes</div><div class="em">t.reyes@aldergate.io</div></div><div class="when">12 Jul, 15:20</div></div>
+              <div class="msg-body"><p>Still keen, just need the ROI view before I can take this to procurement. Any chance we get that this week?</p></div>
+            </div>
+            <div class="replybox"><div class="rt">Reply to Tomas Reyes</div><textarea class="replyarea" placeholder="Write a reply…"></textarea><div class="replyfoot"><button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button></div></div>
+            <div class="crmcard">
+              <div class="crmcard-h">Matched to CRM</div>
+              <div class="crmrow"><span class="av" style="background:var(--blue)">TR</span><div><div class="tt">Tomas Reyes</div><div class="sub">Head of Ops · Aldergate</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="crmrow"><span class="av sq" style="background:var(--p)">AL</span><div><div class="tt">Analytics pilot scope</div><div class="sub">Qualified · est. £18,000</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- t3: unmatched cold prospect — triage banner -->
+        <div class="thread-detail hidden" id="td-t3">
+          <div class="threadinner">
+            <h1 class="threadsubject">Quick question about GTM Engine for our portfolio</h1>
+            <div id="banner-t3" class="banner">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg></span>
+              <div class="tx"><b>brenda.oyelaran@corvexcapital.com</b> doesn't match anyone in your CRM. Create a record to start tracking this relationship.</div>
+              <div class="acts">
+                <button class="pillbtn dark" onclick="createRecord('t3','Lead')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Create Lead</button>
+                <button class="pillbtn" onclick="createRecord('t3','Contact')">Create Contact</button>
+                <button class="pillbtn ghost" onclick="dismissBanner('t3')">Ignore</button>
+              </div>
+            </div>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--org)">BO</span><div class="who"><div class="nm">Brenda Oyelaran</div><div class="em">brenda.oyelaran@corvexcapital.com</div></div><div class="when">11 Jul, 11:08</div></div>
+              <div class="msg-body"><p>Hi, a colleague mentioned you're doing interesting work with concept-first knowledge tools — we're looking at this space for a couple of our portfolio companies. Do you have 20 minutes this week for an intro call?</p></div>
+            </div>
+            <div class="replybox"><div class="rt">Reply to Brenda Oyelaran</div><textarea class="replyarea" placeholder="Write a reply…"></textarea><div class="replyfoot"><button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button></div></div>
+          </div>
+        </div>
+
+        <!-- t4 -->
+        <div class="thread-detail hidden" id="td-t4">
+          <div class="threadinner">
+            <h1 class="threadsubject">Statement of work — draft attached</h1>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--mint)">PC</span><div class="who"><div class="nm">Priya Chandra</div><div class="em">priya@brackenfield.com</div></div><div class="when">10 Jul, 14:12</div></div>
+              <div class="msg-body"><p>Sharing the first draft SOW ahead of Thursday's call, keen for your redlines before then.</p></div>
+            </div>
+            <div class="replybox"><div class="rt">Reply to Priya Chandra</div><textarea class="replyarea" placeholder="Write a reply…"></textarea><div class="replyfoot"><button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button></div></div>
+            <div class="crmcard">
+              <div class="crmcard-h">Matched to CRM</div>
+              <div class="crmrow"><span class="av" style="background:var(--mint)">PC</span><div><div class="tt">Priya Chandra</div><div class="sub">Director · Brackenfield</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="crmrow"><span class="av sq" style="background:var(--org)">BF</span><div><div class="tt">Discovery → SOW</div><div class="sub">Proposal · est. £26,000</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- t5 -->
+        <div class="thread-detail hidden" id="td-t5">
+          <div class="threadinner">
+            <h1 class="threadsubject">Following up from HIMSS</h1>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--pk)">MW</span><div class="who"><div class="nm">Marcus Webb</div><div class="em">marcus.webb@northwind.health</div></div><div class="when">9 Jul, 10:05</div></div>
+              <div class="msg-body"><p>Good to meet you both — still early days for us but will keep this on file and circle back once budget opens up next quarter.</p></div>
+            </div>
+            <div class="replybox"><div class="rt">Reply to Marcus Webb</div><textarea class="replyarea" placeholder="Write a reply…"></textarea><div class="replyfoot"><button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button></div></div>
+            <div class="crmcard">
+              <div class="crmcard-h">Matched to CRM</div>
+              <div class="crmrow"><span class="av" style="background:var(--pk)">MW</span><div><div class="tt">Marcus Webb</div><div class="sub">CIO · Northwind</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+              <div class="kv"><span class="k">Opportunity</span><span class="v">None yet</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- t6: account-only match -->
+        <div class="thread-detail hidden" id="td-t6">
+          <div class="threadinner">
+            <h1 class="threadsubject">Invoice query — INV-0031</h1>
+            <div class="banner">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg></span>
+              <div class="tx">Matched to <b>Aldergate</b> by domain — no known Contact for this sender yet.</div>
+              <div class="acts"><button class="pillbtn" onclick="createRecord('t6','Contact')">Create Contact</button></div>
+            </div>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--blue)">AF</span><div class="who"><div class="nm">Aldergate Finance</div><div class="em">accounts.payable@aldergate.io</div></div><div class="when">8 Jul, 16:30</div></div>
+              <div class="msg-body"><p>Could you confirm the PO number for this invoice before we release payment? Finance flagged it as missing on our end.</p></div>
+            </div>
+            <div class="replybox"><div class="rt">Reply</div><textarea class="replyarea" placeholder="Write a reply…"></textarea><div class="replyfoot"><button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button></div></div>
+            <div class="crmcard">
+              <div class="crmcard-h">Matched to CRM</div>
+              <div class="crmrow"><span class="av sq" style="background:var(--blue)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg></span><div><div class="tt">Aldergate</div><div class="sub">Account · domain match</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- t7: dismissible noise -->
+        <div class="thread-detail hidden" id="td-t7">
+          <div class="threadinner">
+            <h1 class="threadsubject">What's new: faster databases, better search</h1>
+            <div id="banner-t7" class="banner noise">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+              <div class="tx">Automated sender, not matched to anyone in your CRM.</div>
+              <div class="acts"><button class="pillbtn ghost" onclick="dismissBanner('t7')">Not a lead — dismiss</button></div>
+            </div>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--t40)">N</span><div class="who"><div class="nm">Notion</div><div class="em">team@mail.notion.so</div></div><div class="when">7 Jul, 09:00</div></div>
+              <div class="msg-body"><p>This month's product update from the Notion team — faster databases, better search, and a handful of small fixes.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- t8 -->
+        <div class="thread-detail hidden" id="td-t8">
+          <div class="threadinner">
+            <h1 class="threadsubject">Notes from yesterday's session</h1>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--yel)">SP</span><div class="who"><div class="nm">Sanjay Patel</div><div class="em">sanjay.patel@haltonmerrow.co.uk</div></div><div class="when">6 Jul, 18:44</div></div>
+              <div class="msg-body"><p>Attaching my notes from the workshop — action items at the bottom, mostly on us before the next session.</p></div>
+            </div>
+            <div class="replybox"><div class="rt">Reply to Sanjay Patel</div><textarea class="replyarea" placeholder="Write a reply…"></textarea><div class="replyfoot"><button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button></div></div>
+            <div class="crmcard">
+              <div class="crmcard-h">Matched to CRM</div>
+              <div class="crmrow"><span class="av" style="background:var(--yel)">SP</span><div><div class="tt">Sanjay Patel</div><div class="sub">Ops Lead · Halton &amp; Merrow</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- t9: dismissible noise -->
+        <div class="thread-detail hidden" id="td-t9">
+          <div class="threadinner">
+            <h1 class="threadsubject">You have 3 new profile views</h1>
+            <div id="banner-t9" class="banner noise">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+              <div class="tx">Automated sender, not matched to anyone in your CRM.</div>
+              <div class="acts"><button class="pillbtn ghost" onclick="dismissBanner('t9')">Not a lead — dismiss</button></div>
+            </div>
+            <div class="msg">
+              <div class="msg-h"><span class="av" style="background:var(--t40)">LI</span><div class="who"><div class="nm">LinkedIn</div><div class="em">notifications@linkedin.com</div></div><div class="when">5 Jul, 07:12</div></div>
+              <div class="msg-body"><p>See who's been checking out your profile this week.</p></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- compose panel -->
+<div class="compose hidden" id="compose">
+  <div class="compose-h"><span class="t">New message</span>
+    <svg onclick="closeCompose()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </div>
+  <div class="compose-field"><span class="l">To</span><input type="text" placeholder="Recipients"/></div>
+  <div class="compose-field"><span class="l">Subject</span><input type="text" placeholder="Subject"/></div>
+  <div class="compose-body"><textarea placeholder="Write your message…"></textarea></div>
+  <div class="compose-foot">
+    <button class="sendbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</button>
+    <span class="tbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span id="toast-tx">Contact created</span></div>
+
+<script>
+function openThread(id){
+  document.getElementById('listview').classList.add('hidden');
+  document.getElementById('threadwrap').classList.remove('hidden');
+  document.querySelectorAll('.thread-detail').forEach(el=>el.classList.add('hidden'));
+  document.getElementById('td-'+id).classList.remove('hidden');
+  const row=document.querySelector('.row[onclick*="'+id+'"]');
+  if(row){row.classList.remove('unread');row.dataset.read='1';}
+  window.scrollTo(0,0);
+}
+function backToList(){
+  document.getElementById('threadwrap').classList.add('hidden');
+  document.getElementById('listview').classList.remove('hidden');
+}
+function openCompose(){document.getElementById('compose').classList.remove('hidden');}
+function closeCompose(){document.getElementById('compose').classList.add('hidden');}
+
+function createRecord(threadId,type){
+  const banner=document.getElementById('banner-'+threadId);
+  banner.classList.remove('banner');banner.classList.add('banner','ok');
+  banner.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><div class="tx"><b>'+type+' created</b> and linked to this thread — future emails from this address will auto-log here.</div>';
+  showToast(type+' created');
+}
+function dismissBanner(threadId){
+  const banner=document.getElementById('banner-'+threadId);
+  banner.remove();
+  showToast('Marked as not a lead');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-tx').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+document.querySelectorAll('.ni[data-filter]').forEach(el=>{
+  el.onclick=()=>{
+    document.querySelectorAll('.ni[data-filter]').forEach(n=>n.classList.remove('active'));
+    el.classList.add('active');
+    const f=el.dataset.filter;
+    document.querySelectorAll('#listview .row').forEach(row=>{
+      let show=true;
+      if(f==='starred')show=row.querySelector('.star').classList.contains('on');
+      else if(f==='matched')show=row.dataset.match==='contact'||row.dataset.match==='account';
+      else if(f==='unmatched')show=row.dataset.match==='new';
+      else if(f==='opp')show=row.dataset.match==='contact'&&(row.id==='t1'||row.querySelector('.matchchip').textContent.includes('Halton')||row.querySelector('.matchchip').textContent.includes('Aldergate')&&false);
+      else if(f==='sent'||f==='drafts'||f==='snoozed')show=false;
+      row.classList.toggle('hidden',!show);
+    });
+    backToList();
+  };
+});
+</script>
+</body>
+</html>

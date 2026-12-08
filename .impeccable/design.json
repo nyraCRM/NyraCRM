@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T02:46:26.900223+00:00",
+  "title": "Nyra CRM design",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 12px rgba(20,33,61,0.07)",
+        "purpose": "Default light-theme surface elevation."
+      },
+      {
+        "name": "raised",
+        "value": "0 8px 30px -12px rgba(20,33,61,0.22)",
+        "purpose": "Raised interactive surfaces in the light theme."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dashboard-stack",
+        "value": "920px"
+      },
+      {
+        "name": "navigation-reflow",
+        "value": "760px"
+      },
+      {
+        "name": "section-picker",
+        "value": "500px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "description": "Button as implemented in the CRM.",
+      "html": "<button class=\"ds-button\">Create record</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 12px var(--font);box-shadow:var(--shadow);cursor:pointer;transition:.15s}.ds-button:hover{transform:translateY(-1px);opacity:.9}.ds-button:focus-visible{outline:2px solid var(--p);outline-offset:2px}.ds-button:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "description": "Text field as implemented in the CRM.",
+      "html": "<label class=\"ds-label\">Name<input class=\"ds-input\" placeholder=\"Enter a name\"></label>",
+      "css": ".ds-label{display:flex;flex-direction:column;gap:5px;font:600 11px var(--font);color:var(--t72)}.ds-input{font:13px var(--font);color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;transition:.15s}.ds-input:focus{outline:none;border-color:rgba(255,107,91,.7);box-shadow:0 0 0 3px rgba(255,107,91,.12)}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "description": "Card as implemented in the CRM.",
+      "html": "<section class=\"ds-card\"><h3 class=\"ds-heading\">Overview</h3><div class=\"ds-body\">Card content</div></section>",
+      "css": ".ds-card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);color:var(--text)}.ds-heading{margin:0;padding:13px 18px;border-bottom:1px solid var(--hair);font:600 13.5px var(--font-display)}.ds-body{padding:16px 18px;font:13px var(--font)}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "description": "Tabs as implemented in the CRM.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-active\">Overview</button><button class=\"ds-tab\">Activity</button></div>",
+      "css": ".ds-tabs{display:inline-flex;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;box-shadow:var(--shadow)}.ds-tab{padding:6px 14px;border-radius:999px;font:600 12px var(--font);color:var(--t55);cursor:pointer;background:none;border:0}.ds-tab:hover{color:var(--text)}.ds-tab:focus-visible{outline:2px solid var(--p);outline-offset:2px}.ds-active{background:var(--text);color:var(--bg)}"
+    },
+    {
+      "name": "Metadata chip",
+      "kind": "chip",
+      "description": "Metadata chip as implemented in the CRM.",
+      "html": "<span class=\"ds-chip\">Active</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;border:1px solid var(--border);color:var(--t55);font:500 9.5px var(--mono);letter-spacing:.05em;text-transform:uppercase}"
+    }
+  ]
+}

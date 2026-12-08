@@ -1,0 +1,86 @@
+"""Assemble the standalone reference pages from reviewed HTML chapters."""
+import json
+import re
+import subprocess
+from pathlib import Path
+from html import escape
+
+root = Path(__file__).resolve().parent
+def check_route_inventory():
+    app = root.parents[1] / "app"
+    actual = {}
+    method_pattern = r"^export (?:(?:async )?function|const) (GET|POST|DELETE|PUT|PATCH|HEAD|OPTIONS)\b"
+    for route in (app / "api").rglob("route.ts"):
+        actual["/" + route.parent.relative_to(app).as_posix()] = set(
+            re.findall(method_pattern, route.read_text(), re.MULTILINE)
+        )
+    inventory = (root / "content/api.html").read_text()
+    documented = {
+        path: set(methods.split(" / "))
+        for methods, path in re.findall(r'<summary><span class="method">([^<]+)</span> <code>([^<]+)</code>', inventory)
+    }
+    missing = sorted(actual.keys() - documented.keys())
+    stale = sorted(documented.keys() - actual.keys())
+    methods = sorted(path for path in actual.keys() & documented.keys() if actual[path] != documented[path])
+    if missing or stale or methods:
+        raise SystemExit(f"Update API inventory. Missing routes: {missing}. Stale routes: {stale}. Method differences: {methods}.")
+
+
+check_route_inventory()
+subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", str(root / "openapi.mjs")], check=True)
+spec = json.loads((root / "dist/openapi.json").read_text())
+chapters = [
+    ("index", "User guide", "Nyra user guide", "Start in Outreach with a new lead, plan your follow-up, and carry a qualified conversation into Deals."),
+    ("relationships", "Relationships", "Record relationships", "See how leads convert and how accounts, contacts, opportunities, and related records fit together."),
+    ("deploy", "Self-host", "Self-host Nyra", "Set up your workspace, configure scheduled jobs and verify your deployment."),
+    ("integrations", "Integrations", "Set up integrations", "Connect each vendor and verify its first run."),
+    ("api", "API reference", "HTTP API reference", "Find the method, credentials and request format for each route on your CRM deployment."),
+    ("mcp", "Connect agents", "Connect AI agents to Nyra", "Set up Grok Build, ChatGPT, Claude, Muse Code, or Hermes Agent and run your first CRM tool."),
+    ("hooks", "Webhooks", "Webhooks", "Bring leads and provider events into Nyra, or send record changes to a system your team uses.")
+]
+for slug, label, title, intro in chapters:
+    source = "guide" if slug == "index" else slug
+    body = (root / "content" / (source + ".html")).read_text()
+    if slug == "api":
+        operations = []
+        for path, methods in spec["paths"].items():
+            for method, operation in methods.items():
+                lines = "".join(f"<li><code>{status}</code> {escape(response['description'])}</li>"
+                                for status, response in operation["responses"].items())
+                request = operation.get("requestBody", {}).get("content", {}).get("application/json", {})
+                example = request.get("example")
+                sample = ""
+                if example is not None:
+                    sample = "<p>Example request body</p><pre><code>" + escape(json.dumps(example, indent=2)) + "</code></pre>"
+                description = operation.get("description")
+                note = f"<p>{escape(description)}</p>" if description else ""
+                operations.append(f'<details id="contract-{operation["operationId"]}"><summary>'
+                                  f'<code>{method.upper()} {path}</code> · {escape(operation["summary"])}</summary>'
+                                  f'{note}{sample}<ul>{lines}</ul></details>')
+        body = ('<h2 id="openapi">Integration contract</h2>'
+                '<p><a href="openapi.json" download>Download OpenAPI 3.1 JSON</a> and import it into an OpenAPI client. '
+                'Set the server to your CRM origin. The specification covers the general-purpose lead API and MCP transport. '
+                'The full route inventory follows below.</p>' + "".join(operations) + body)
+
+    anchors = []
+    def heading(match):
+        level, attrs, name = match.groups()
+        ident = re.search(r'id="([^"]+)"', attrs)
+        anchor = ident[1] if ident else re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        anchors.append((anchor, name))
+        if slug == "api":
+            level = "2"
+        return f'<h{level} id="{anchor}">{name}</h{level}>'
+    body = re.sub(r'<h([23])([^>]*)>([^<]+)</h[23]>', heading, body)
+    nav = "".join(f'<a href="{key}.html"' + (' aria-current="page"' if key == slug else '') + f'>{text}</a>' for key,text,*_ in chapters)
+    contents = "".join(f'<a href="#{anchor}">{name}</a>' for anchor,name in anchors)
+    filter_ui = ""
+    if slug in ("api", "mcp"):
+        noun = "endpoints" if slug == "api" else "tools"
+        filter_ui = f'<div class="filter" hidden><label for="query">Filter {noun}</label><input type="search" id="query" placeholder="Search by name or description"><output aria-live="polite"></output></div>'
+    page = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(intro)}"><link rel="icon" href="nyra-mark.svg"><link rel="stylesheet" href="docs.css"><title>{title} · Nyra Documentation</title><script src="docs.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><img alt="" src="nyra-mark.svg">NYRA <small>Documentation</small></a><nav aria-label="Documentation">{nav}</nav></div></header>
+<div class="layout"><aside class="rail"><h2>On this page</h2><nav aria-label="On this page">{contents}</nav></aside>
+<main id="main"><div class="mast"><h1>{title}</h1><p>{intro}</p></div>{filter_ui}<article>{body}</article></main></div><footer><span>Nyra Documentation</span><a href="#main">Back to top</a></footer></body></html>'''
+    (root / "dist" / (slug + ".html")).write_text(page)

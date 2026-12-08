@@ -1,0 +1,1 @@
+ALTER TABLE "interactions" ALTER COLUMN "source" SET DEFAULT 'manual';

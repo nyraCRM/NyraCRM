@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "card_layout_prefs" jsonb;

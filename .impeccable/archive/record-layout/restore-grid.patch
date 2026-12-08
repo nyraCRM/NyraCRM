@@ -1,0 +1,398 @@
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -313,103 +313,14 @@
+    override a card spanning e.g. 12 columns on a 1-column mobile grid could force extra implicit
+    columns into existence instead of just stacking full-width. */
+ .gridcfg{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:16px}
+-/* Record cards share row edges and collapse with the available content width. */
+-.record-grid {
+-  container-type: inline-size;
+-  display: grid;
+-  gap: 16px;
+-  margin-top: 16px;
+-}
+-.record-grid-row {
+-  display: grid;
+-  grid-auto-flow: column;
+-  grid-auto-columns: minmax(0, 1fr);
+-  gap: 16px;
+-}
+-.record-grid-row:empty { display: none; }
+-.record-grid-cell {
+-  container-type: inline-size;
+-  display: flex;
+-  flex-direction: column;
+-  min-width: 0;
+-}
+-.record-grid-cell > .card { flex: 1; }
+-@container (max-width: 720px) {
+-  .record-grid-row {
+-    grid-auto-flow: row;
+-    grid-auto-columns: auto;
+-    grid-template-columns: minmax(0, 1fr);
+-  }
+-}
+-.record-grid-cell .card-h { min-height: 50px; padding-block: 10px; }
+-.record-identity {
+-  display: grid;
+-  grid-template-columns: auto minmax(0, 1fr) auto;
+-  align-items: start;
+-  gap: 16px;
+-}
+-.record-identity h1 { overflow-wrap: anywhere; }
+-.record-identity-actions,
+-.record-identity-badges {
+-  display: flex;
+-  align-items: center;
+-  flex-wrap: wrap;
+-  gap: 8px;
+-}
+-.record-identity-actions-stack { flex-direction: column; align-items: flex-end; }
+-.record-identity-badges { justify-content: flex-end; }
+-@media (max-width: 580px) {
+-  .record-identity { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+-  .record-identity-actions { grid-column: 2; align-items: flex-start; }
+-  .record-identity-badges { justify-content: flex-start; }
+-}
+-.lead-identity {
+-  grid-template-columns: auto minmax(0, 1fr) minmax(16rem, 24rem) auto;
+-  align-items: center;
+-}
+-.lead-activity-counts {
+-  display: grid;
+-  grid-template-columns: repeat(4, minmax(0, 1fr));
+-  gap: 8px;
+-  margin: 0;
+-  padding: 0;
+-  list-style: none;
+-}
+-.lead-activity-counts li {
+-  display: grid;
+-  grid-template-columns: auto auto;
+-  place-content: center;
+-  align-items: center;
+-  column-gap: 5px;
+-  row-gap: 1px;
+-}
+-.lead-activity-emoji { font-size: 14px; }
+-.lead-activity-counts strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+-.lead-activity-label {
+-  grid-column: 1 / -1;
+-  text-align: center;
+-  font-size: 11px;
+-  color: var(--t72);
+-}
+-@media (max-width: 1000px) {
+-  .lead-identity { grid-template-columns: auto minmax(0, 1fr) auto; }
+-  .lead-activity-counts { grid-column: 1 / -1; grid-row: 2; }
+-  .lead-identity .record-identity-actions { grid-column: 3; grid-row: 1; }
+-}
+-@media (max-width: 580px) {
+-  .lead-identity { grid-template-columns: auto minmax(0, 1fr); }
+-  .lead-identity .record-identity-actions { grid-column: 2; grid-row: 3; }
+-}
+-.record-highlights {
+-  display: grid;
+-  grid-template-columns: repeat(5, minmax(0, 1fr));
+-  gap: 16px;
+-  margin-top: 18px;
+-  overflow-wrap: anywhere;
+-}
+-@media (max-width: 760px) {
+-  .record-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+-}
++/* RecordGrid: two independent columns — a wide main column and a narrow side rail — each stacking
++   its own cards. No rows, so no card is ever stretched to a neighbour's height. Each .cell is a size
++   container so the field grid inside picks its own column count. */
++.recgrid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;align-items:start;margin-top:16px}
++.recgrid2.one{grid-template-columns:minmax(0,1fr)}
++.rcol{display:flex;flex-direction:column;gap:16px;min-width:0}
++.rcol>.cell{container-type:inline-size;min-width:0}
++@media (max-width:920px){.recgrid2{grid-template-columns:minmax(0,1fr)}}
+ /* The one card-body inset. Every record card's content starts here, so left edges and the first
+    field row line up with the .card-h title above it and with the card beside it. */
+ .card-b{padding:16px 18px}
+@@ -431,7 +342,7 @@
+ a.fld-v{color:var(--link)}a.fld-v:hover{text-decoration:underline}
+ .fld-v.unset{color:var(--stone);font-style:italic}
+ /* Record card titles carry the brand pill-tag dot. */
+-.gridcfg .card-h h2::before,.record-grid .card-h h2::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--p);margin-right:8px;vertical-align:middle;position:relative;top:-1px}
++.gridcfg .card-h h2::before,.recgrid2 .card-h h2::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--p);margin-right:8px;vertical-align:middle;position:relative;top:-1px}
+ .fieldgrid>.field{padding:7px 0}
+ 
+ .feed{padding:6px 0}
+--- a/components/crm/RecordGrid.tsx
++++ b/components/crm/RecordGrid.tsx
+@@ -1,50 +1,39 @@
+-import type { RecordLayoutEntity } from "@/lib/record-layout/types";
++import type { LayoutEntry } from "@/lib/record-layout/types";
++import { isRailSpan } from "@/lib/record-layout/types";
+ 
+-const CARD_ROWS: Record<RecordLayoutEntity, string[][]> = {
+-  lead: [
+-    ["lead.progression"],
+-    ["lead.contact_details", "lead.timeline"],
+-    ["lead.research_agents"],
+-    ["lead.additional_details"],
+-  ],
+-  account: [
+-    ["account.details", "account.activity"],
+-    ["account.contacts", "account.opportunities"],
+-    ["account.additional_details"],
+-    ["account.timeline"],
+-  ],
+-  contact: [
+-    ["contact.contact_details", "contact.activity"],
+-    ["contact.additional_details", "contact.opportunities"],
+-    ["contact.timeline"],
+-  ],
+-  opportunity: [
+-    ["opportunity.overview", "opportunity.commercial"],
+-    ["opportunity.meddpicc"],
+-    ["opportunity.activity", "opportunity.attachments"],
+-    ["opportunity.additional_details"],
+-    ["opportunity.timeline"],
+-  ],
+-};
+-
++/** Renders a record detail page's cards as two independent columns, Salesforce-style: a wide main
++ *  column and a narrow side rail, each stacking its own cards in layout order. A card's span picks
++ *  its column (isRailSpan), not a row slot — so cards never stretch to match a neighbour's height
++ *  and a short card can't leave a void beside a tall one. With no rail cards the main column takes
++ *  the full width.
++ *
++ *  A cardId in `resolvedLayout` with no matching entry in `cardMap` is skipped — covers
++ *  conditionally-absent cards (e.g. Lead Progression only exists pre-conversion) and stale layout
++ *  IDs. Each card sits in a `.cell` (a size container — field grids pick their column count from
++ *  it); any span a card sets on itself is inert here. */
+ export default function RecordGrid({
+-  entity,
++  resolvedLayout,
+   cardMap,
+ }: {
+-  entity: RecordLayoutEntity;
++  resolvedLayout: LayoutEntry[];
+   cardMap: Record<string, React.ReactNode>;
+ }) {
+-  return (
+-    <div className="record-grid">
+-      {CARD_ROWS[entity].map((row) => (
+-        <div className="record-grid-row" key={row[0]}>
+-          {row.filter((id) => cardMap[id]).map((id) => (
+-            <div key={id} className="record-grid-cell">
+-              {cardMap[id]}
+-            </div>
+-          ))}
++  const present = resolvedLayout.filter((e) => cardMap[e.cardId]);
++  const main = present.filter((e) => !isRailSpan(e.span));
++  const rail = present.filter((e) => isRailSpan(e.span));
++  const column = (entries: LayoutEntry[], cls: string) => (
++    <div className={"rcol " + cls}>
++      {entries.map((e) => (
++        <div key={e.cardId} className="cell">
++          {cardMap[e.cardId]}
+         </div>
+       ))}
+     </div>
+   );
++  return (
++    <div className={"recgrid2" + (rail.length && main.length ? "" : " one")}>
++      {main.length > 0 && column(main, "main")}
++      {rail.length > 0 && column(rail, "rail")}
++    </div>
++  );
+ }
+--- a/app/o/leads/[id]/page.tsx
++++ b/app/o/leads/[id]/page.tsx
+@@ -13,6 +13,7 @@
+ import { EnrollInEngineModal } from "@/components/crm/outreach/Controls";
+ import ResearchAgents from "@/components/crm/ResearchAgents";
+ import RecordGrid from "@/components/crm/RecordGrid";
++import ActivityTilesCard from "@/components/crm/cards/ActivityTilesCard";
+ import ExtraFieldsSection from "@/components/crm/ExtraFieldsSection";
+ import { enrMeta } from "@/lib/crm-data";
+ import { fmtDate, fmtDateTime } from "@/lib/format-date";
+@@ -166,15 +167,12 @@
+ 
+   const additionalDetailsFields = toFieldCfgs(additionalDetailsFieldDefs, mergedCustomFields);
+ 
+-  const activityCounts = [
+-    { type: "email", label: "Emails", emoji: "✉️" },
+-    { type: "call", label: "Calls", emoji: "📞" },
+-    { type: "sms", label: "Texts", emoji: "💬" },
+-    { type: "meeting", label: "Meetings", emoji: "📅" },
+-  ].map((activity) => ({
+-    ...activity,
+-    count: l.timeline.filter((item) => item.type === activity.type).length,
+-  }));
++  const activityTiles = [
++    { type: "email", label: "Email", icon: "mail" as const, c: "#1A8AF6", count: l.timeline.filter((i) => i.type === "email").length },
++    { type: "call", label: "Call", icon: "phone" as const, c: "#3DD680", count: l.timeline.filter((i) => i.type === "call").length },
++    { type: "sms", label: "Text", icon: "message" as const, c: "#5FC4F0", count: l.timeline.filter((i) => i.type === "sms").length },
++    { type: "meeting", label: "Meeting", icon: "calendar" as const, c: "#8B78F5", count: l.timeline.filter((i) => i.type === "meeting").length },
++  ];
+ 
+   const layout = DEFAULT_LAYOUTS.lead;
+   const spanFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.span ?? 6;
+@@ -290,6 +288,19 @@
+             )
+           )}
+         </div>
++      </EditableCard>
++    ),
++    "lead.activity": (
++      <EditableCard
++        title="Activity"
++        fields={toFieldCfgs(activityFieldDefs, l.customFields)}
++        action={updateLeadActivityFields.bind(null, l.key)}
++        locked={locked}
++        editable={hasDb() && Boolean(user) && activityFieldDefs.length > 0}
++        span={spanFor("lead.activity")}
++        minHeight={heightFor("lead.activity")}
++      >
++        <ActivityTilesCard tiles={activityTiles} columns={4} />
+       </EditableCard>
+     ),
+     "lead.research_agents": (
+@@ -355,13 +366,6 @@
+           editable={hasDb() && Boolean(user) && !locked}
+           onSave={updateLeadTimelineFields.bind(null, l.key)}
+         />
+-        <ExtraFieldsSection
+-          fieldDefs={activityFieldDefs}
+-          fieldCfgs={toFieldCfgs(activityFieldDefs, l.customFields)}
+-          values={l.customFields}
+-          editable={hasDb() && Boolean(user) && !locked}
+-          onSave={updateLeadActivityFields.bind(null, l.key)}
+-        />
+       </div>
+     ),
+   };
+@@ -377,7 +381,7 @@
+ 
+       <div style={{ height: 12 }} />
+       <div className="card" style={{ padding: 22, position: "relative", overflow: "hidden" }}>
+-        <div className="record-identity lead-identity">
++        <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+           <MorphAvatar kind="lead" id={l.key}><AvG name={l.name || "—"} i={0} s={46} /></MorphAvatar>
+           <div style={{ minWidth: 0 }}>
+             <MorphName kind="lead" id={l.key}><h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{l.name || "—"}</h1></MorphName>
+@@ -389,18 +393,9 @@
+               ]}
+             />
+           </div>
+-          <ul className="lead-activity-counts" aria-label="Lead activity counts">
+-            {activityCounts.map(({ type, label, emoji, count }) => (
+-              <li key={type}>
+-                <span className="lead-activity-emoji" aria-hidden="true">{emoji}</span>
+-                <strong>{count}</strong>
+-                <span className="lead-activity-label">{label}</span>
+-              </li>
+-            ))}
+-          </ul>
+           {/* Actions on top, every status badge together beneath — grouped by meaning rather than
+               interleaving a button between two badges. */}
+-          <div className="record-identity-actions record-identity-actions-stack">
++          <div style={{ marginLeft: "auto", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
+             {hasDb() && user && !l.converted && (
+               <>
+                 <EnrollInEngineModal leadIds={[l.key]} />
+@@ -412,7 +407,7 @@
+                 View opportunity →
+               </Link>
+             )}
+-            <div className="record-identity-badges">
++            <div style={{ display: "flex", gap: 6, justifyContent: "flex-end", flexWrap: "wrap" }}>
+               <Badge txt={l.statusLabel} c={l.statusColor} />
+               <Badge txt={l.enrich} c={enrMeta[l.enrich] ?? "#969696"} />
+               {l.doNotContact && <Badge txt="Do Not Contact" c="#EF4444" />}
+@@ -421,7 +416,8 @@
+         </div>
+       </div>
+ 
+-      <MorphBody><RecordGrid entity="lead" cardMap={cardMap} /></MorphBody>
++      <div style={{ height: 16 }} />
++      <MorphBody><RecordGrid resolvedLayout={layout} cardMap={cardMap} /></MorphBody>
+       {user && <IntegrationLeadCards lead={l} roles={{
+         canEdit: atLeast(user.role, "Member"), canManage: atLeast(user.role, "Manager"), isAdmin: isAdmin(user.role),
+       }} />}
+--- a/app/d/accounts/[id]/page.tsx
++++ b/app/d/accounts/[id]/page.tsx
+@@ -269,7 +269,7 @@
+ 
+       <div style={{ height: 12 }} />
+       <div className="card" style={{ padding: 22, position: "relative", overflow: "hidden" }}>
+-        <div className="record-identity">
++        <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+           <MorphAvatar kind="account" id={a.id}><AvG name={a.name} i={0} s={46} /></MorphAvatar>
+           <div style={{ minWidth: 0 }}>
+             <MorphName kind="account" id={a.id}><h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{a.name}</h1></MorphName>
+@@ -282,14 +282,15 @@
+               ]}
+             />
+           </div>
+-          <div className="record-identity-actions">
++          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14 }}>
+             <Ring sc={a.score} />
+             <StatusBadge s={a.status} />
+           </div>
+         </div>
+       </div>
+ 
+-      <MorphBody><RecordGrid entity="account" cardMap={cardMap} /></MorphBody>
++      <div style={{ height: 16 }} />
++      <MorphBody><RecordGrid resolvedLayout={layout} cardMap={cardMap} /></MorphBody>
+     </>
+   );
+ }
+--- a/app/d/contacts/[id]/page.tsx
++++ b/app/d/contacts/[id]/page.tsx
+@@ -295,7 +295,7 @@
+ 
+       <div style={{ height: 12 }} />
+       <div className="card" style={{ padding: 22, position: "relative", overflow: "hidden" }}>
+-        <div className="record-identity">
++        <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+           <MorphAvatar kind="contact" id={p.id}><AvG name={p.name || "—"} i={0} s={46} /></MorphAvatar>
+           <div style={{ minWidth: 0 }}>
+             <MorphName kind="contact" id={p.id}><h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{p.name || "—"}</h1></MorphName>
+@@ -312,7 +312,8 @@
+         </div>
+       </div>
+ 
+-      <MorphBody><RecordGrid entity="contact" cardMap={cardMap} /></MorphBody>
++      <div style={{ height: 16 }} />
++      <MorphBody><RecordGrid resolvedLayout={layout} cardMap={cardMap} /></MorphBody>
+     </>
+   );
+ }
+--- a/app/d/opportunities/[id]/page.tsx
++++ b/app/d/opportunities/[id]/page.tsx
+@@ -343,7 +343,7 @@
+          unmistakably (a filled, labeled segment), not just a color dot. */}
+       <div className="card" style={{ padding: 22, position: "relative", overflow: "hidden" }}>
+         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: stageColor[o.stage] }} />
+-        <div className="record-identity">
++        <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+           <MorphAvatar kind="opportunity" id={o.id}><AvG name={o.name} i={0} s={46} /></MorphAvatar>
+           <div style={{ minWidth: 0 }}>
+             <MorphName kind="opportunity" id={o.id}><h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{o.name}</h1></MorphName>
+@@ -351,7 +351,7 @@
+           </div>
+         </div>
+ 
+-        <div className="record-highlights">
++        <div style={{ display: "flex", gap: 28, flexWrap: "wrap", marginTop: 18 }}>
+           <HighlightTile label="Account" value={<Link href={`/d/accounts/${o.accountId}`}>{o.account}</Link>} />
+           <HighlightTile label={o.estimated ? "Est. value" : "Quoted value"} value={money(o.value, currency)} />
+           <HighlightTile label="Close date" value={o.expectedCloseDate ? fmtDate(o.expectedCloseDate) : "Not set"} />
+@@ -387,7 +387,8 @@
+         </div>
+       )}
+ 
+-      <MorphBody><RecordGrid entity="opportunity" cardMap={cardMap} /></MorphBody>
++      <div style={{ height: 16 }} />
++      <MorphBody><RecordGrid resolvedLayout={layout} cardMap={cardMap} /></MorphBody>
+     </>
+   );
+ }

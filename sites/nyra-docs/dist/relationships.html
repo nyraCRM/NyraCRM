@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="See how leads convert and how accounts, contacts, opportunities, and related records fit together."><link rel="icon" href="nyra-mark.svg"><link rel="stylesheet" href="docs.css"><title>Record relationships · Nyra Documentation</title><script src="docs.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><img alt="" src="nyra-mark.svg">NYRA <small>Documentation</small></a><nav aria-label="Documentation"><a href="index.html">User guide</a><a href="relationships.html" aria-current="page">Relationships</a><a href="deploy.html">Self-host</a><a href="integrations.html">Integrations</a><a href="api.html">API reference</a><a href="mcp.html">Connect agents</a><a href="hooks.html">Webhooks</a></nav></div></header>
+<div class="layout"><aside class="rail"><h2>On this page</h2><nav aria-label="On this page"><a href="#hierarchy">The Deals hierarchy</a><a href="#conversion">From Outreach lead to Deals records</a><a href="#activity">Where activity appears</a><a href="#integrations">Identify records in integrations</a></nav></aside>
+<main id="main"><div class="mast"><h1>Record relationships</h1><p>See how leads convert and how accounts, contacts, opportunities, and related records fit together.</p></div><article><h2 id="hierarchy">The Deals hierarchy</h2>
+<p>The <strong>Account</strong> is the company record. Contacts describe people associated with it. Each Opportunity belongs to one Account and can link to several Contacts as stakeholders. A primary contact identifies the main person on a deal. The deal’s parent is still the Account.</p>
+<pre><code>Account
+├── Contacts
+└── Opportunities
+    ├── Stakeholder links → Contacts (one can be primary)
+    ├── Deal-specific interactions
+    ├── Attachments and agreements
+    └── Commercial documents
+        └── Line items → optional catalog products</code></pre>
+<table>
+<thead><tr><th>Relationship</th><th>What it means in Nyra</th><th>Where the link lives</th></tr></thead>
+<tbody>
+<tr><td>Account → Contacts</td><td>An account can have many contacts. A contact can be created without an account.</td><td><code>contacts.accountId</code></td></tr>
+<tr><td>Account → Opportunities</td><td>An account can have many opportunities. An opportunity requires one account.</td><td><code>opportunities.accountId</code></td></tr>
+<tr><td>Opportunities ↔ Contacts</td><td>A contact can participate in several opportunities, and an opportunity can have several stakeholders. When conversion supplies a contact, Nyra makes that person the primary stakeholder.</td><td><code>opportunity_contacts</code>, with <code>isPrimary</code> on the association</td></tr>
+<tr><td>Opportunity → Attachments, agreements and commercial documents</td><td>Files, links, MSAs and commercial records attach to the deal. An MSA is separate from the Quote → Invoice → Receipt workflow.</td><td><code>opportunityId</code> on each child record</td></tr>
+<tr><td>Commercial document → Line items</td><td>Each line item belongs to its document and can reference a catalog product. The item keeps its own name, quantity and price. Products can also be linked directly to a deal for reporting.</td><td><code>lineItems.documentId</code>, optional <code>lineItems.productId</code>, and <code>opportunity_products</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="conversion">From Outreach lead to Deals records</h2>
+<p>An unconverted Lead is a prospect record with person and company details for Outreach. Entering a company name on a Lead leaves it as lead data. Use <strong>Convert to opportunity</strong> when the lead qualifies, or create an opportunity directly in Deals and select its account.</p>
+<ol class="steps">
+<li><strong>Find the account.</strong> Conversion tries a selected account when one is provided. Otherwise it looks up the company domain, then the organization name, and creates an account if needed and enough information is available.</li>
+<li><strong>Find the contact.</strong> Conversion tries a selected contact when provided, then looks for an email match. If no match exists, it creates a contact.</li>
+<li><strong>Create the opportunity.</strong> Nyra links the opportunity to the account and records the contact as its primary stakeholder. The lead stays in Outreach marked as converted. It stores the account and contact links, and the opportunity stores the originating lead ID.</li>
+</ol>
+<p>For example, convert Ada Chen’s lead for Example Co. Nyra reuses Example Co’s Account and Ada’s Contact if it finds them. The new rollout Opportunity belongs to Example Co, and Ada becomes its primary contact. Adding another stakeholder links that person to the same deal.</p>
+
+<h2 id="activity">Where activity appears</h2>
+<p>Interactions can point to a lead, contact, account or opportunity. Log an interaction on an opportunity when it is specific to that deal. Contact-level activity can appear on linked opportunities, so a general conversation can stay visible across deals that share a stakeholder.</p>
+<p>Use the Lead’s timeline for prospecting activity, the Contact’s timeline for the person’s history, and the Opportunity’s timeline for deal-specific work. Follow-up tasks can reference a lead, contact or opportunity.</p>
+
+<h2 id="integrations">Identify records in integrations</h2>
+<p>Use the record’s ID as the stable reference. When consuming signed outbound events, use the top-level <code>id</code> to locate the record and read relationship IDs from <code>data</code> when present. To identify a deal’s company, use <code>data.accountId</code>. For a converted opportunity, <code>data.leadId</code> points back to the lead. Stakeholder associations live separately from the opportunity row.</p>
+<p>The generic inbound lead webhook creates a Lead. Conversion runs through the CRM workflow. See <a href="hooks.html">Webhooks</a> for delivery examples and <a href="mcp.html#mcp-tools">MCP tools</a> for the agent operations available today.</p>
+</article></main></div><footer><span>Nyra Documentation</span><a href="#main">Back to top</a></footer></body></html>

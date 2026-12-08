@@ -1,0 +1,1 @@
+ALTER TABLE "dial_queue_items" ADD COLUMN "lemlist_task_id" text;

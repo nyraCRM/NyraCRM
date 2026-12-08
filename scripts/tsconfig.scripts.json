@@ -1,0 +1,24 @@
+// Scoped tsconfig for scripts that need to exercise lib/leads/phone.ts's normalizePhone()
+// (M45) — the root tsconfig.json's "module": "esnext" + "moduleResolution": "bundler" makes tsx
+// resolve libphonenumber-js's ESM entry point, which has a known JSON-metadata-import interop bug
+// under tsx specifically (throws "`metadata` argument was passed but it's not a valid metadata...
+// Got an object of shape: { default }"). Forcing CommonJS resolution here makes tsx load the
+// package's .cjs entry instead, which doesn't hit that bug. Confirmed this is NOT a real app bug —
+// the same normalizePhone() call was verified working correctly through the actual Next.js dev
+// server (webpack/Turbopack-bundled) against a real Postgres + browser; this only affects raw
+// tsx execution of these standalone scripts. Only add scripts here if they actually need it (see
+// dialer:ingest-smoke in package.json) — most scripts are fine with the default tsconfig.json.
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "baseUrl": "..",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}

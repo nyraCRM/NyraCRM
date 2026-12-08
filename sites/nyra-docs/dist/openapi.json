@@ -1,0 +1,753 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nyra Integration API",
+    "version": "1.0.0",
+    "description": "General-purpose inbound API and remote MCP transport. See the HTML route inventory for provider callbacks and internal operators."
+  },
+  "servers": [
+    {
+      "url": "https://crm.example.com",
+      "description": "Replace with your Nyra deployment origin."
+    }
+  ],
+  "paths": {
+    "/api/webhooks/lead": {
+      "get": {
+        "summary": "Discover accepted lead fields",
+        "operationId": "describeLeadWebhook",
+        "responses": {
+          "200": {
+            "description": "Field mappings and database configuration status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "db": {
+                      "type": "boolean"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "accepts": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "required",
+                          "accepts"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "endpoint",
+                    "db",
+                    "fields"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Import one lead",
+        "operationId": "importLeadWebhook",
+        "description": "Supply first name, last name and email using any recognized aliases. Configure a default lead source on the token or supply a source. Check the JSON ok field as well as HTTP status.",
+        "security": [
+          {
+            "LeadBearer": []
+          },
+          {
+            "LeadQueryToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Set to 1 to inspect the mapping without importing.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "first name": {
+                    "type": "string",
+                    "description": "First name",
+                    "x-nyra-field": "firstName",
+                    "x-nyra-aliases": [
+                      "first name",
+                      "first_name",
+                      "firstname",
+                      "first",
+                      "given name",
+                      "fname"
+                    ]
+                  },
+                  "last name": {
+                    "type": "string",
+                    "description": "Last name",
+                    "x-nyra-field": "lastName",
+                    "x-nyra-aliases": [
+                      "last name",
+                      "last_name",
+                      "lastname",
+                      "last",
+                      "surname",
+                      "lname"
+                    ]
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Email",
+                    "x-nyra-field": "email",
+                    "x-nyra-aliases": [
+                      "email",
+                      "email address",
+                      "e-mail",
+                      "work email",
+                      "email_address",
+                      "mail"
+                    ]
+                  },
+                  "lead source": {
+                    "type": "string",
+                    "description": "Lead source",
+                    "x-nyra-field": "leadSource",
+                    "x-nyra-aliases": [
+                      "lead source",
+                      "lead_source",
+                      "source",
+                      "channel",
+                      "origin",
+                      "campaign"
+                    ]
+                  },
+                  "company": {
+                    "type": "string",
+                    "description": "Company",
+                    "x-nyra-field": "organization",
+                    "x-nyra-aliases": [
+                      "company",
+                      "organization",
+                      "organisation",
+                      "account",
+                      "employer",
+                      "company name",
+                      "org"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Job title",
+                    "x-nyra-field": "jobTitle",
+                    "x-nyra-aliases": [
+                      "title",
+                      "job title",
+                      "job_title",
+                      "role",
+                      "position"
+                    ]
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Phone",
+                    "x-nyra-field": "phone",
+                    "x-nyra-aliases": [
+                      "phone",
+                      "mobile",
+                      "mobile phone",
+                      "phone number",
+                      "telephone",
+                      "mobile_no",
+                      "direct"
+                    ]
+                  },
+                  "website": {
+                    "type": "string",
+                    "description": "Website",
+                    "x-nyra-field": "website",
+                    "x-nyra-aliases": [
+                      "website",
+                      "url",
+                      "domain",
+                      "web"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              },
+              "example": {
+                "firstName": "Ada",
+                "lastName": "Chen",
+                "email": "ada@example.com",
+                "company": "Example Co"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Imported, skipped, dry run, or acknowledged without processing. Inspect ok and result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "const": true
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "ignored": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "dryRun": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "source",
+                        "fields",
+                        "ignored",
+                        "dryRun"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "const": true
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "ignored": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "imported": {
+                              "type": "integer"
+                            },
+                            "skipped": {
+                              "type": "integer"
+                            },
+                            "errors": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "row": {
+                                    "type": "integer"
+                                  },
+                                  "reason": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "row",
+                                  "reason"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "imported",
+                            "skipped",
+                            "errors"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "source",
+                        "fields",
+                        "ignored",
+                        "result"
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/LeadError"
+                    }
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "source": "Website",
+                  "fields": {
+                    "email": "email"
+                  },
+                  "ignored": [],
+                  "result": {
+                    "imported": 1,
+                    "skipped": 0,
+                    "errors": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body must be one valid JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadError"
+                },
+                "example": {
+                  "ok": false,
+                  "message": "Body must be one valid JSON object."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token missing, invalid or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadError"
+                },
+                "example": {
+                  "ok": false,
+                  "message": "Token missing, invalid or revoked."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Required lead fields missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadError"
+                },
+                "example": {
+                  "ok": false,
+                  "message": "Required lead fields missing."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp": {
+      "get": {
+        "summary": "Probe the server stream",
+        "operationId": "getMcp",
+        "security": [
+          {
+            "McpBearer": []
+          },
+          {
+            "McpApiKey": []
+          }
+        ],
+        "description": "Nyra uses stateless HTTP with JSON responses.",
+        "responses": {
+          "200": {
+            "description": "Event stream. Nyra closes the per-request transport after handling each request.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported protocol version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, revoked or invalid MCP key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Send Accept: text/event-stream.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable because it is unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Send an MCP message",
+        "operationId": "postMcp",
+        "security": [
+          {
+            "McpBearer": []
+          },
+          {
+            "McpApiKey": []
+          }
+        ],
+        "description": "Set Accept to application/json, text/event-stream and Content-Type to application/json. Use a Streamable HTTP MCP client for initialization and tool discovery.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpRequest"
+              },
+              "example": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/list"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Protocol result or error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/McpResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/McpError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted notification or response."
+          },
+          "400": {
+            "description": "Malformed request or unsupported protocol version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, revoked or invalid MCP key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Required Accept media types missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Request must use application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable because it is unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Probe session termination",
+        "operationId": "deleteMcp",
+        "security": [
+          {
+            "McpBearer": []
+          },
+          {
+            "McpApiKey": []
+          }
+        ],
+        "description": "Nyra uses stateless HTTP with JSON responses.",
+        "responses": {
+          "200": {
+            "description": "The request transport was closed. There is no persistent session to delete."
+          },
+          "400": {
+            "description": "Unsupported protocol version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, revoked or invalid MCP key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable because it is unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "LeadBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Admin-issued web-to-lead token (whl_)."
+      },
+      "LeadQueryToken": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "token",
+        "description": "Fallback for senders that cannot set request headers."
+      },
+      "McpBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Admin-issued MCP key (gtm_)."
+      },
+      "McpApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {
+      "LeadError": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "ignored": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ]
+      },
+      "McpRequest": {
+        "type": "object",
+        "properties": {
+          "jsonrpc": {
+            "const": "2.0"
+          },
+          "method": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "method"
+        ]
+      },
+      "McpResult": {
+        "type": "object",
+        "properties": {
+          "jsonrpc": {
+            "const": "2.0"
+          },
+          "id": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "result": {}
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "result"
+        ]
+      },
+      "McpError": {
+        "type": "object",
+        "properties": {
+          "jsonrpc": {
+            "const": "2.0"
+          },
+          "id": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              },
+              "data": {}
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "error"
+        ]
+      }
+    }
+  }
+}

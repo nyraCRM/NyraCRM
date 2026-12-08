@@ -1,0 +1,45 @@
+<h2 id="choose">Choose a deployment path</h2>
+<p>Run one Nyra workspace with its own Postgres database and HTTPS origin. Start with the CRM core, then add only the mailboxes, agents and vendor connections your team uses.</p>
+<table><thead><tr><th>Path</th><th>What exists today</th></tr></thead><tbody>
+<tr><td>Local</td><td>Demo with sample data or a persistent workspace backed by Postgres.</td></tr>
+<tr><td>Vercel</td><td>Native Next.js deployment, daily jobs defined in the repository, and optional Vercel Blob attachments.</td></tr>
+<tr><td>AWS</td><td>Planned deployment path. The repository still needs a container build, AWS infrastructure configuration and an S3 attachment adapter.</td></tr>
+</tbody></table>
+
+<h2 id="local">Run locally</h2>
+<p>From the checkout, install packages and start the dev server. Open <code>http://localhost:3000</code>. Leave <code>DATABASE_URL</code> unset for the sample workspace.</p>
+<pre><code>npm ci
+npm run dev</code></pre>
+<p>For a persistent workspace, copy <code>.env.example</code> to <code>.env.local</code> and configure <code>DATABASE_URL</code> and <code>SESSION_SECRET</code>. Generate the session secret with <code>openssl rand -base64 32</code>. For scripts run from your terminal, export the same database URL first.</p>
+<pre><code>npm run db:migrate
+read -rs NYRA_ADMIN_PASSWORD
+npm run auth:create-admin -- admin@example.com "$NYRA_ADMIN_PASSWORD" "Workspace Admin"
+unset NYRA_ADMIN_PASSWORD</code></pre>
+<p>Enter the initial password when <code>read</code> waits for input. The bootstrap command also promotes and resets the password for an existing address. Seed only a disposable demo or development database if you want example records.</p>
+
+<h2 id="vercel">Deploy on Vercel</h2>
+<ol><li>Import the repository as a Next.js project. Set <code>DATABASE_URL</code> and <code>SESSION_SECRET</code> for the production environment. Use a separate database and secrets for previews.</li>
+<li>From a trusted machine that can reach the production database, migrate it and create the first Admin using the commands in <a href="#local">Run locally</a>. Set <code>APP_BASE_URL</code> to the HTTPS origin for notification links.</li>
+<li>Set <code>CRON_SECRET</code> to enable the daily jobs in <code>vercel.json</code>. Native outreach sends, mailbox polling and scheduled content also need <code>GET /api/cron/outreach-tick</code> every one to five minutes with <code>Authorization: Bearer $CRON_SECRET</code>. Configure a schedule with that frequency separately.</li>
+<li>If you want opportunity file uploads, connect a Vercel Blob store and set <code>BLOB_READ_WRITE_TOKEN</code>. Configure provider credentials and callback URLs against the production origin.</li></ol>
+
+<h2 id="aws">AWS deployment target</h2>
+<p>The proposed stack uses an ECS Fargate service for Next.js, RDS PostgreSQL, Secrets Manager and an EventBridge schedule that invokes the authenticated job routes. A supported AWS path needs an infrastructure template, HTTPS ingress, one-off migrations, an S3 storage adapter, and an end-to-end deployment check. The same database schema and admin bootstrap apply.</p>
+
+<h2 id="verify">Verify a fresh workspace</h2>
+<ol><li>Sign in as the first Admin and create a test lead. Reload the record to confirm persistence.</li>
+<li>Create a read-scoped MCP key and call <code>list_lead_statuses</code> from your client. Revoke the test key after the check.</li>
+<li>Test an inbound lead with <code>dryRun=1</code>, then import one fictional lead. Send a test event to your outbound receiver and verify its signature.</li>
+<li>For enabled features, verify a scheduled run, a test send and reply, and an opportunity attachment upload. Check the actual route response and server logs when a step fails.</li></ol>
+<h2 id="operate">Upgrade, back up and recover</h2>
+<p>Back up Postgres and retain the storage objects referenced by attachments before an upgrade. Run the release in a preview environment against a separate copy of the database, apply migrations, and repeat the fresh-workspace checks for enabled features. A rollback may require restoring a matching database backup if the previous build cannot read the newer schema. Test restoring into a separate database before relying on a backup.</p>
+<p>Protect <code>SESSION_SECRET</code>, <code>MAILBOX_TOKEN_KEY</code>, provider credentials and webhook secrets. Coordinate key rotation with deployed workers and connected clients. Rotating the session secret invalidates existing sessions. Mailboxes encrypted with an old key may need reconnecting after changing the mailbox key.</p>
+
+<h2 id="troubleshoot">Troubleshoot a deployment</h2>
+<table><thead><tr><th>Symptom</th><th>What to check</th></tr></thead><tbody>
+<tr><td>Sample records appear</td><td>Verify <code>DATABASE_URL</code> is present in the runtime environment. Confirm migrations and admin creation used the same database.</td></tr>
+<tr><td>Sign-in returns a service error</td><td>Check <code>SESSION_SECRET</code> and database connectivity. For Google sign-in, check the exact redirect URI including scheme and host.</td></tr>
+<tr><td>Outreach is active and no mail is sent</td><td>Check that a mailbox is connected and assigned, the lead is enrolled, the send window is open and the outreach scheduler is running. Inspect the job’s JSON response for mailbox or step errors.</td></tr>
+<tr><td>A scheduled route returns 401</td><td>Compare the scheduler’s bearer secret with the deployed <code>CRON_SECRET</code>.</td></tr>
+<tr><td>An inbound event returns 200 and no lead appears</td><td>Inspect <code>ok</code> and the import result. Check for demo mode, a duplicate email or an acknowledgment with an application error. See <a href="hooks.html#inbound-hooks">inbound lead setup</a>.</td></tr>
+</tbody></table>

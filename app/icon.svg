@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640"><title>Nyra</title>
+<circle cx="320" cy="320" r="320" fill="#14213D"/>
+<g transform="translate(320,320)" fill="#FF6B5B" stroke="#14213D" stroke-width="8" stroke-linejoin="round">
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(0.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(30.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(60.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(90.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(120.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(150.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(180.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(210.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(240.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(270.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(300.0)"/>
+<path d="M-25.2,0 L-56,-244.0 A56,56 0 0 1 56,-244.0 L25.2,0Z" transform="rotate(330.0)"/>
+</g>
+<g transform="translate(320,320)" fill="#14213D" stroke="#FF6B5B" stroke-width="8" stroke-linejoin="round">
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(15.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(45.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(75.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(105.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(135.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(165.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(195.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(225.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(255.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(285.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(315.0)"/>
+<path d="M-19.8,0 L-44,-176.0 A44,44 0 0 1 44,-176.0 L19.8,0Z" transform="rotate(345.0)"/>
+</g>
+<circle cx="320" cy="320" r="112" fill="#FF6B5B" stroke="#14213D" stroke-width="12"/>
+<circle cx="320" cy="320" r="70" fill="#14213D"/>
+<circle cx="320" cy="320" r="30" fill="#FF6B5B"/></svg>

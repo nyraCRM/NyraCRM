@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T05:47:10Z",
+  "title": "Design System: Agentic CRM",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Action indigo"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool workspace ground"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White surface"
+      },
+      "shell": {
+        "displayName": "Follow-up indigo"
+      },
+      "selected": {
+        "displayName": "Selection violet"
+      },
+      "identity-surface": {
+        "displayName": "Record identity violet"
+      },
+      "stage-discovery": {
+        "displayName": "Discovery violet"
+      },
+      "stage-evaluation": {
+        "displayName": "Evaluation blue"
+      },
+      "stage-proposal": {
+        "displayName": "Proposal ochre"
+      },
+      "stage-negotiation": {
+        "displayName": "Negotiation green"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Workspace title",
+        "purpose": "Titles for Leads and Deal pipeline."
+      },
+      "title": {
+        "displayName": "Record title",
+        "purpose": "Lead name in the detail pane."
+      },
+      "body": {
+        "displayName": "Workspace body",
+        "purpose": "Base type for the workspace."
+      },
+      "label": {
+        "displayName": "Interface label",
+        "purpose": "Field labels and column headings."
+      },
+      "status": {
+        "displayName": "Status label",
+        "purpose": "Compact text inside a lead status chip."
+      },
+      "display-compact": {
+        "displayName": "Compact workspace title",
+        "purpose": "Workspace title at or below 650px."
+      },
+      "amount": {
+        "displayName": "Currency amount",
+        "purpose": "Pipeline totals and deal amounts."
+      },
+      "brand": {
+        "displayName": "Banner wordmark",
+        "purpose": "Agentic CRM brand text in the desktop banner."
+      },
+      "section-heading": {
+        "displayName": "Qualification heading",
+        "purpose": "Title above the record qualification controls."
+      },
+      "follow-up-heading": {
+        "displayName": "Scheduled follow-ups heading",
+        "purpose": "Heading in the dark schedule strip."
+      },
+      "field-value": {
+        "displayName": "Field value",
+        "purpose": "Editable values in the record and new-lead forms."
+      },
+      "lead-name": {
+        "displayName": "Lead name",
+        "purpose": "Name on each lead row."
+      },
+      "workspace-label": {
+        "displayName": "Demo workspace label",
+        "purpose": "Small label beside the page title."
+      }
+    },
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Ease button fill changes."
+      },
+      {
+        "name": "button-fill",
+        "value": "160ms",
+        "purpose": "Transition button fills. Reduced motion removes the transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "split-view-table",
+        "value": "921–1120px"
+      },
+      {
+        "name": "focused-record-pane",
+        "value": "920px"
+      },
+      {
+        "name": "compact-workspace",
+        "value": "650px"
+      },
+      {
+        "name": "single-column-pipeline",
+        "value": "450px"
+      },
+      {
+        "name": "compact-filter-labels",
+        "value": "350px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Use for the main action in a workspace or form.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg> New lead</button>",
+      "css": ".ds-button-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid transparent; border-radius: var(--radius-control, 8px); font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; font-weight: 650; white-space: nowrap; cursor: pointer; transition: background-color 160ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)); background: var(--accent, #5140a4); color: white; } .ds-button-primary:hover { background: var(--accent-hover, #3f3087); } .ds-button-primary:focus-visible { outline: 2px solid var(--focus, #5f4db4); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-button-primary { transition: none; } }"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Use for actions such as Cancel or Clear filters.",
+      "html": "<button type=\"button\" class=\"ds-button-secondary\">Cancel</button>",
+      "css": ".ds-button-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid transparent; border-radius: var(--radius-control, 8px); font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; font-weight: 650; white-space: nowrap; cursor: pointer; transition: background-color 160ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)); border-color: var(--control-line, #bfbfd1); background: var(--surface, #fff); color: var(--ink, #24253a); } .ds-button-secondary:hover { background: var(--surface-subtle, #f7f7fb); } .ds-button-secondary:focus-visible { outline: 2px solid var(--focus, #5f4db4); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-button-secondary { transition: none; } }"
+    },
+    {
+      "name": "Search field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Search the active workspace view.",
+      "html": "<div class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/></svg><input type=\"search\" aria-label=\"Search leads\" placeholder=\"Search leads\"></div>",
+      "css": ".ds-search { position: relative; width: clamp(170px, 20vw, 260px); font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; } .ds-search > svg { position: absolute; inset: 50% auto auto 11px; color: var(--muted, #595d73); pointer-events: none; transform: translateY(-50%); } .ds-search > input { width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; border: 1px solid var(--control-line, #bfbfd1); border-radius: var(--radius-control, 8px); background: var(--surface, #fff); color: var(--ink, #24253a); padding: 0 10px 0 35px; font: inherit; } .ds-search > input::placeholder { color: var(--muted, #595d73); opacity: 1; } .ds-search > input:focus-visible { outline: 2px solid var(--focus, #5f4db4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Workspace navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Keep Leads and Pipeline in the horizontal banner.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Sales workspace\"><button type=\"button\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></svg> Leads</button><button type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18M15 3v18\"/></svg> Pipeline</button></nav>",
+      "css": ".ds-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; background: var(--ground, #f5f5fa); font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; } .ds-nav button { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 13px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted, #595d73); font: inherit; font-weight: 650; white-space: nowrap; cursor: pointer; } .ds-nav button:hover { color: var(--accent, #5140a4); } .ds-nav button[aria-current] { border-color: #d9d3ef; background: var(--shell-active, #edeafa); color: var(--accent-hover, #3f3087); } .ds-nav button:focus-visible { outline: 2px solid var(--focus, #5f4db4); outline-offset: 2px; } @media (max-width: 450px) { .ds-nav { gap: 1px; padding: 2px; } .ds-nav button { min-height: 39px; padding-inline: 6px; font-size: 12px; } .ds-nav svg { display: none; } }"
+    },
+    {
+      "name": "Lead status chips",
+      "kind": "chip",
+      "refersTo": "status-new",
+      "description": "Use dot-and-label chips for lead qualification state.",
+      "html": "<div class=\"ds-statuses\"><span class=\"ds-status\">New</span><span class=\"ds-status ds-status-progress\">In progress</span><span class=\"ds-status ds-status-qualified\">Qualified</span></div>",
+      "css": ".ds-statuses { display: flex; flex-wrap: wrap; gap: 5px; font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; } .ds-status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 5px; color: #4c4386; background: #ebe9fa; font-size: 11px; font-weight: 650; line-height: 1.25; white-space: nowrap; } .ds-status::before { content: \"\"; width: 5px; height: 5px; border-radius: 50%; background: currentColor; } .ds-status-progress { color: #79531d; background: #f7eedb; } .ds-status-qualified { color: #28634c; background: #e3f1e7; }"
+    },
+    {
+      "name": "Scheduled follow-up",
+      "kind": "custom",
+      "refersTo": "follow-up-strip",
+      "description": "Show the first three dated appointments with a disclosure for the full schedule.",
+      "html": "<section class=\"ds-follow-up\"><div class=\"ds-follow-up-heading\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4m8-4v4M3 10h18m-13 6h2m4 0h2\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/></svg><h2>Scheduled follow-ups</h2><button type=\"button\" class=\"ds-follow-up-toggle\" aria-controls=\"ds-scheduled-items\" aria-expanded=\"false\">Show all 4</button></div><div id=\"ds-scheduled-items\" class=\"ds-appointment-list\"><button type=\"button\" class=\"ds-appointment\"><span class=\"ds-appointment-person\"><strong>Mira Patel</strong><span>Aster Labs</span></span><time datetime=\"2026-12-03\">Dec 3</time><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10M7 17 17 7\"/></svg></button><button type=\"button\" class=\"ds-appointment\"><span class=\"ds-appointment-person\"><strong>Ada Morgan</strong><span>Orbit Foundry</span></span><time datetime=\"2026-12-04\">Dec 4</time><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10M7 17 17 7\"/></svg></button><button type=\"button\" class=\"ds-appointment\"><span class=\"ds-appointment-person\"><strong>Elena Torres</strong><span>Cedar Supply</span></span><time datetime=\"2026-12-08\">Dec 8</time><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10M7 17 17 7\"/></svg></button></div></section>",
+      "css": ".ds-follow-up { padding: 13px; border-radius: var(--radius-panel, 12px); background: var(--shell, #24243f); color: white; font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; } .ds-follow-up-heading { display: flex; align-items: center; gap: 8px; margin: 1px 2px 10px; } .ds-follow-up-heading svg { color: #cac1ee; } .ds-follow-up-heading h2 { margin: 0; font-size: 14px; font-weight: 660; } .ds-follow-up-toggle { margin-left: auto; min-height: 26px; padding: 0 7px; border: 1px solid transparent; border-radius: 5px; color: var(--shell-text, #d9d6f0); background: transparent; font: inherit; font-size: 12px; font-weight: 650; white-space: nowrap; cursor: pointer; } .ds-follow-up-toggle:hover { border-color: #5d587f; color: white; background: #343353; } .ds-follow-up-toggle:focus-visible { outline: 2px solid #d5c8ff; outline-offset: 2px; } .ds-appointment-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 7px; } .ds-appointment-list.ds-expanded { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); overflow: visible; } .ds-appointment { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 59px; padding: 8px 9px; border: 1px solid #5d587f; border-radius: 8px; color: white; background: #343353; font: inherit; text-align: left; cursor: pointer; } .ds-appointment:hover { background: #474267; } .ds-appointment:focus-visible { outline: 2px solid #d5c8ff; outline-offset: 2px; } .ds-appointment-person { display: grid; min-width: 0; gap: 2px; flex: 1; } .ds-appointment-person > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-appointment-person strong { font-size: 13px; font-weight: 650; } .ds-appointment-person span { color: var(--shell-text, #d9d6f0); font-size: 11px; } .ds-appointment time { padding: 3px 5px; border-radius: 4px; background: #eae4fc; color: #493878; font-size: 11px; font-weight: 650; white-space: nowrap; } .ds-appointment svg { width: 12px; height: 12px; color: #d5c8ff; } @media (max-width: 650px) { .ds-appointment-list { display: flex; overflow-x: auto; scroll-snap-type: x proximity; } .ds-appointment { flex: 0 0 min(225px, 79%); scroll-snap-align: start; } .ds-appointment:focus-visible { outline-offset: -3px; } } @media (max-width: 450px) { .ds-follow-up { padding: 10px; } }"
+    },
+    {
+      "name": "Lead record pane",
+      "kind": "custom",
+      "refersTo": "record-pane",
+      "description": "A tinted identity block anchors the lead’s white detail pane.",
+      "html": "<aside class=\"ds-record\" aria-label=\"Lead details\"><div class=\"ds-record-toolbar\">Lead details</div><div class=\"ds-record-identity\"><div class=\"ds-record-heading\"><span aria-hidden=\"true\">MP</span><div><h2>Mira Patel</h2><p>VP of Operations</p></div></div><dl class=\"ds-record-meta\"><div><dt>Company</dt><dd>Aster Labs</dd></div><div><dt>Owner</dt><dd>Sam Green</dd></div><div><dt>Source</dt><dd>Inbound</dd></div></dl></div><div class=\"ds-qualification\"><h3>Qualification</h3><label>Qualification notes<textarea rows=\"2\">Requested a walkthrough for the operations team.</textarea></label></div></aside>",
+      "css": ".ds-record { border: 1px solid var(--line, #dedeea); border-radius: var(--radius-panel, 12px); background: var(--surface, #fff); color: var(--ink, #24253a); font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; overflow-wrap: anywhere; } .ds-record-toolbar { display: flex; align-items: center; min-height: 58px; box-sizing: border-box; padding: 8px 13px 8px 19px; border-bottom: 1px solid var(--line-subtle, #ececf4); color: var(--muted, #595d73); font-size: 12px; font-weight: 650; } .ds-record-identity { padding: 22px 19px 18px; border-bottom: 1px solid #e0daf1; background: #f2effa; } .ds-record-heading { display: flex; align-items: center; gap: 10px; } .ds-record-heading > span { display: grid; place-items: center; flex: none; width: 47px; height: 47px; border-radius: 11px; background: #e5e9f9; color: #3c487f; font-size: 15px; font-weight: 700; } .ds-record-heading h2 { margin: 0; font-size: 25px; line-height: 1.16; font-weight: 700; letter-spacing: -.025em; } .ds-record-heading p { margin: 3px 0 0; color: var(--muted, #595d73); font-size: 12px; } .ds-record-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 13px; margin: 16px 0 0; } .ds-record-meta > div:first-child { grid-column: 1 / -1; } .ds-record-meta dt { color: var(--muted, #595d73); font-size: 11px; } .ds-record-meta dd { margin: 2px 0 0; font-size: 13px; font-weight: 650; } .ds-qualification { padding: 17px 19px 21px; } .ds-qualification h3 { margin: 0 0 13px; font-size: 15px; letter-spacing: -.01em; } .ds-qualification label { display: grid; gap: 5px; font-size: 12px; font-weight: 650; } .ds-qualification textarea { width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; border: 1px solid var(--control-line, #bfbfd1); border-radius: var(--radius-control, 8px); background: var(--surface, #fff); color: var(--ink, #24253a); min-height: 91px; padding: 8px 9px; resize: vertical; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.5; } .ds-qualification textarea:focus-visible { outline: 2px solid var(--focus, #5f4db4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Pipeline summary",
+      "kind": "custom",
+      "refersTo": "pipeline-summary",
+      "description": "Match the stage markers to a strip sized by deal value.",
+      "html": "<section class=\"ds-pipeline\"><div class=\"ds-pipeline-totals\"><div><span>Open pipeline value</span><strong>$210,500</strong></div><div><span>Opportunities</span><strong>6</strong></div></div><div class=\"ds-pipeline-distribution\"><span>Value by stage</span><div class=\"ds-pipeline-track\" role=\"img\" aria-label=\"Discovery $42,500, Evaluation $74,000, Proposal $56,000, Negotiation $38,000\"><span style=\"flex-grow: 42500\" title=\"Discovery · $42,500\"></span><span style=\"flex-grow: 74000\" title=\"Evaluation · $74,000\"></span><span style=\"flex-grow: 56000\" title=\"Proposal · $56,000\"></span><span style=\"flex-grow: 38000\" title=\"Negotiation · $38,000\"></span></div></div></section>",
+      "css": ".ds-pipeline { border: 1px solid var(--line, #dedeea); border-radius: var(--radius-panel, 12px); background: var(--surface, #fff); color: var(--ink, #24253a); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 24px; padding: 15px 18px; font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; } .ds-pipeline-totals { display: flex; align-items: center; gap: 23px; } .ds-pipeline-totals > div { display: grid; gap: 2px; } .ds-pipeline-totals > div + div { padding-left: 23px; border-left: 1px solid var(--line, #dedeea); } .ds-pipeline span { color: var(--muted, #595d73); font-size: 12px; } .ds-pipeline strong { font-size: 19px; letter-spacing: -.02em; } .ds-pipeline-distribution { display: grid; gap: 8px; } .ds-pipeline-track { display: flex; gap: 3px; height: 9px; } .ds-pipeline-track > span { flex-basis: 0; border-radius: 3px; background: #6f62b6; } .ds-pipeline-track > span:nth-child(2) { background: #3e69a5; } .ds-pipeline-track > span:nth-child(3) { background: #ad723d; } .ds-pipeline-track > span:nth-child(4) { background: #448366; } @media (max-width: 650px) { .ds-pipeline { grid-template-columns: minmax(0, 1fr); gap: 11px; } .ds-pipeline-totals > div + div { padding-left: 15px; } }"
+    },
+    {
+      "name": "Deal card",
+      "kind": "card",
+      "refersTo": "deal-card",
+      "description": "Show the opportunity’s value, next step, owner and stage.",
+      "html": "<article class=\"ds-deal\"><div class=\"ds-deal-heading\"><span aria-hidden=\"true\">C</span><div><h3>Caldera</h3><p>Iris West</p></div></div><strong class=\"ds-deal-amount\">$24,000</strong><p class=\"ds-deal-next\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 7 10 10M7 17h10V7\"/></svg>Confirm buying committee</p><div class=\"ds-deal-footer\"><span>Alex Rivera</span><span class=\"ds-stage\"><select aria-label=\"Stage for Caldera\"><option>Discovery</option><option>Evaluation</option><option>Proposal</option><option>Negotiation</option></select><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span></div></article>",
+      "css": ".ds-deal { border: 1px solid var(--line, #dedeea); border-radius: var(--radius-panel, 12px); background: var(--surface, #fff); color: var(--ink, #24253a); padding: 12px; border-radius: 10px; font: 14px/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; overflow-wrap: anywhere; } .ds-deal-heading { display: flex; align-items: center; gap: 8px; } .ds-deal-heading > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #eee7db; color: #68512d; font-size: 11px; font-weight: 700; } .ds-deal-heading h3 { margin: 0; font-size: 13px; font-weight: 700; } .ds-deal-heading p { margin: 0; color: var(--muted, #595d73); font-size: 12px; } .ds-deal-amount { display: block; margin: 12px 0 5px; font-size: 19px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .ds-deal-next { display: flex; align-items: flex-start; gap: 5px; margin: 0; color: #494c66; font-size: 12px; } .ds-deal-next svg { width: 13px; height: 13px; margin-top: 2px; color: var(--accent, #5140a4); } .ds-deal-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 8px; margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line-subtle, #ececf4); color: var(--muted, #595d73); font-size: 11px; } .ds-stage { position: relative; display: block; min-width: 0; } .ds-stage select { appearance: none; width: 100%; min-height: 32px; padding: 3px 20px 3px 6px; border: 1px solid var(--control-line, #bfbfd1); border-radius: 5px; background: var(--surface-subtle, #f7f7fb); color: inherit; font: inherit; cursor: pointer; } .ds-stage select:focus-visible { outline: 2px solid var(--focus, #5f4db4); outline-offset: 2px; } .ds-stage > svg { position: absolute; inset: 50% 6px auto auto; width: 11px; height: 11px; pointer-events: none; transform: translateY(-50%); }"
+    }
+  ],
+  "narrative": {
+    "overview": "A white horizontal banner frames a cool near-white workspace. The Leads view places scheduled work and the lead register beside an independent record pane. The Pipeline view pairs stage columns with a compact summary of deal value."
+  }
+}

@@ -1,0 +1,1094 @@
+--- a/app/o/leads/[id]/page.tsx
++++ b/app/o/leads/[id]/page.tsx
+@@ -22,7 +22,11 @@
+ import { listFieldDefs, toFieldCfgs, RESERVED_FIELD_KEYS, canSeeField } from "@/lib/db/custom-fields";
+ import { listDisqualifyReasons } from "@/lib/db/disqualify-reasons";
+ import { listLeadSourceRows } from "@/lib/db/lead-sources";
+-import { DEFAULT_LAYOUTS } from "@/lib/record-layout/defaults";
++import { getRoleAssignedLayout } from "@/lib/db/record-layouts";
++import { getRecordLayoutPrefs } from "@/lib/db/record-layout-prefs";
++import { listCustomBubbles, bubbleSectionKey } from "@/lib/db/record-layout-bubbles";
++import { resolveLayout } from "@/lib/record-layout/resolve";
++import RecordLayoutToggle from "@/components/crm/RecordLayoutToggle";
+ import { getCurrentUser } from "@/lib/auth/dal";
+ import { isAdmin, atLeast } from "@/lib/auth/rbac";
+ import type { Role } from "@/lib/auth/config";
+@@ -36,6 +40,7 @@
+   updateLeadContactDetails,
+   updateLeadProgressionFields,
+   updateLeadAdditionalDetails,
++  updateLeadBubbleFields,
+   enrichLeadWithFloqer,
+   updateLeadActivityFields,
+   updateLeadResearchAgentsFields,
+@@ -53,11 +58,14 @@
+ export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
+   const { id } = await params;
+   const user = await getCurrentUser();
+-  const [l, rawFieldDefs, disqualifyReasonRows, sourceRows] = await Promise.all([
++  const [l, rawFieldDefs, disqualifyReasonRows, sourceRows, roleLayout, userLayout, customBubbles] = await Promise.all([
+     getLeadDetail(id),
+     hasDb() ? listFieldDefs(getDb(), "lead") : Promise.resolve([]),
+     hasDb() ? listDisqualifyReasons(getDb()) : Promise.resolve([]),
+     hasDb() ? listLeadSourceRows(getDb()) : Promise.resolve([]),
++    hasDb() && user ? getRoleAssignedLayout(getDb(), "lead", user.role) : Promise.resolve(null),
++    hasDb() && user ? getRecordLayoutPrefs(getDb(), user.id, "lead") : Promise.resolve(null),
++    hasDb() ? listCustomBubbles(getDb(), "lead") : Promise.resolve([]),
+   ]);
+   if (!l) notFound();
+   const admin = Boolean(user && isAdmin(user.role));
+@@ -124,7 +132,7 @@
+   const additionalDetailsFieldDefs = nonDuplicateFieldDefs.filter(
+     (f) =>
+       !RELOCATED_KEYS.includes(f.key) &&
+-      (!f.section || !ADDITIVE_SECTIONS.has(f.section)) &&
++      (!f.section || (!ADDITIVE_SECTIONS.has(f.section) && !f.section.startsWith("custom:"))) &&
+       !normalizesToLinkedin(f.key) &&
+       !normalizesToLinkedin(f.label)
+   );
+@@ -174,11 +182,39 @@
+     { type: "meeting", label: "Meeting", icon: "calendar" as const, c: "#8B78F5", count: l.timeline.filter((i) => i.type === "meeting").length },
+   ];
+ 
+-  const layout = DEFAULT_LAYOUTS.lead;
++  // Configurator mode: card existence/order/size is data-driven — this user's own override, else
++  // the admin's org-wide default, else the hardcoded default (lib/record-layout/resolve.ts).
++  const layout = resolveLayout("lead", userLayout, roleLayout);
+   const spanFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.span ?? 6;
+   const heightFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.minHeight;
+ 
++  // M149: admin-created custom bubbles — pure field-containers (no bespoke logic, unlike every
++  // other card above), reusing EditableCard directly. Only rendered once at least one field is
++  // actually assigned to it (an empty bubble has nothing to show or save).
++  const extraCards = customBubbles.map((b) => ({ cardId: bubbleSectionKey(b.id), label: b.title }));
++  const bubbleCards: Record<string, React.ReactNode> = {};
++  for (const b of customBubbles) {
++    const cardId = bubbleSectionKey(b.id);
++    const bubbleDefs = fieldDefs.filter((d) => d.section === cardId);
++    if (bubbleDefs.length === 0) continue;
++    bubbleCards[cardId] = (
++      <EditableCard
++        key={cardId}
++        title={b.title}
++        fields={toFieldCfgs(bubbleDefs, l.customFields)}
++        action={updateLeadBubbleFields.bind(null, b.id, l.key)}
++        locked={locked}
++        editable={hasDb() && Boolean(user)}
++        span={spanFor(cardId)}
++        minHeight={heightFor(cardId)}
++      >
++        <CustomFieldsCard fieldDefs={bubbleDefs} values={l.customFields} />
++      </EditableCard>
++    );
++  }
++
+   const cardMap: Record<string, React.ReactNode> = {
++    ...bubbleCards,
+     ...(hasDb() && user && !l.converted
+       ? {
+           "lead.progression": (
+@@ -377,6 +413,9 @@
+           <Icon name="arrowleft" />
+           Leads
+         </Link>
++        {hasDb() && user && (
++          <RecordLayoutToggle entity="lead" resolvedLayout={layout} extraCards={extraCards} hasOwnOverride={Boolean(userLayout && userLayout.length > 0)} />
++        )}
+       </div>
+ 
+       <div style={{ height: 12 }} />
+--- a/app/d/accounts/[id]/page.tsx
++++ b/app/d/accounts/[id]/page.tsx
+@@ -19,13 +19,18 @@
+ import { hasDb, getDb } from "@/lib/db/client";
+ import { listFieldDefs, toFieldCfgs, RESERVED_FIELD_KEYS, canSeeField } from "@/lib/db/custom-fields";
+ import { getCurrentCurrency } from "@/lib/db/org-settings";
+-import { DEFAULT_LAYOUTS } from "@/lib/record-layout/defaults";
++import { getRoleAssignedLayout } from "@/lib/db/record-layouts";
++import { getRecordLayoutPrefs } from "@/lib/db/record-layout-prefs";
++import { listCustomBubbles, bubbleSectionKey } from "@/lib/db/record-layout-bubbles";
++import { resolveLayout } from "@/lib/record-layout/resolve";
++import RecordLayoutToggle from "@/components/crm/RecordLayoutToggle";
+ import { getCurrentUser } from "@/lib/auth/dal";
+ import { isAdmin } from "@/lib/auth/rbac";
+ import type { Role } from "@/lib/auth/config";
+ import {
+   updateAccountDetails,
+   updateAccountAdditionalDetails,
++  updateAccountBubbleFields,
+   logAccountActivity,
+   updateAccountActivity,
+   deleteAccountActivity,
+@@ -46,10 +51,13 @@
+ export default async function AccountDetailPage({ params }: { params: Promise<{ id: string }> }) {
+   const { id } = await params;
+   const user = await getCurrentUser();
+-  const [a, rawFieldDefs, currency] = await Promise.all([
++  const [a, rawFieldDefs, currency, roleLayout, userLayout, customBubbles] = await Promise.all([
+     getAccountDetail(id),
+     hasDb() ? listFieldDefs(getDb(), "account") : Promise.resolve([]),
+     getCurrentCurrency(),
++    hasDb() && user ? getRoleAssignedLayout(getDb(), "account", user.role) : Promise.resolve(null),
++    hasDb() && user ? getRecordLayoutPrefs(getDb(), user.id, "account") : Promise.resolve(null),
++    hasDb() ? listCustomBubbles(getDb(), "account") : Promise.resolve([]),
+   ]);
+   if (!a) notFound();
+ 
+@@ -92,7 +100,7 @@
+       disabled: !admin, hint: admin ? undefined : "Admin only",
+     },
+     ...toFieldCfgs(
+-      nonDuplicateFieldDefs.filter((f) => !f.section || !ADDITIVE_SECTIONS.has(f.section)),
++      nonDuplicateFieldDefs.filter((f) => !f.section || (!ADDITIVE_SECTIONS.has(f.section) && !f.section.startsWith("custom:"))),
+       a.customFields
+     ),
+   ];
+@@ -103,11 +111,38 @@
+     { type: "meeting", label: "Meeting", icon: "calendar" as const, c: "#8B78F5", count: a.timeline.filter((i) => i.type === "meeting").length },
+   ];
+ 
+-  const layout = DEFAULT_LAYOUTS.account;
++  // Configurator mode: card existence/order/size is data-driven — this user's own override, else
++  // the admin's org-wide default, else the hardcoded default (lib/record-layout/resolve.ts).
++  const layout = resolveLayout("account", userLayout, roleLayout);
+   const spanFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.span ?? 6;
+   const heightFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.minHeight;
+ 
++  // M149: admin-created custom bubbles — pure field-containers (no bespoke logic), reusing
++  // EditableCard directly. Only rendered once at least one field is actually assigned to it.
++  const extraCards = customBubbles.map((b) => ({ cardId: bubbleSectionKey(b.id), label: b.title }));
++  const bubbleCards: Record<string, React.ReactNode> = {};
++  for (const b of customBubbles) {
++    const cardId = bubbleSectionKey(b.id);
++    const bubbleDefs = fieldDefs.filter((d) => d.section === cardId);
++    if (bubbleDefs.length === 0) continue;
++    bubbleCards[cardId] = (
++      <EditableCard
++        key={cardId}
++        title={b.title}
++        fields={toFieldCfgs(bubbleDefs, a.customFields)}
++        action={updateAccountBubbleFields.bind(null, b.id, a.id)}
++        locked={locked}
++        editable={hasDb() && Boolean(user)}
++        span={spanFor(cardId)}
++        minHeight={heightFor(cardId)}
++      >
++        <CustomFieldsCard fieldDefs={bubbleDefs} values={a.customFields} />
++      </EditableCard>
++    );
++  }
++
+   const cardMap: Record<string, React.ReactNode> = {
++    ...bubbleCards,
+     "account.details": (
+       <EditableCard
+         title="Details"
+@@ -206,7 +241,7 @@
+         minHeight={heightFor("account.additional_details")}
+       >
+         <CustomFieldsCard
+-          fieldDefs={nonDuplicateFieldDefs.filter((f) => !f.section || !ADDITIVE_SECTIONS.has(f.section))}
++          fieldDefs={nonDuplicateFieldDefs.filter((f) => !f.section || (!ADDITIVE_SECTIONS.has(f.section) && !f.section.startsWith("custom:")))}
+           values={a.customFields}
+           entityFieldDefs={rawFieldDefs}
+           excludeKeys={DUPLICATED_KEYS}
+@@ -263,6 +298,7 @@
+               fieldDefs={fieldDefs}
+               customFields={a.customFields}
+             />
++            <RecordLayoutToggle entity="account" resolvedLayout={layout} extraCards={extraCards} hasOwnOverride={Boolean(userLayout && userLayout.length > 0)} />
+           </div>
+         )}
+       </div>
+--- a/app/d/contacts/[id]/page.tsx
++++ b/app/d/contacts/[id]/page.tsx
+@@ -17,7 +17,11 @@
+ import { hasDb, getDb } from "@/lib/db/client";
+ import { listFieldDefs, toFieldCfgs, RESERVED_FIELD_KEYS, canSeeField } from "@/lib/db/custom-fields";
+ import { getCurrentCurrency } from "@/lib/db/org-settings";
+-import { DEFAULT_LAYOUTS } from "@/lib/record-layout/defaults";
++import { getRoleAssignedLayout } from "@/lib/db/record-layouts";
++import { getRecordLayoutPrefs } from "@/lib/db/record-layout-prefs";
++import { listCustomBubbles, bubbleSectionKey } from "@/lib/db/record-layout-bubbles";
++import { resolveLayout } from "@/lib/record-layout/resolve";
++import RecordLayoutToggle from "@/components/crm/RecordLayoutToggle";
+ import { getCurrentUser } from "@/lib/auth/dal";
+ import { isAdmin } from "@/lib/auth/rbac";
+ import type { Role } from "@/lib/auth/config";
+@@ -26,6 +30,7 @@
+ import {
+   updateContactDetails,
+   updateContactAdditionalDetails,
++  updateContactBubbleFields,
+   logContactActivity,
+   updateContactActivity,
+   deleteContactActivity,
+@@ -40,10 +45,13 @@
+ export default async function ContactDetailPage({ params }: { params: Promise<{ id: string }> }) {
+   const { id } = await params;
+   const user = await getCurrentUser();
+-  const [p, rawFieldDefs, currency] = await Promise.all([
++  const [p, rawFieldDefs, currency, roleLayout, userLayout, customBubbles] = await Promise.all([
+     getContactDetail(id),
+     hasDb() ? listFieldDefs(getDb(), "contact") : Promise.resolve([]),
+     getCurrentCurrency(),
++    hasDb() && user ? getRoleAssignedLayout(getDb(), "contact", user.role) : Promise.resolve(null),
++    hasDb() && user ? getRecordLayoutPrefs(getDb(), user.id, "contact") : Promise.resolve(null),
++    hasDb() ? listCustomBubbles(getDb(), "contact") : Promise.resolve([]),
+   ]);
+   if (!p) notFound();
+ 
+@@ -78,7 +86,7 @@
+   const additionalDetailsExcludeKeys = new Set([...DUPLICATED_KEYS, ...linkedinLikeKeys]);
+   const additionalDetailsFieldDefs = nonDuplicateFieldDefs.filter(
+     (f) =>
+-      (!f.section || !ADDITIVE_SECTIONS.has(f.section)) &&
++      (!f.section || (!ADDITIVE_SECTIONS.has(f.section) && !f.section.startsWith("custom:"))) &&
+       !normalizesToLinkedin(f.key) &&
+       !normalizesToLinkedin(f.label)
+   );
+@@ -119,11 +127,38 @@
+     { type: "meeting", label: "Meeting", icon: "calendar" as const, c: "#8B78F5", count: p.timeline.filter((i) => i.type === "meeting").length },
+   ];
+ 
+-  const layout = DEFAULT_LAYOUTS.contact;
++  // Configurator mode: card existence/order/size is data-driven — this user's own override, else
++  // the admin's org-wide default, else the hardcoded default (lib/record-layout/resolve.ts).
++  const layout = resolveLayout("contact", userLayout, roleLayout);
+   const spanFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.span ?? 6;
+   const heightFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.minHeight;
+ 
++  // M149: admin-created custom bubbles — pure field-containers (no bespoke logic), reusing
++  // EditableCard directly. Only rendered once at least one field is actually assigned to it.
++  const extraCards = customBubbles.map((b) => ({ cardId: bubbleSectionKey(b.id), label: b.title }));
++  const bubbleCards: Record<string, React.ReactNode> = {};
++  for (const b of customBubbles) {
++    const cardId = bubbleSectionKey(b.id);
++    const bubbleDefs = fieldDefs.filter((d) => d.section === cardId);
++    if (bubbleDefs.length === 0) continue;
++    bubbleCards[cardId] = (
++      <EditableCard
++        key={cardId}
++        title={b.title}
++        fields={toFieldCfgs(bubbleDefs, p.customFields)}
++        action={updateContactBubbleFields.bind(null, b.id, p.id)}
++        locked={locked}
++        editable={hasDb() && Boolean(user)}
++        span={spanFor(cardId)}
++        minHeight={heightFor(cardId)}
++      >
++        <CustomFieldsCard fieldDefs={bubbleDefs} values={p.customFields} />
++      </EditableCard>
++    );
++  }
++
+   const cardMap: Record<string, React.ReactNode> = {
++    ...bubbleCards,
+     "contact.contact_details": (
+       <EditableCard
+         title="Contact details"
+@@ -289,6 +324,7 @@
+               fieldDefs={editableFieldDefs}
+               customFields={p.customFields}
+             />
++            <RecordLayoutToggle entity="contact" resolvedLayout={layout} extraCards={extraCards} hasOwnOverride={Boolean(userLayout && userLayout.length > 0)} />
+           </div>
+         )}
+       </div>
+--- a/app/d/opportunities/[id]/page.tsx
++++ b/app/d/opportunities/[id]/page.tsx
+@@ -23,7 +23,11 @@
+ import { listAttachments, type AttachmentCategory } from "@/lib/db/attachments";
+ import { listOpportunityProducts } from "@/lib/db/opportunity-products";
+ import { getCurrentCurrency, getCurrentClosedWonEditorUserId } from "@/lib/db/org-settings";
+-import { DEFAULT_LAYOUTS } from "@/lib/record-layout/defaults";
++import { getRoleAssignedLayout } from "@/lib/db/record-layouts";
++import { getRecordLayoutPrefs } from "@/lib/db/record-layout-prefs";
++import { listCustomBubbles, bubbleSectionKey } from "@/lib/db/record-layout-bubbles";
++import { resolveLayout } from "@/lib/record-layout/resolve";
++import RecordLayoutToggle from "@/components/crm/RecordLayoutToggle";
+ import { getCurrentUser } from "@/lib/auth/dal";
+ import { isAdmin, atLeast } from "@/lib/auth/rbac";
+ import ApprovalBanner, { type ApprovalView } from "@/components/deals/ApprovalBanner";
+@@ -34,6 +38,7 @@
+   updateOpportunityMeddpicc,
+   updateOpportunityCommercial,
+   updateOpportunityAdditionalDetails,
++  updateOpportunityBubbleFields,
+   logOpportunityActivity,
+   updateOpportunityActivity,
+   deleteOpportunityActivity,
+@@ -65,13 +70,16 @@
+ export default async function OpportunityPage({ params }: { params: Promise<{ id: string }> }) {
+   const { id } = await params;
+   const user = await getCurrentUser();
+-  const [o, rawFieldDefs, stages, currency, attachments, sourceRows, selectedProducts, catalogProducts] = await Promise.all([
++  const [o, rawFieldDefs, stages, currency, attachments, sourceRows, roleLayout, userLayout, customBubbles, selectedProducts, catalogProducts] = await Promise.all([
+     getOppDetail(id),
+     hasDb() ? listFieldDefs(getDb(), "opportunity") : Promise.resolve([]),
+     hasDb() ? listStages() : Promise.resolve([]),
+     getCurrentCurrency(),
+     hasDb() ? listAttachments(getDb(), id) : Promise.resolve([]),
+     hasDb() ? listLeadSourceRows(getDb()) : Promise.resolve([]),
++    hasDb() && user ? getRoleAssignedLayout(getDb(), "opportunity", user.role) : Promise.resolve(null),
++    hasDb() && user ? getRecordLayoutPrefs(getDb(), user.id, "opportunity") : Promise.resolve(null),
++    hasDb() ? listCustomBubbles(getDb(), "opportunity") : Promise.resolve([]),
+     hasDb() ? listOpportunityProducts(getDb(), id) : Promise.resolve([]),
+     hasDb() ? listProducts() : Promise.resolve([]),
+   ]);
+@@ -152,7 +160,7 @@
+     ACTIVITY_SECTION,
+     TIMELINE_SECTION,
+   ]);
+-  const additionalDetailsFieldDefs = fieldDefs.filter((f) => !f.section || !ADDITIVE_SECTIONS.has(f.section));
++  const additionalDetailsFieldDefs = fieldDefs.filter((f) => !f.section || (!ADDITIVE_SECTIONS.has(f.section) && !f.section.startsWith("custom:")));
+   const additionalDetailsFields = [
+     {
+       name: "createdAt", label: "Created date", type: "date" as const,
+@@ -181,11 +189,38 @@
+   const approvalHistory: ApprovalView[] = hasDb() ? await listApprovalRequests(getDb(), "opportunity", o.id) : [];
+   const pendingApproval = approvalHistory.find((r) => r.status === "pending") ?? null;
+ 
+-  const layout = DEFAULT_LAYOUTS.opportunity;
++  // Configurator mode: card existence/order/size is data-driven — this user's own override, else
++  // the admin's org-wide default, else the hardcoded default (lib/record-layout/resolve.ts).
++  const layout = resolveLayout("opportunity", userLayout, roleLayout);
+   const spanFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.span ?? 6;
+   const heightFor = (cardId: string) => layout.find((e) => e.cardId === cardId)?.minHeight;
+ 
++  // M149: admin-created custom bubbles — pure field-containers (no bespoke logic), reusing
++  // EditableCard directly. Only rendered once at least one field is actually assigned to it.
++  const extraCards = customBubbles.map((b) => ({ cardId: bubbleSectionKey(b.id), label: b.title }));
++  const bubbleCards: Record<string, React.ReactNode> = {};
++  for (const b of customBubbles) {
++    const cardId = bubbleSectionKey(b.id);
++    const bubbleDefs = fieldDefs.filter((d) => d.section === cardId);
++    if (bubbleDefs.length === 0) continue;
++    bubbleCards[cardId] = (
++      <EditableCard
++        key={cardId}
++        title={b.title}
++        fields={toFieldCfgs(bubbleDefs, o.customFields)}
++        action={updateOpportunityBubbleFields.bind(null, b.id, o.id)}
++        locked={locked}
++        editable={hasDb() && Boolean(user)}
++        span={spanFor(cardId)}
++        minHeight={heightFor(cardId)}
++      >
++        <CustomFieldsCard fieldDefs={bubbleDefs} values={o.customFields} />
++      </EditableCard>
++    );
++  }
++
+   const cardMap: Record<string, React.ReactNode> = {
++    ...bubbleCards,
+     "opportunity.overview": (
+       <EditableCard
+         title="Overview"
+@@ -334,6 +369,9 @@
+           <Icon name="arrowleft" />
+           Opportunities
+         </Link>
++        {hasDb() && user && (
++          <RecordLayoutToggle entity="opportunity" resolvedLayout={layout} extraCards={extraCards} hasOwnOverride={Boolean(userLayout && userLayout.length > 0)} />
++        )}
+       </div>
+ 
+       <div style={{ height: 12 }} />
+--- a/app/o/leads/actions.ts
++++ b/app/o/leads/actions.ts
+@@ -16,6 +16,7 @@
+ import { runValidationRules } from "@/lib/db/validation-rules";
+ import { logAudit } from "@/lib/audit";
+ import { listFieldDefs, parseCustomFields, RESERVED_FIELD_KEYS } from "@/lib/db/custom-fields";
++import { saveBubbleFields } from "@/lib/record-layout/bubble-actions";
+ import { prospeoConfigured, enrichPersonByEmail, enrichPersonByNameAndCompany as enrichProspeoByNameAndCompany, ProspeoError } from "@/lib/prospeo/client";
+ import { mapProspeoToLeadFields, type MappedLeadFields } from "@/lib/prospeo/mapLead";
+ import { lushaConfigured, enrichPersonByNameAndCompany as enrichLushaByNameAndCompany, LushaError } from "@/lib/lusha/client";
+@@ -223,6 +224,7 @@
+         !RETIRED_KEYS.has(d.key) &&
+         d.section !== "lead.contact_details" &&
+         d.section !== "lead.progression" &&
++        !d.section?.startsWith("custom:") &&
+         !normalizesToLinkedin(d.key) &&
+         !normalizesToLinkedin(d.label)
+     );
+@@ -237,6 +239,17 @@
+   } catch (e) {
+     return { ok: false, error: e instanceof Error ? e.message : "Failed to save." };
+   }
++}
++
++/** A custom bubble's fields (M149, Admin → Layout — admin-created cards, not the fixed system
++ *  ones above). Thin wrapper around the shared lib/record-layout/bubble-actions.ts implementation,
++ *  reusing this file's own beginLeadEdit/updateLeadRecord. */
++export async function updateLeadBubbleFields(bubbleId: string, id: string, fd: FormData): Promise<BubbleResult> {
++  if (!hasDb()) return { ok: false, error: "Connect a Postgres database (set DATABASE_URL) to save leads." };
++  const db = getDb();
++  const res = await saveBubbleFields(db, "lead", id, bubbleId, fd, beginLeadEdit, updateLeadRecord);
++  if (res.ok) revalidatePath(`/o/leads/${id}`);
++  return res;
+ }
+ 
+ /** "Activity" card's admin-assigned extra fields (M154) — the tile grid itself has no data of its
+--- a/app/d/actions.ts
++++ b/app/d/actions.ts
+@@ -23,6 +23,7 @@
+ import { validateTransition, buildOpportunityStageRules } from "@/lib/pipeline/transitions";
+ import { listStageRows } from "@/lib/db/opportunity-stages";
+ import { listFieldDefs, parseCustomFields, RESERVED_FIELD_KEYS } from "@/lib/db/custom-fields";
++import { saveBubbleFields } from "@/lib/record-layout/bubble-actions";
+ import { accounts, contacts, opportunities, opportunityContacts, opportunityStages, statusChangeLogs, interactions, products, approvalRequests } from "@/lib/db/schema";
+ import { setOpportunityProducts } from "@/lib/db/opportunity-products";
+ import {
+@@ -311,7 +312,7 @@
+     // M127/M154: must match app/d/accounts/[id]/page.tsx's additionalDetailsFields exactly.
+     const ACCOUNT_ADDITIVE_SECTIONS = new Set(["account.details", "account.activity", "account.contacts", "account.opportunities", "account.timeline"]);
+     const accountDefs = (await listFieldDefs(db, "account")).filter(
+-      (d) => !RESERVED_FIELD_KEYS.account.has(d.key) && (!d.section || !ACCOUNT_ADDITIVE_SECTIONS.has(d.section))
++      (d) => !RESERVED_FIELD_KEYS.account.has(d.key) && (!d.section || (!ACCOUNT_ADDITIVE_SECTIONS.has(d.section) && !d.section.startsWith("custom:")))
+     );
+     const cf = parseCustomFields(fd, accountDefs, "account", u.role);
+     if (!cf.ok) return { ok: false, error: cf.errors.join(" ") };
+@@ -322,6 +323,17 @@
+     revalidatePath(`/d/accounts/${id}`);
+     return { ok: true };
+   } catch (e) { return { ok: false, error: (e as Error).message }; }
++}
++
++/** A custom bubble's fields (M149, Admin → Layout). Thin wrapper around the shared
++ *  lib/record-layout/bubble-actions.ts implementation. */
++export async function updateAccountBubbleFields(bubbleId: string, id: string, fd: FormData): Promise<Result> {
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  const res = await saveBubbleFields(db, "account", id, bubbleId, fd, (recordId) => beginBubbleEdit(recordId, accGate, "Account not found."), updateAccountRecord);
++  if (res.ok) revalidatePath(`/d/accounts/${id}`);
++  return res;
+ }
+ 
+ /** M154 — Activity/Contacts/Opportunities/Timeline cards' admin-assigned extra fields. Each card's
+@@ -758,7 +770,7 @@
+     const defs = (await listFieldDefs(db, "contact")).filter(
+       (d) =>
+         !EXCLUDE.has(d.key) &&
+-        (!d.section || !CONTACT_ADDITIVE_SECTIONS.has(d.section)) &&
++        (!d.section || (!CONTACT_ADDITIVE_SECTIONS.has(d.section) && !d.section.startsWith("custom:"))) &&
+         !normalizesToLinkedin(d.key) &&
+         !normalizesToLinkedin(d.label)
+     );
+@@ -771,6 +783,17 @@
+     revalidatePath(`/d/contacts/${id}`);
+     return { ok: true };
+   } catch (e) { return { ok: false, error: (e as Error).message }; }
++}
++
++/** A custom bubble's fields (M149, Admin → Layout). Thin wrapper around the shared
++ *  lib/record-layout/bubble-actions.ts implementation. */
++export async function updateContactBubbleFields(bubbleId: string, id: string, fd: FormData): Promise<Result> {
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  const res = await saveBubbleFields(db, "contact", id, bubbleId, fd, (recordId) => beginBubbleEdit(recordId, contactGate, "Contact not found."), updateContactRecord);
++  if (res.ok) revalidatePath(`/d/contacts/${id}`);
++  return res;
+ }
+ 
+ /** M154 — Activity/Opportunities/Timeline cards' admin-assigned extra fields. Each card's own
+@@ -1174,7 +1197,7 @@
+     const db = getDb();
+     // M127: must match app/d/opportunities/[id]/page.tsx's additionalDetailsFieldDefs exactly —
+     // MEDDPICC-section fields are handled by updateOpportunityMeddpicc instead.
+-    const defs = (await listFieldDefs(db, "opportunity")).filter((d) => d.section !== "opportunity.meddpicc");
++    const defs = (await listFieldDefs(db, "opportunity")).filter((d) => d.section !== "opportunity.meddpicc" && !d.section?.startsWith("custom:"));
+     const cf = parseCustomFields(fd, defs, "opportunity", u.role);
+     if (!cf.ok) return { ok: false, error: cf.errors.join(" ") };
+     const validation = await runValidationRules(db, "opportunity", id, cf.values);
+@@ -1184,6 +1207,17 @@
+     revalidatePath(`/d/opportunities/${id}`);
+     return { ok: true };
+   } catch (e) { return { ok: false, error: (e as Error).message }; }
++}
++
++/** A custom bubble's fields (M149, Admin → Layout). Thin wrapper around the shared
++ *  lib/record-layout/bubble-actions.ts implementation. */
++export async function updateOpportunityBubbleFields(bubbleId: string, id: string, fd: FormData): Promise<Result> {
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  const res = await saveBubbleFields(db, "opportunity", id, bubbleId, fd, (recordId) => beginBubbleEdit(recordId, oppGate, "Opportunity not found."), updateOpportunityRecord);
++  if (res.ok) revalidatePath(`/d/opportunities/${id}`);
++  return res;
+ }
+ 
+ /** "Attachments" card — records a file (already uploaded straight to Vercel Blob from the
+--- a/app/admin/actions.ts
++++ b/app/admin/actions.ts
+@@ -22,7 +22,7 @@
+ import type { ConditionGroup } from "@/lib/logic/condition-tree";
+ import { createApprovalProcess, updateApprovalProcess, deleteApprovalProcess } from "@/lib/db/approvals";
+ import { logAudit, listAuditLog, type AuditRow } from "@/lib/audit";
+-import { createFieldDef, updateFieldDef, deleteFieldDef, FIELD_TYPES, type NewFieldDefInput } from "@/lib/db/custom-fields";
++import { createFieldDef, updateFieldDef, deleteFieldDef, setFieldDefSection, reorderFieldDefsInSection, FIELD_TYPES, type NewFieldDefInput } from "@/lib/db/custom-fields";
+ import { createLeadStatus, updateLeadStatus, deleteLeadStatus, reorderLeadStatuses } from "@/lib/db/lead-statuses";
+ import { createStage as createOpportunityStage, updateStage as updateOpportunityStage, deleteStage as deleteOpportunityStage, reorderStages as reorderOpportunityStages } from "@/lib/db/opportunity-stages";
+ import { createDisqualifyReason, updateDisqualifyReason, deleteDisqualifyReason, renameDisqualifyCategory } from "@/lib/db/disqualify-reasons";
+@@ -34,7 +34,16 @@
+ import { createMcpKey, revokeMcpKey, reactivateMcpKey, deleteMcpKey, MCP_SCOPES, type McpScope } from "@/lib/mcp/keys";
+ import { createWebhookToken, revokeWebhookToken, reactivateWebhookToken, deleteWebhookToken } from "@/lib/webhooks/tokens";
+ import { createOutboundWebhook, updateOutboundWebhook, deleteOutboundWebhook, emitWebhook, EVENT_NAMES } from "@/lib/webhooks/outbound";
++import {
++  createRecordLayout,
++  updateRecordLayout,
++  deleteRecordLayout,
++  assignRoleLayout,
++  unassignRoleLayout,
++} from "@/lib/db/record-layouts";
++import { createCustomBubble, renameCustomBubble, deleteCustomBubble, listCustomBubbles, bubbleSectionKey } from "@/lib/db/record-layout-bubbles";
+ import { mergeLeadRecords, mergeContactRecords } from "@/lib/db/duplicates";
++import { RECORD_LAYOUT_CARD_IDS, type RecordLayoutEntity, type LayoutEntry } from "@/lib/record-layout/types";
+ import { setNotificationDefaults, type NotificationPrefsMap } from "@/lib/db/notification-prefs";
+ 
+ type Result = { ok: true; message?: string } | { ok: false; error: string };
+@@ -271,6 +280,42 @@
+   }
+ }
+ 
++/** Inline "assign this field to this bubble" toggle — Admin → Layout's custom-bubble rows, so an
++ *  admin doesn't have to round-trip through Admin → Fields' full edit form for a one-column
++ *  change. `section` is `"custom:"+bubbleId` to assign, or null to move it back to Additional
++ *  details. */
++export async function assignFieldSectionAction(id: string, section: string | null): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  try {
++    await setFieldDefSection(db, id, section);
++    await logAudit(db, { actorId: me.id, action: "field_def.updated", entityType: "field_def", entityId: id, summary: section ? "Assigned a field to a bubble" : "Removed a field from a bubble" });
++    revalidatePath("/admin/fields");
++    revalidatePath("/admin/record-layout");
++    return { ok: true };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to update field." };
++  }
++}
++
++/** M156 — persists a card's field order after a drag-reorder in the admin designer. */
++export async function reorderFieldDefsAction(orderedIds: string[]): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  try {
++    await reorderFieldDefsInSection(db, orderedIds);
++    await logAudit(db, { actorId: me.id, action: "field_def.reordered", entityType: "field_def", entityId: null, summary: "Reordered fields on a card" });
++    revalidatePath("/admin/record-layout");
++    return { ok: true };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to reorder fields." };
++  }
++}
++
+ export async function deleteFieldDefAction(id: string): Promise<Result> {
+   const me = await requireAdmin();
+   const guard = needDb();
+@@ -993,6 +1038,159 @@
+   return setMcpKey(id, deleteMcpKey, "mcp_key.deleted", "Key deleted.");
+ }
+ 
++/** A card ID is valid if it's one of the fixed system cards for this entity, or a real custom
++ *  bubble (M149) — `extraCardIds` is the caller's already-fetched set of `"custom:"+bubble.id`
++ *  values for this entity, so this stays a pure/sync check with no DB access of its own. Doesn't
++ *  require every known ID to be present — M149 dropped that requirement (lib/record-layout/
++ *  resolve.ts no longer backfills), so a layout that deliberately omits a card is valid. */
++function isValidRecordLayout(entity: RecordLayoutEntity, layout: LayoutEntry[], extraCardIds: Set<string> = new Set()): boolean {
++  const known = new Set([...RECORD_LAYOUT_CARD_IDS[entity], ...extraCardIds]);
++  if (!Array.isArray(layout) || layout.length === 0) return false;
++  const seen = new Set<string>();
++  for (const entry of layout) {
++    if (!entry || typeof entry.cardId !== "string" || !known.has(entry.cardId) || seen.has(entry.cardId)) return false;
++    if (typeof entry.span !== "number" || !Number.isInteger(entry.span) || entry.span < 1 || entry.span > 12) return false;
++    seen.add(entry.cardId);
++  }
++  return true;
++}
++
++/** Configurator mode (M149) — named layout library. `layout`'s card IDs are validated against the
++ *  fixed system cards plus this entity's real custom bubbles (fetched fresh, not trusting the
++ *  client's own bubble list). */
++export async function createRecordLayoutAction(entity: RecordLayoutEntity, name: string, layout: LayoutEntry[]): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  const bubbles = await listCustomBubbles(db, entity);
++  if (!isValidRecordLayout(entity, layout, new Set(bubbles.map((b) => bubbleSectionKey(b.id))))) return { ok: false, error: "Invalid layout." };
++  try {
++    const created = await createRecordLayout(db, entity, name, layout, me.id);
++    await logAudit(db, { actorId: me.id, action: "record_layout.created", entityType: "record_layout", entityId: created.id, summary: `Created record layout "${created.name}" (${entity})` });
++    revalidatePath("/admin/record-layout");
++    return { ok: true, message: "Layout created." };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to create layout." };
++  }
++}
++
++export async function renameRecordLayoutAction(id: string, name: string): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  try {
++    await updateRecordLayout(db, id, { name });
++    await logAudit(db, { actorId: me.id, action: "record_layout.renamed", entityType: "record_layout", entityId: id, summary: "Renamed a record layout" });
++    revalidatePath("/admin/record-layout");
++    return { ok: true };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to rename layout." };
++  }
++}
++
++export async function updateRecordLayoutContentAction(entity: RecordLayoutEntity, id: string, layout: LayoutEntry[]): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  const bubbles = await listCustomBubbles(db, entity);
++  if (!isValidRecordLayout(entity, layout, new Set(bubbles.map((b) => bubbleSectionKey(b.id))))) return { ok: false, error: "Invalid layout." };
++  try {
++    await updateRecordLayout(db, id, { layout });
++    await logAudit(db, { actorId: me.id, action: "record_layout.updated", entityType: "record_layout", entityId: id, summary: "Updated a record layout" });
++    revalidatePath("/admin/record-layout");
++    return { ok: true, message: "Layout saved." };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to save layout." };
++  }
++}
++
++export async function deleteRecordLayoutAction(id: string): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  try {
++    await deleteRecordLayout(db, id);
++    await logAudit(db, { actorId: me.id, action: "record_layout.deleted", entityType: "record_layout", entityId: id, summary: "Deleted a record layout" });
++    revalidatePath("/admin/record-layout");
++    return { ok: true, message: "Layout deleted." };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to delete layout." };
++  }
++}
++
++export async function assignRoleLayoutAction(entity: RecordLayoutEntity, role: string, layoutId: string): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  if (!isRole(role)) return { ok: false, error: "Unknown role." };
++  const db = getDb();
++  await assignRoleLayout(db, entity, role, layoutId);
++  await logAudit(db, { actorId: me.id, action: "record_layout.role_assigned", entityType: "record_layout", entityId: layoutId, summary: `Assigned ${entity} default layout for ${role}` });
++  revalidatePath("/admin/record-layout");
++  return { ok: true };
++}
++
++export async function unassignRoleLayoutAction(entity: RecordLayoutEntity, role: string): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  if (!isRole(role)) return { ok: false, error: "Unknown role." };
++  const db = getDb();
++  await unassignRoleLayout(db, entity, role);
++  await logAudit(db, { actorId: me.id, action: "record_layout.role_unassigned", entityType: "record_layout", entityId: null, summary: `Unassigned ${entity} default layout for ${role}` });
++  revalidatePath("/admin/record-layout");
++  return { ok: true };
++}
++
++/** Configurator mode (M149) — custom bubbles (admin-created field-container cards). */
++export async function createBubbleAction(entity: RecordLayoutEntity, title: string): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  try {
++    await createCustomBubble(db, entity, title, me.id);
++    await logAudit(db, { actorId: me.id, action: "record_layout_bubble.created", entityType: "record_layout_bubble", entityId: null, summary: `Created a custom bubble "${title}" (${entity})` });
++    revalidatePath("/admin/record-layout");
++    revalidatePath("/admin/fields");
++    return { ok: true, message: "Bubble created." };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to create bubble." };
++  }
++}
++
++export async function renameBubbleAction(id: string, title: string): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  try {
++    await renameCustomBubble(db, id, title);
++    await logAudit(db, { actorId: me.id, action: "record_layout_bubble.renamed", entityType: "record_layout_bubble", entityId: id, summary: "Renamed a custom bubble" });
++    revalidatePath("/admin/record-layout");
++    revalidatePath("/admin/fields");
++    return { ok: true };
++  } catch (e) {
++    return { ok: false, error: e instanceof Error ? e.message : "Failed to rename bubble." };
++  }
++}
++
++export async function deleteBubbleAction(id: string): Promise<Result> {
++  const me = await requireAdmin();
++  const guard = needDb();
++  if (guard) return guard;
++  const db = getDb();
++  await deleteCustomBubble(db, id);
++  await logAudit(db, { actorId: me.id, action: "record_layout_bubble.deleted", entityType: "record_layout_bubble", entityId: id, summary: "Deleted a custom bubble" });
++  revalidatePath("/admin/record-layout");
++  revalidatePath("/admin/fields");
++  return { ok: true, message: "Bubble deleted." };
++}
++
+ export async function mergeLeadDuplicatesAction(keepId: string, mergeIds: string[]): Promise<Result> {
+   const me = await requireAdmin();
+   const guard = needDb();
+--- a/app/admin/fields/page.tsx
++++ b/app/admin/fields/page.tsx
+@@ -6,6 +6,7 @@
+ import { requireAdmin } from "@/lib/auth/dal";
+ import { getDb } from "@/lib/db/client";
+ import { listFieldDefs, listDiscoveredFields } from "@/lib/db/custom-fields";
++import { listCustomBubbles } from "@/lib/db/record-layout-bubbles";
+ import { BUILTIN_FIELDS } from "@/lib/db/builtin-fields";
+ 
+ export const dynamic = "force-dynamic";
+@@ -34,9 +35,10 @@
+ 
+   await requireAdmin();
+   const db = getDb();
+-  const [fields, discovered] = await Promise.all([
++  const [fields, discovered, bubbles] = await Promise.all([
+     listFieldDefs(db) as Promise<AdminFieldDef[]>,
+     listDiscoveredFields(db),
++    listCustomBubbles(db),
+   ]);
+ 
+   return (
+@@ -48,7 +50,7 @@
+         stats="Every field on Leads, Accounts, Contacts, Opportunities, Products, and Documents — add one, attach it to any combination of objects, and set validation. Nothing is hardcoded anymore."
+       />
+       <div style={{ height: 18 }} />
+-      <FieldsAdmin fields={fields} discovered={discovered} />
++      <FieldsAdmin fields={fields} discovered={discovered} bubbles={bubbles} />
+       <div style={{ height: 16 }} />
+       <BuiltinFieldsTable fields={BUILTIN_FIELDS} />
+     </>
+--- a/components/admin/FieldsAdmin.tsx
++++ b/components/admin/FieldsAdmin.tsx
+@@ -16,9 +16,10 @@
+   DependsOnEditor,
+   humanizeKey,
+   type AdminFieldDef,
++  type BubbleOption,
+   type DiscoveredField,
+ } from "@/components/admin/field-defs-shared";
+-export type { AdminFieldDef, DiscoveredField };
++export type { AdminFieldDef, BubbleOption, DiscoveredField };
+ 
+ type SortKey = "label" | "fieldType" | "entityTypes" | "required";
+ 
+@@ -40,6 +41,7 @@
+   initial,
+   promote,
+   allFields,
++  bubbles,
+   pending,
+   onCancel,
+   onSubmit,
+@@ -49,6 +51,10 @@
+   /** Every existing field def — for Dynamic Logic's "controlling field" picker, scoped down to
+    *  fields on the same single object (see singleEntity below). */
+   allFields: AdminFieldDef[];
++  /** This workspace's custom bubbles (M149, Admin → Layout) — admin-created cards a field can be
++   *  routed into, same picker as the fixed SECTIONS list below but sourced from the DB instead of
++   *  hand-duplicated (bubbles can't be hardcoded here, they're created at runtime). */
++  bubbles: BubbleOption[];
+   pending: boolean;
+   onCancel: () => void;
+   onSubmit: (fd: FormData) => void;
+@@ -68,7 +74,10 @@
+   const entityLabel = (e: string) => OBJECTS.find((o) => o.value === e)?.label ?? e;
+   const sectionOptions = checkedEntityList.flatMap((e) => {
+     const suffix = checkedEntityList.length > 1 ? ` (${entityLabel(e)})` : "";
+-    return (SECTIONS[e] ?? []).map((s) => ({ value: s.value, label: `${s.label}${suffix}` }));
++    return [
++      ...(SECTIONS[e] ?? []).map((s) => ({ value: s.value, label: `${s.label}${suffix}` })),
++      ...bubbles.filter((b) => b.entityType === e).map((b) => ({ value: `custom:${b.id}`, label: `${b.title}${suffix}` })),
++    ];
+   });
+ 
+   const [dlTree, setDlTree] = useState<ConditionGroup | null>(normalizeDynamicLogic(initial?.dynamicLogic ?? null));
+@@ -179,7 +188,7 @@
+           <Select
+             id="f-section"
+             name="section"
+-            defaultValue={initial?.section?.startsWith("custom:") ? "" : initial?.section ?? ""}
++            defaultValue={initial?.section ?? ""}
+             disabled={sectionOptions.length === 0}
+             options={[{ value: "", label: "Additional details (default)" }, ...sectionOptions.map((s) => ({ value: s.value, label: s.label }))]}
+           />
+@@ -299,9 +308,11 @@
+ export default function FieldsAdmin({
+   fields,
+   discovered = [],
++  bubbles = [],
+ }: {
+   fields: AdminFieldDef[];
+   discovered?: DiscoveredField[];
++  bubbles?: BubbleOption[];
+ }) {
+   const router = useRouter();
+   const [pending, start] = useTransition();
+@@ -489,6 +500,7 @@
+         {adding && (
+           <AddFieldWizard
+             allFields={fields}
++            bubbles={bubbles}
+             pending={pending}
+             onCancel={() => setAdding(false)}
+             onSubmit={(fd) => run(() => createFieldDefAction(fd), () => setAdding(false))}
+@@ -500,6 +512,7 @@
+             key={editingField.id}
+             initial={editingField}
+             allFields={fields}
++            bubbles={bubbles}
+             pending={pending}
+             onCancel={() => setEditingId(null)}
+             onSubmit={(fd) => run(() => updateFieldDefAction(editingField.id, fd), () => setEditingId(null))}
+@@ -510,6 +523,7 @@
+           <FieldForm
+             promote={promoting}
+             allFields={fields}
++            bubbles={bubbles}
+             pending={pending}
+             onCancel={() => setPromoting(null)}
+             onSubmit={(fd) => run(() => createFieldDefAction(fd), () => setPromoting(null))}
+--- a/lib/db/custom-fields.ts
++++ b/lib/db/custom-fields.ts
+@@ -8,6 +8,7 @@
+ import { normalizePhone } from "../leads/phone";
+ import { atLeast } from "../auth/rbac";
+ import { ROLES, type Role } from "../auth/constants";
++import { listCustomBubbles, bubbleSectionKey } from "./record-layout-bubbles";
+ import type { RecordLayoutEntity } from "../record-layout/types";
+ import {
+   normalizeDynamicLogic,
+@@ -232,7 +233,15 @@
+  *  since it's what stored values are keyed by; renaming it would orphan existing data). Exported
+  *  (M79) so the HubSpot bulk-import route (lib/hubspot/import-plan.ts) can pre-validate every
+  *  spec before a bulk insert, instead of round-tripping createFieldDef per row. */
+-export function validateFieldDefInput(input: NewFieldDefInput) {
++/** `extraValidSections` is the caller's already-fetched set of this field's entities' custom-bubble
++ *  section keys, unioned across all of them (M149, `"custom:"+bubble.id` — see lib/db/
++ *  record-layout-bubbles.ts's bubbleSectionKey), so a field can be routed into an admin-created
++ *  bubble as well as the fixed SECTIONS_BY_ENTITY list. Kept as a passed-in set rather than
++ *  querying the DB here: this function stays pure/sync (its own design intent, per createFieldDef/
++ *  updateFieldDef below being the only two real callers with a DB connection — a third, app/api/
++ *  admin/import-hubspot-fields/route.ts, calls this in a bulk-import
++ *  loop where bubbles are irrelevant and the param is simply omitted). */
++export function validateFieldDefInput(input: NewFieldDefInput, extraValidSections?: Set<string>) {
+   const label = input.label.trim();
+   if (!label) throw new Error("Field label is required.");
+   if (!(FIELD_TYPES as readonly string[]).includes(input.fieldType)) {
+@@ -273,7 +282,7 @@
+   // change needed beyond this check.
+   const section =
+     input.section &&
+-    entityTypes.some((et) => SECTIONS_BY_ENTITY[et].some((s) => s.value === input.section))
++    (entityTypes.some((et) => SECTIONS_BY_ENTITY[et].some((s) => s.value === input.section)) || extraValidSections?.has(input.section))
+       ? input.section
+       : null;
+ 
+@@ -360,12 +369,25 @@
+   return sanitizeConditionGroup(group, (field) => field !== selfKey);
+ }
+ 
++/** Every one of these entities' real custom-bubble section keys (M149), fetched fresh — not
++ *  trusting the client's own bubble list — for validateFieldDefInput's `extraValidSections`.
++ *  Unioned across all of `entityTypes` (M154 follow-up) so a shared field can be routed into a
++ *  bubble belonging to any one of its objects, same as a fixed SECTIONS_BY_ENTITY section can. */
++async function fetchExtraValidSections(db: AnyPgDb, entityTypes: string[]): Promise<Set<string> | undefined> {
++  const validEntities = entityTypes.filter(
++    (e): e is RecordLayoutEntity => e === "lead" || e === "account" || e === "contact" || e === "opportunity"
++  );
++  if (validEntities.length === 0) return undefined;
++  const bubbleLists = await Promise.all(validEntities.map((e) => listCustomBubbles(db, e)));
++  return new Set(bubbleLists.flat().map((b) => bubbleSectionKey(b.id)));
++}
++
+ export async function createFieldDef(
+   db: AnyPgDb,
+   input: NewFieldDefInput,
+   actorId: string | null
+ ): Promise<CustomFieldDef> {
+-  const values = validateFieldDefInput(input);
++  const values = validateFieldDefInput(input, await fetchExtraValidSections(db, input.entityTypes));
+ 
+   const existing = await db.select({ key: customFieldDefs.key }).from(customFieldDefs);
+   const taken = new Set(existing.map((r: { key: string }) => r.key));
+@@ -403,7 +425,7 @@
+   id: string,
+   input: NewFieldDefInput
+ ): Promise<CustomFieldDef> {
+-  const values = validateFieldDefInput(input);
++  const values = validateFieldDefInput(input, await fetchExtraValidSections(db, input.entityTypes));
+   const setValues: typeof values & { position?: number } = { ...values };
+   if (input.position != null) setValues.position = input.position;
+   const [row] = await db
+@@ -413,6 +435,45 @@
+     .returning();
+   if (!row) throw new Error("Field not found.");
+   return row;
++}
++
++/** Moves one field into (or out of, via null) a section/bubble without touching anything else
++ *  about it — the inline picker on Admin → Layout's custom-bubble rows (RecordLayoutAdmin.tsx)
++ *  uses this instead of round-tripping the full field-edit form, since all it's changing is one
++ *  column. Re-runs the same validateFieldDefInput checks as a normal edit (still can't assign a
++ *  shared/multi-entity field to a bubble, still validates the section is real). */
++export async function setFieldDefSection(db: AnyPgDb, id: string, section: string | null): Promise<CustomFieldDef> {
++  const [row] = await db.select().from(customFieldDefs).where(sql`${customFieldDefs.id} = ${id}`);
++  if (!row) throw new Error("Field not found.");
++  const validation = (row.validation as { maxLength?: number; min?: number; max?: number; decimalPlaces?: number } | null) ?? {};
++  return updateFieldDef(db, id, {
++    label: row.label,
++    fieldType: row.fieldType,
++    entityTypes: row.entityTypes,
++    options: row.options,
++    required: row.required,
++    maxLength: validation.maxLength ?? null,
++    min: validation.min ?? null,
++    max: validation.max ?? null,
++    // decimalPlaces/lookupEntityType/dependsOn were missing here before M157 Phase 6+7 — a
++    // drag-to-bubble reassignment silently wiped a Percent field's decimal-places setting.
++    decimalPlaces: validation.decimalPlaces ?? null,
++    lookupEntityType: row.lookupConfig?.entityType ?? null,
++    section,
++    dynamicLogic: row.dynamicLogic,
++    dependsOn: row.dependsOn,
++    minRole: row.minRole,
++  });
++}
++
++/** M156 — persists a within-card field order after a drag-reorder in the admin designer. Same
++ *  loop-update-position shape as lib/db/lead-statuses.ts's reorderLeadStatuses/lib/db/
++ *  lead-sources.ts's reorderLeadSources. Doesn't touch `section` — reordering and reassigning are
++ *  separate actions (setFieldDefSection above). */
++export async function reorderFieldDefsInSection(db: AnyPgDb, orderedIds: string[]): Promise<void> {
++  for (let i = 0; i < orderedIds.length; i++) {
++    await db.update(customFieldDefs).set({ position: i }).where(sql`${customFieldDefs.id} = ${orderedIds[i]}`);
++  }
+ }
+ 
+ export async function deleteFieldDef(db: AnyPgDb, id: string): Promise<void> {
+--- a/lib/record-layout/resolve.ts
++++ b/lib/record-layout/resolve.ts
+@@ -1,4 +1,30 @@
+ import type { LayoutEntry, RecordLayoutEntity } from "./types";
++import { DEFAULT_LAYOUTS } from "./defaults";
++
++/** Resolves the effective card layout for one entity: a signed-in user's own override wins if
++ *  they've set one, else the role-assigned named layout for their role (M149,
++ *  lib/db/record-layouts.ts's getRoleAssignedLayout), else the hardcoded fallback (defaults.ts).
++ *
++ *  3-tier, no backfill: whichever layer wins is respected exactly as saved, including any card it
++ *  omits. M148's original version auto-appended any known-but-missing card ID to whatever layer
++ *  won, which meant a card could never actually be removed from a layout — that's what M149's
++ *  "remove a bubble" feature needs to not happen. The accepted tradeoff: a *future* new system card
++ *  type won't automatically appear on a role/user that already has an explicit saved layout, only on
++ *  one still running the hardcoded fallback (which, being hardcoded, always lists every card by
++ *  construction) — same non-issue class as `users.listColumnPrefs` not retroactively adding a new
++ *  column to an existing per-user preference.
++ *
++ *  Pure/sync, no DB access, so it's safe to call from a server component with already-fetched data
++ *  (and reusable by the admin editor's own preview). */
++export function resolveLayout(
++  entity: RecordLayoutEntity,
++  userLayout: LayoutEntry[] | null | undefined,
++  roleLayout: LayoutEntry[] | null | undefined
++): LayoutEntry[] {
++  if (userLayout && userLayout.length > 0) return userLayout;
++  if (roleLayout && roleLayout.length > 0) return roleLayout;
++  return DEFAULT_LAYOUTS[entity];
++}
+ 
+ /** Widens the last card of any row that doesn't reach 12 columns so every row ends flush on the
+  *  right edge. Called by RecordGrid on the cards actually present for this record, so a
+--- a/lib/record-layout/defaults.ts
++++ b/lib/record-layout/defaults.ts
+@@ -1,4 +1,7 @@
+ import type { LayoutEntry, RecordLayoutEntity } from "./types";
++
++/* Hardcoded fallback layouts — used whenever neither an org-wide admin default nor a per-user
++   override exists (see resolveLayout()). */
+ 
+ // Two-column record pages (components/crm/RecordGrid.tsx): MAIN cards stack in the wide left column
+ // — the record's own facts, in the order a rep reads them — and RAIL cards stack in the narrow right
+--- a/README.md
++++ b/README.md
+@@ -7,7 +7,7 @@
+ | Outreach | Leads, tasks, enrichment, sequences, reply activity, calendar, calls, and provider integrations. |
+ | Deals | Opportunities, accounts, contacts, products, quotes, MSAs, forecasting, and reporting. |
+ | Engine | Warm leads ranked by engagement and a content calendar. |
+-| Administration | Users, roles, fields, approval and workflow rules, webhooks, and scoped MCP access. |
++| Administration | Users, roles, fields, record layouts, approval and workflow rules, webhooks, and scoped MCP access. |
+ 
+ Reply activity is tied to CRM leads. Sequences use configured sending accounts. Use **Admin → Integrations** to connect tools through MCP, the inbound lead API or outbound webhooks. The optional Lemlist connector uses the deployment’s LEMLIST_API_KEY to enable campaign actions and scheduled sync.
+ 
+--- a/components/admin/AddFieldWizard.tsx
++++ b/components/admin/AddFieldWizard.tsx
+@@ -27,6 +27,7 @@
+   DependsOnEditor,
+   slugifyPreview,
+   type AdminFieldDef,
++  type BubbleOption,
+ } from "@/components/admin/field-defs-shared";
+ 
+ const STEPS = [
+@@ -121,11 +122,13 @@
+ 
+ export default function AddFieldWizard({
+   allFields,
++  bubbles,
+   pending,
+   onCancel,
+   onSubmit,
+ }: {
+   allFields: AdminFieldDef[];
++  bubbles: BubbleOption[];
+   pending: boolean;
+   onCancel: () => void;
+   onSubmit: (fd: FormData) => void;
+@@ -144,7 +147,10 @@
+   const entityLabel = (e: string) => OBJECTS.find((o) => o.value === e)?.label ?? e;
+   const sectionOptions = checkedEntityList.flatMap((e) => {
+     const suffix = checkedEntityList.length > 1 ? ` (${entityLabel(e)})` : "";
+-    return (SECTIONS[e] ?? []).map((s) => ({ value: s.value, label: `${s.label}${suffix}` }));
++    return [
++      ...(SECTIONS[e] ?? []).map((s) => ({ value: s.value, label: `${s.label}${suffix}` })),
++      ...bubbles.filter((b) => b.entityType === e).map((b) => ({ value: `custom:${b.id}`, label: `${b.title}${suffix}` })),
++    ];
+   });
+   const dlCandidates: ConditionCandidate[] = singleEntity
+     ? allFields.filter((f) => f.entityTypes.includes(singleEntity)).map((f) => ({ key: f.key, label: f.label, fieldType: f.fieldType, options: f.options }))
+--- a/components/admin/field-defs-shared.tsx
++++ b/components/admin/field-defs-shared.tsx
+@@ -76,6 +76,7 @@
+   document: [],
+ };
+ 
++export type BubbleOption = { id: string; entityType: string; title: string };
+ 
+ export type AdminFieldDef = {
+   id: string;

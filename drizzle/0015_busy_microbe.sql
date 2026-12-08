@@ -1,0 +1,2 @@
+ALTER TABLE "interactions" ADD COLUMN "twilio_message_sid" text;--> statement-breakpoint
+ALTER TABLE "interactions" ADD CONSTRAINT "interactions_twilio_message_sid_unique" UNIQUE("twilio_message_sid");

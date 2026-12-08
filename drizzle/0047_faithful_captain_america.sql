@@ -1,0 +1,1 @@
+ALTER TABLE "opportunities" ADD COLUMN "loss_reason" text;

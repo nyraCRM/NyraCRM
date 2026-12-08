@@ -1,0 +1,1 @@
+ALTER TABLE "opportunities" ADD COLUMN "expected_close_date" date;
