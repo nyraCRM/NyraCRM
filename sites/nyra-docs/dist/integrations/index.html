@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Connect each vendor and verify its first run."><link rel="icon" href="../nyra-mark.svg"><link rel="stylesheet" href="../docs.css"><title>Set up integrations · Nyra Documentation</title><script src="../docs.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="../"><img alt="" src="../nyra-mark.svg">NYRA <small>Documentation</small></a><nav aria-label="Documentation"><a href="../">User guide</a><a href="../relationships/">Relationships</a><a href="../deploy/">Self-host</a><a href="./" aria-current="page">Integrations</a><a href="../api/">API reference</a><a href="../mcp/">Connect agents</a><a href="../hooks/">Webhooks</a></nav></div></header>
+<div class="layout"><aside class="rail"><h2>On this page</h2><nav aria-label="On this page"><a href="#google">Google</a><a href="#gojiberry">Gojiberry AI</a><a href="#lemlist">Lemlist</a><a href="#microsoft">Microsoft</a><a href="#nyra">Nyra</a><a href="#enrichment">Prospeo, Lusha, People Data Labs and Floqer</a><a href="#telephony">Telnyx and Twilio</a><a href="#xe">Xe</a></nav></aside>
+<main id="main"><div class="mast"><h1>Set up integrations</h1><p>Connect each vendor and verify its first run.</p></div><article><h2 id="google">Google</h2>
+<p>Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>. For CRM sign-in, register <code>/api/auth/google/callback</code> on your HTTPS origin. For sending accounts, also register <code>/api/mailboxes/google/callback</code>, enable the Gmail API and allow <code>gmail.send</code> and <code>gmail.readonly</code>. Connect a test Gmail account under <strong>Admin → Integrations → Google → Manage</strong>, then confirm a test sequence can send and detect a reply.</p>
+
+<h2 id="gojiberry">Gojiberry AI</h2>
+<p>Create separate lead-creation and reply webhooks in Gojiberry. Configure <code>GOJIBERRY_WEBHOOK_SECRET</code> and <code>GOJIBERRY_WEBHOOK_SECRET_REPLY</code> and use the matching event URLs in the <a href="../hooks/#provider-hooks">webhook reference</a>. Send one test event of each type. Check Outreach → Leads and the matched lead’s timeline. Check runtime logs if a reply cannot be matched.</p>
+
+<h2 id="lemlist">Lemlist</h2>
+<p>Set <code>LEMLIST_API_KEY</code> and open <strong>Admin → Integrations → Lemlist</strong>. Configure <code>LEMLIST_WEBHOOK_SECRET</code> and register the <a href="../hooks/#provider-hooks">Lemlist callback</a> for inbound activity. Use a test campaign to verify campaign visibility and a test reply or call event. Connected workspaces can also enable optional Lemlist tools in the <a href="../mcp/#mcp-lemlist">MCP catalog</a>.</p>
+
+<h2 id="microsoft">Microsoft</h2>
+<p>Register an Entra application and add your origin plus <code>/api/mailboxes/microsoft/callback</code> as a Web redirect URI. Configure delegated <code>Mail.Send</code>, <code>Mail.Read</code> and <code>User.Read</code>. Nyra also requests <code>offline_access</code>. Set <code>MS_CLIENT_ID</code>, <code>MS_CLIENT_SECRET</code> and optionally <code>MS_TENANT_ID</code>. Use <strong>Admin → Integrations → Microsoft → Manage</strong> to connect a mailbox and run a test sequence.</p>
+
+<h2 id="nyra">Nyra</h2>
+<ul><li><strong>MCP.</strong> Under <strong>Admin → Integrations → Nyra</strong>, choose <strong>Manage keys</strong>. Start with a read key for the user the agent should act as and verify <code>list_lead_statuses</code>. Use a write scope for workflows that require changes and review the user’s role before enabling them. Revoke keys in the same console. <a href="../mcp/#mcp-agents">Agent connection guides</a></li>
+<li><strong>Webhooks.</strong> Choose <strong>Manage webhooks</strong> to issue an inbound token or register an outbound destination. Preview the field map for inbound leads and use <strong>Send test</strong> for outbound subscriptions. <a href="../hooks/">Webhook setup and delivery behavior</a></li>
+<li><strong>Sending accounts.</strong> Set <code>MAILBOX_TOKEN_KEY</code> to a base64-encoded 32-byte key before connecting mailboxes. Configure <code>OUTREACH_TRACKING_SECRET</code> and a frequent outreach tick before sending. <a href="../deploy/#vercel">Scheduler setup</a></li></ul>
+
+<h2 id="enrichment">Prospeo, Lusha, People Data Labs and Floqer</h2>
+<table><thead><tr><th>Vendor</th><th>Server configuration</th><th>First check</th></tr></thead><tbody>
+<tr><td>Floqer</td><td><code>FLOQER_API_KEY</code>, <code>FLOQER_SHORTCUT_ID</code> for your published shortcut</td><td>Enrich a lead with a LinkedIn URL and review which blank fields were filled.</td></tr>
+<tr><td>Lusha</td><td><code>LUSHA_API_KEY</code></td><td>In New lead, look up a test contact using their name and company website.</td></tr>
+<tr><td>People Data Labs</td><td><code>PDL_KEY</code></td><td>Open an account with a domain and run company enrichment.</td></tr>
+<tr><td>Prospeo</td><td><code>PROSPEO_KEY</code></td><td>Check the Prospeo status in Admin → Integrations, then verify a test contact lookup.</td></tr>
+</tbody></table>
+
+<h2 id="telephony">Telnyx and Twilio</h2>
+<p>Choose a voice or SMS provider and use the environment variable list in <code>.env.example</code>. For Telnyx, configure the WebRTC credential and the webhook signing public key, then point the provider at <code>/api/telnyx/webhook</code>. For Twilio, configure the TwiML application and callback URLs against your deployed HTTPS origin. Use the provider routes in the <a href="../api/#voice-and-messaging">HTTP reference</a>. Place a test call to a number you control and verify that its outcome reaches the lead timeline.</p>
+
+<h2 id="xe">Xe</h2>
+<p>Set <code>XE_API_KEY</code> for currency conversion in Deals. Check the Xe status under <strong>Admin → Integrations</strong> and verify an eligible mixed-currency total. Nyra defaults to USD and offers GBP, EUR, CAD and INR as alternatives. Conversion uses the most recent rate available on the configured Xe plan.</p>
+</article></main></div><footer><span>Nyra Documentation</span><a href="#main">Back to top</a></footer></body></html>

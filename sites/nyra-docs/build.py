@@ -72,15 +72,44 @@ for slug, label, title, intro in chapters:
             level = "2"
         return f'<h{level} id="{anchor}">{name}</h{level}>'
     body = re.sub(r'<h([23])([^>]*)>([^<]+)</h[23]>', heading, body)
-    nav = "".join(f'<a href="{key}.html"' + (' aria-current="page"' if key == slug else '') + f'>{text}</a>' for key,text,*_ in chapters)
+    known = {key for key, *_ in chapters}
+    def page_href(current, target, fragment=""):
+        if current == "index":
+            path = "./" if target == "index" else f"{target}/"
+        elif target == "index":
+            path = "../"
+        elif target == current:
+            path = "./"
+        else:
+            path = f"../{target}/"
+        return path + (f"#{fragment}" if fragment else "")
+    def rewrite_link(match):
+        target, fragment = match.group(1), match.group(2) or ""
+        if target not in known:
+            return match.group(0)
+        return f'href="{page_href(slug, target, fragment)}"'
+    body = re.sub(r'href="([a-z0-9-]+)\.html(?:#([^"]*))?"', rewrite_link, body)
+    asset = "" if slug == "index" else "../"
+    body = body.replace('href="openapi.json"', f'href="{asset}openapi.json"')
+    nav = "".join(f'<a href="{page_href(slug, key)}"' + (' aria-current="page"' if key == slug else '') + f'>{text}</a>' for key,text,*_ in chapters)
     contents = "".join(f'<a href="#{anchor}">{name}</a>' for anchor,name in anchors)
     filter_ui = ""
     if slug in ("api", "mcp"):
         noun = "endpoints" if slug == "api" else "tools"
         filter_ui = f'<div class="filter" hidden><label for="query">Filter {noun}</label><input type="search" id="query" placeholder="Search by name or description"><output aria-live="polite"></output></div>'
     page = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(intro)}"><link rel="icon" href="nyra-mark.svg"><link rel="stylesheet" href="docs.css"><title>{title} · Nyra Documentation</title><script src="docs.js" defer></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><img alt="" src="nyra-mark.svg">NYRA <small>Documentation</small></a><nav aria-label="Documentation">{nav}</nav></div></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(intro)}"><link rel="icon" href="{asset}nyra-mark.svg"><link rel="stylesheet" href="{asset}docs.css"><title>{title} · Nyra Documentation</title><script src="{asset}docs.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="{page_href(slug, "index")}"><img alt="" src="{asset}nyra-mark.svg">NYRA <small>Documentation</small></a><nav aria-label="Documentation">{nav}</nav></div></header>
 <div class="layout"><aside class="rail"><h2>On this page</h2><nav aria-label="On this page">{contents}</nav></aside>
 <main id="main"><div class="mast"><h1>{title}</h1><p>{intro}</p></div>{filter_ui}<article>{body}</article></main></div><footer><span>Nyra Documentation</span><a href="#main">Back to top</a></footer></body></html>'''
-    (root / "dist" / (slug + ".html")).write_text(page)
+    if slug == "index":
+        destination = root / "dist" / "index.html"
+    else:
+        destination = root / "dist" / slug / "index.html"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        legacy = root / "dist" / f"{slug}.html"
+        if legacy.exists():
+            legacy.unlink()
+    destination.write_text(page)
+
+(root / "dist" / ".nojekyll").write_text("")

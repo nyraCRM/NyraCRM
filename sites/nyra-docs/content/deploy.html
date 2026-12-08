@@ -23,6 +23,11 @@ unset NYRA_ADMIN_PASSWORD</code></pre>
 <li>Set <code>CRON_SECRET</code> to enable the daily jobs in <code>vercel.json</code>. Native outreach sends, mailbox polling and scheduled content also need <code>GET /api/cron/outreach-tick</code> every one to five minutes with <code>Authorization: Bearer $CRON_SECRET</code>. Configure a schedule with that frequency separately.</li>
 <li>If you want opportunity file uploads, connect a Vercel Blob store and set <code>BLOB_READ_WRITE_TOKEN</code>. Configure provider credentials and callback URLs against the production origin.</li></ol>
 
+<h2 id="documentation-domain">Publish the documentation</h2>
+<p>The documentation is a static site in <code>sites/nyra-docs/dist</code>. GitHub Pages publishes it from this repository. The user guide is the site root. The other chapters are <code>/relationships/</code>, <code>/deploy/</code>, <code>/integrations/</code>, <code>/api/</code>, <code>/mcp/</code> and <code>/hooks/</code>. The OpenAPI file is <code>/openapi.json</code>.</p>
+<p>To serve that site at <code>https://docs.yourdomain.com</code>, open the repository’s Pages settings, choose GitHub Actions as the source, and set the custom domain to <code>docs.yourdomain.com</code>. Add the DNS record GitHub displays. After it verifies, the same chapters are <code>https://docs.yourdomain.com/api/</code>, <code>https://docs.yourdomain.com/mcp/</code>, and the rest of the paths above.</p>
+<p>After editing documentation, regenerate the site with <code>python3 sites/nyra-docs/build.py</code> from the repository root and commit the source and generated files. A push to <code>main</code> republishes the site.</p>
+
 <h2 id="aws">AWS deployment target</h2>
 <p>The proposed stack uses an ECS Fargate service for Next.js, RDS PostgreSQL, Secrets Manager and an EventBridge schedule that invokes the authenticated job routes. A supported AWS path needs an infrastructure template, HTTPS ingress, one-off migrations, an S3 storage adapter, and an end-to-end deployment check. The same database schema and admin bootstrap apply.</p>
 

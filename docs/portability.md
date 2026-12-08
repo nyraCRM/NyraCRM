@@ -27,4 +27,4 @@ The AWS target still needs a Dockerfile and standalone build, infrastructure con
 4. For the enabled features, check a scheduled outreach run, a test reply and an attachment upload.
 5. Verify database backups and storage object retention. Test restoration in an isolated environment before relying on backups for upgrades or recovery.
 
-The [self-hosting guide](../sites/nyra-docs/dist/deploy.html) covers these steps in the documentation site. The [vendor guide](../sites/nyra-docs/dist/integrations.html) lists credentials and first-run checks.
+The [self-hosting guide](https://nyracrm.github.io/NyraCRM/deploy/) covers these steps in the documentation site. The [vendor guide](https://nyracrm.github.io/NyraCRM/integrations/) lists credentials and first-run checks.
