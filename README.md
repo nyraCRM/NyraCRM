@@ -42,7 +42,7 @@ Nyra exposes the same workspace to MCP-compatible clients through a local stdio 
 2. Create a scoped MCP key for the user who will act through the assistant.
 3. Connect your client to the hosted MCP endpoint or run the local server.
 
-See the [MCP client guides](https://nyracrm.github.io/NyraCRM/mcp/#mcp-agents) for Grok Build, ChatGPT, Claude, Muse Code and Hermes Agent, and the [MCP server guide](docs/mcp-server.md) for setup and key management. Client support depends on each application's MCP capabilities and configuration.
+See the [MCP client guides](https://nyracrm.github.io/docs/mcp/#mcp-agents) for Grok Build, ChatGPT, Claude, Muse Code and Hermes Agent, and the [MCP server guide](docs/mcp-server.md) for setup and key management. Client support depends on each application's MCP capabilities and configuration.
 
 ## Stack
 
@@ -87,16 +87,16 @@ Enter the initial password when prompted. For sample data, run `npm run db:seed`
 
 ## Documentation
 
-The documentation is published as its own site. Attach `docs.yourdomain.com` in the repository’s GitHub Pages settings to serve the same pages at `https://docs.yourdomain.com`, `https://docs.yourdomain.com/api/`, `https://docs.yourdomain.com/mcp/`, and the other paths below.
+The documentation is available at **[nyracrm.github.io/docs](https://nyracrm.github.io/docs/)**. It covers the user guide, API, MCP, webhooks, integrations and deployment.
 
-- [User guide](https://nyracrm.github.io/NyraCRM/)
-- [Record relationships](https://nyracrm.github.io/NyraCRM/relationships/)
-- [Self-host](https://nyracrm.github.io/NyraCRM/deploy/)
-- [Integrations](https://nyracrm.github.io/NyraCRM/integrations/)
-- [API reference](https://nyracrm.github.io/NyraCRM/api/)
-- [OpenAPI specification](https://nyracrm.github.io/NyraCRM/openapi.json)
-- [Connect an assistant](https://nyracrm.github.io/NyraCRM/mcp/#mcp-agents)
-- [Webhooks](https://nyracrm.github.io/NyraCRM/hooks/)
+- [User guide](https://nyracrm.github.io/docs/)
+- [Record relationships](https://nyracrm.github.io/docs/relationships/)
+- [Self-host](https://nyracrm.github.io/docs/deploy/)
+- [Integrations](https://nyracrm.github.io/docs/integrations/)
+- [API reference](https://nyracrm.github.io/docs/api/)
+- [OpenAPI specification](https://nyracrm.github.io/docs/openapi.json)
+- [Connect an assistant](https://nyracrm.github.io/docs/mcp/#mcp-agents)
+- [Webhooks](https://nyracrm.github.io/docs/hooks/)
 
 Preview the site locally:
 
