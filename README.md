@@ -1,10 +1,26 @@
-# NyraCRM
+<div align="center">
+  <img src="docs/images/nyra-readme-banner.svg" alt="NyraCRM — your sales workspace, connected through MCP" width="900" />
+  <h1>NyraCRM</h1>
+  <p><strong>An open-source CRM built for AI assistants.</strong><br />Your sales workspace, connected through MCP.</p>
+  <p>
+    <a href="#what-nyra-does">What Nyra does</a> ·
+    <a href="#screenshots">Screenshots</a> ·
+    <a href="#connect-an-ai-assistant">Connect an assistant</a> ·
+    <a href="#stack">Stack</a> ·
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#deploy">Deploy</a> ·
+    <a href="https://nyracrm.github.io/docs/">Documentation</a> ·
+    <a href="#contributing">Contributing</a>
+  </p>
+  <p>
+    <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-FF6B5B" /></a>
+    <img alt="AI interface: MCP" src="https://img.shields.io/badge/AI-MCP-14213D" />
+    <img alt="Framework: Next.js" src="https://img.shields.io/badge/framework-Next.js-14213D" />
+    <img alt="Database: PostgreSQL" src="https://img.shields.io/badge/database-PostgreSQL-14213D" />
+  </p>
+</div>
 
-**An open-source CRM built to work with your AI assistant.**
-
-Nyra brings sales records, outreach, and opportunity management together with an MCP interface, so teams can work in the CRM or connect an AI assistant to the same workspace.
-
-[Why Nyra](#what-nyra-does) · [Screenshots](#screenshots) · [Connect an assistant](#connect-an-ai-assistant) · [Quick start](#quick-start) · [Deploy](#deploy) · [Documentation](#documentation) · [Contributing](#contributing)
+---
 
 ## What Nyra does
 
