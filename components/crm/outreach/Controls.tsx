@@ -231,7 +231,7 @@ export function EnrollInEngineModal({ leadIds, label = "Add to GTM sequence", cl
         {label}
       </button>
       {open && (
-        <Modal title="Add to GTM sequence" sub={`${leadIds.length} lead${leadIds.length === 1 ? "" : "s"} · sent by GTM Engine`} icon="send" onClose={() => !pending && setOpen(false)}>
+        <Modal title="Add to GTM sequence" sub={`${leadIds.length} lead${leadIds.length === 1 ? "" : "s"} · sent by Nyra`} icon="send" onClose={() => !pending && setOpen(false)}>
           <Err msg={error} />
           {result ? (
             <>

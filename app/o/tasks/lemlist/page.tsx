@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon, LemlistMark } from "@/components/crm/icons";
+import { Icon } from "@/components/crm/icons";
 import { Hero, Sep } from "@/components/crm/primitives";
 import { TaskList } from "@/components/crm/lemlist/LemlistLeadCard";
 import { getCurrentUser } from "@/lib/auth/dal";
@@ -53,7 +53,7 @@ export default async function LemlistTasksPage({ searchParams }: { searchParams:
         eyebrow={<>Tasks <Sep /> Lemlist</>}
         lead="Lemlist tasks,"
         res="worked from here."
-        actions={<>{back}<a className="pillbtn" href="https://app.lemlist.com" target="_blank" rel="noopener"><LemlistMark size={14} />Open in Lemlist</a></>}
+        actions={<>{back}</>}
       />
       <div className="card" style={{ marginTop: 16 }}>
         <div style={{ padding: "12px 18px", display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>

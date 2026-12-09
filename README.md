@@ -139,3 +139,9 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 ## License
 
 NyraCRM is licensed under the [Apache License 2.0](LICENSE). Third-party dependencies and assets remain subject to their own licenses.
+
+### Integration API keys
+
+Admins can configure the Prospeo, Lusha, People Data Labs, Floqer and Xe API keys under Admin → Integrations. Apply the `0062_integration_credentials` database migration first. The deployment must also have `MAILBOX_TOKEN_KEY` set to 32 random bytes encoded as base64 or hex; the application uses it to encrypt stored credentials with AES-256-GCM. Keep this key stable and backed up: changing or losing it makes stored credentials and mailbox tokens unreadable. This encryption key, `DATABASE_URL` and `SESSION_SECRET` remain deployment-level configuration.
+
+An admin-saved API key takes precedence over the corresponding environment variable and is never displayed again. Removing the saved key restores the environment variable if one exists; remove that variable separately if the integration should be disabled. Other integrations still use deployment settings.

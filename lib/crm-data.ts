@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────
-   GTM Engine — demo data + helpers.
-   Ported from docs/prototypes/gtm-engine.html. All data is
+   Nyra — demo data + helpers.
+   Ported from docs/prototypes/nyra.html. All data is
    hardcoded for the V1 Outreach iteration; a DB layer replaces this later.
    ───────────────────────────────────────────────────────────── */
 
@@ -140,7 +140,7 @@ export const opps: Opportunity[] = [
   { id: "o3", name: "Operations intelligence pilot", company: "c3", stage: "Qualified", value: 18500, contacts: ["p5"], primary: "p5", doc: "Quote", docNo: "QUO-0034", opened: "2 Jul" },
   { id: "o4", name: "Knowledge synthesis programme", company: "c4", stage: "Closed Won", value: 34000, contacts: ["p6"], primary: "p6", doc: "Receipt", docNo: "REC-0009", opened: "8 May" },
   { id: "o5", name: "Legacy DMS replacement", company: "c1", stage: "Closed Lost", value: 22000, contacts: ["p1"], primary: "p1", doc: "Quote", docNo: "QUO-0021", opened: "3 Apr" },
-  { id: "o6", name: "GTM Engine evaluation", company: "c5", stage: "Demo Done", value: 15000, estimated: true, contacts: ["p7"], primary: "p7", doc: null, docNo: null, opened: "16 Jul", fromOutreach: true },
+  { id: "o6", name: "Nyra evaluation", company: "c5", stage: "Demo Done", value: 15000, estimated: true, contacts: ["p7"], primary: "p7", doc: null, docNo: null, opened: "16 Jul", fromOutreach: true },
 ];
 
 export const interactions: Interaction[] = [

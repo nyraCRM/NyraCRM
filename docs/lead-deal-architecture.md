@@ -1,9 +1,9 @@
 # Lead & Deal Architecture (adopted from Frappe CRM)
 
-_Status: architecture decision · owner: Prashanth · last updated: 2026-07-19_
+_Status: architecture decision · owner: Team · last updated: 2026-07-19_
 
 We are adopting the **lead → deal architecture of [Frappe CRM](https://github.com/frappe/crm)**
-as the blueprint for GTM Engine's Leads now, and for Deals later. We take the **model and
+as the blueprint for Nyra's Leads now, and for Deals later. We take the **model and
 logic**, not the framework — Frappe is Python + MariaDB + its own doctype runtime; we
 re-implement the same shape on our portable stack (Next.js + Postgres + Drizzle, per
 `docs/portability.md`).
@@ -31,9 +31,9 @@ That maps cleanly onto our funnel and lets Deals (V2) be built from the same con
 
 ---
 
-## 2 · Naming map (Frappe CRM → GTM Engine)
+## 2 · Naming map (Frappe CRM → Nyra)
 
-| Frappe CRM doctype | GTM Engine entity | Notes |
+| Frappe CRM doctype | Nyra entity | Notes |
 |---|---|---|
 | CRM Lead | **Lead** | First-class, denormalised. New. |
 | CRM Organization | **Account** | Our existing "Account". |
@@ -74,7 +74,7 @@ enrichment/execution fields.
 | statusChangeLog[] | table | Audit of status transitions |
 | SLA block: sla, responseBy, firstRespondedOn, firstResponseTime, communicationStatus | mixed | Response tracking (later) |
 
-**GTM Engine additions (Outreach):**
+**Nyra additions (Outreach):**
 | Field | Type | Notes |
 |---|---|---|
 | verifiedEmail / verifiedPhone | text | From enrichment (Prospeo) |

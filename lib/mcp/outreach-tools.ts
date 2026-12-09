@@ -1,4 +1,4 @@
-/* GTM Engine sequence tools (docs/outreach-engine.md) — the engine's own sequences, no lemlist
+/* Nyra sequence tools (docs/outreach-engine.md) — the engine's own sequences, no lemlist
    needed. Registered from registerGtmTools like the lemlist tools: reads for every key, writes only
    after the scope check. Enrolling sends real messages; like the UI, any Member may. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -18,8 +18,8 @@ export function registerOutreachReadTools(server: McpServer, { db }: Ctx) {
   server.registerTool(
     "list_engine_sequences",
     {
-      title: "List GTM Engine sequences",
-      description: "Sequences run by GTM Engine itself: id, name, status (draft/active/paused), and how many leads are in each by enrolment status.",
+      title: "List Nyra sequences",
+      description: "Sequences run by Nyra itself: id, name, status (draft/active/paused), and how many leads are in each by enrolment status.",
       inputSchema: {},
       annotations: READ,
     },
@@ -35,8 +35,8 @@ export function registerOutreachReadTools(server: McpServer, { db }: Ctx) {
   server.registerTool(
     "get_engine_sequence",
     {
-      title: "Get a GTM Engine sequence",
-      description: "A GTM Engine sequence's settings (time zone, sending window and days, stop-on-reply, tracking) and its steps in order (type, delay in days, subject/body with {{variables}}, A/B variant), with sent/opened/clicked/replied counts per step.",
+      title: "Get a Nyra sequence",
+      description: "A Nyra sequence's settings (time zone, sending window and days, stop-on-reply, tracking) and its steps in order (type, delay in days, subject/body with {{variables}}, A/B variant), with sent/opened/clicked/replied counts per step.",
       inputSchema: { sequence_id: z.string().uuid() },
       annotations: READ,
     },
@@ -62,8 +62,8 @@ export function registerOutreachReadTools(server: McpServer, { db }: Ctx) {
   server.registerTool(
     "get_lead_engine_sequences",
     {
-      title: "Get a lead's GTM Engine sequences",
-      description: "Every GTM Engine sequence a lead has been in: status (active, paused, completed, replied, bounced, unsubscribed, stopped, failed), next step and when it's due, and why it stopped.",
+      title: "Get a lead's Nyra sequences",
+      description: "Every Nyra sequence a lead has been in: status (active, paused, completed, replied, bounced, unsubscribed, stopped, failed), next step and when it's due, and why it stopped.",
       inputSchema: { lead_id: z.string().uuid() },
       annotations: READ,
     },
@@ -88,9 +88,9 @@ export function registerOutreachWriteTools(server: McpServer, { db, actor, actor
   server.registerTool(
     "enroll_in_engine_sequence",
     {
-      title: "Enrol leads in a GTM Engine sequence",
+      title: "Enrol leads in a Nyra sequence",
       description:
-        "Puts leads into a GTM Engine sequence; its steps then go out from the sequence's mailboxes (real emails/texts). Skips leads that are Do Not Contact, unsubscribed/bounced, already in a sequence, or in an external campaign (unless allow_external_campaign). Needs the Member role.",
+        "Puts leads into a Nyra sequence; its steps then go out from the sequence's mailboxes (real emails/texts). Skips leads that are Do Not Contact, unsubscribed/bounced, already in a sequence, or in an external campaign (unless allow_external_campaign). Needs the Member role.",
       inputSchema: { sequence_id: z.string().uuid(), lead_ids: z.array(z.string().uuid()).min(1).max(1000), allow_external_campaign: z.boolean().optional(), allow_lemlist: z.boolean().optional().describe("Deprecated alias for allow_external_campaign") },
       annotations: WRITE,
     },
@@ -106,8 +106,8 @@ export function registerOutreachWriteTools(server: McpServer, { db, actor, actor
   server.registerTool(
     "stop_engine_enrollment",
     {
-      title: "Stop or pause a lead's GTM Engine sequence",
-      description: "Stops (for good) or pauses a lead's enrolment in a GTM Engine sequence. Enrolment ids come from get_lead_engine_sequences.",
+      title: "Stop or pause a lead's Nyra sequence",
+      description: "Stops (for good) or pauses a lead's enrolment in a Nyra sequence. Enrolment ids come from get_lead_engine_sequences.",
       inputSchema: { enrollment_id: z.string().uuid(), action: z.enum(["stop", "pause"]).default("stop") },
       annotations: WRITE,
     },

@@ -51,7 +51,7 @@ const OPP_STAGES = [
   { label: "Closed Lost", color: "#EF4444", position: 7, systemRole: "closed_lost", probability: 0 },
 ];
 const SEED_USERS = [
-  { name: "Prashanth Sridhar", email: "prashanth@example.com", role: "Admin" },
+  { name: "Admin User", email: "admin@example.com", role: "Admin" },
   { name: "Amelia Cross", email: "amelia@example.com", role: "Manager" },
   { name: "Daniel Osei", email: "daniel@example.com", role: "Member" },
 ];
@@ -73,7 +73,7 @@ export async function seedReference(db: AnyPgDb) {
   const [admin] = await db
     .select()
     .from(users)
-    .where(eq(users.email, "prashanth@example.com"))
+    .where(eq(users.email, "admin@example.com"))
     .limit(1);
 
   const acctIdByCompany: Record<string, string> = {};
@@ -118,7 +118,7 @@ export async function seedLeads(db: AnyPgDb) {
   const [admin] = await db
     .select()
     .from(users)
-    .where(eq(users.email, "prashanth@example.com"))
+    .where(eq(users.email, "admin@example.com"))
     .limit(1);
   const statusRows = await db.select().from(leadStatuses);
   const statusId = (label: string) =>

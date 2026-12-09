@@ -1,3 +1,5 @@
+import { getIntegrationCredential } from "@/lib/integrations/credentials";
+
 /* Thin Floqer API client — calls a published Shortcut ("LEnrGoji") that wraps a workflow taking a
    LinkedIn URL and returning First/Last Name, Person LinkedIn Title, Country/City/State, Work
    Email, and Phone Number. Shortcuts run asynchronously: POST /run returns a run id immediately,
@@ -17,8 +19,8 @@ const POLL_INTERVAL_MS = 2000;
 // just has to click again, which is cheap since nothing was written on a timeout.
 const POLL_TIMEOUT_MS = 50_000;
 
-export function floqerConfigured(): boolean {
-  return Boolean(process.env.FLOQER_API_KEY);
+export async function floqerConfigured(): Promise<boolean> {
+  return Boolean(await getIntegrationCredential("FLOQER_API_KEY"));
 }
 
 function shortcutId(): string {
@@ -32,9 +34,9 @@ export class FloqerError extends Error {
   }
 }
 
-function authHeaders(): Record<string, string> {
+function authHeaders(key: string): Record<string, string> {
   return {
-    Authorization: `Bearer ${process.env.FLOQER_API_KEY ?? ""}`,
+    Authorization: `Bearer ${key}`,
     "Content-Type": "application/json",
   };
 }
@@ -77,12 +79,13 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  *  (missing key, run failed/errored/ran out of credits, couldn't start, or polling ran past its
  *  budget) so the caller can tell "no data" apart from "broken". */
 export async function enrichPersonByLinkedin(linkedinUrl: string): Promise<FloqerProfile | null> {
-  if (!floqerConfigured()) throw new FloqerError("FLOQER_API_KEY is not set");
+  const key = await getIntegrationCredential("FLOQER_API_KEY");
+  if (!key) throw new FloqerError("Floqer is not configured");
   const id = shortcutId();
 
   const startRes = await fetch(`${BASE_URL}/shortcuts/${id}/run`, {
     method: "POST",
-    headers: authHeaders(),
+    headers: authHeaders(key),
     body: JSON.stringify({ input_data: { linkedinurl: linkedinUrl } }),
   });
   const startBody = (await startRes.json().catch(() => null)) as RunStartResponse | null;
@@ -94,7 +97,7 @@ export async function enrichPersonByLinkedin(linkedinUrl: string): Promise<Floqe
   const deadline = Date.now() + POLL_TIMEOUT_MS;
   while (Date.now() < deadline) {
     await sleep(POLL_INTERVAL_MS);
-    const pollRes = await fetch(`${BASE_URL}/shortcuts/${id}/runs/${runId}`, { headers: authHeaders() });
+    const pollRes = await fetch(`${BASE_URL}/shortcuts/${id}/runs/${runId}`, { headers: authHeaders(key) });
     const pollBody = (await pollRes.json().catch(() => null)) as RunPollResponse | null;
     const data = pollBody?.data;
     if (!pollRes.ok || !data?.status || !TERMINAL_STATUSES.includes(data.status)) continue; // transient/in-progress — keep polling

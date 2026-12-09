@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0028 (interactions: telnyx_message_id)
+--  Nyra — Neon production: apply migration 0028 (interactions: telnyx_message_id)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds interactions.telnyx_message_id — inbound Telnyx SMS idempotency key, the Telnyx analogue

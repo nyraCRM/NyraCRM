@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0019 (leads.do_not_contact)
+--  Nyra — Neon production: apply migration 0019 (leads.do_not_contact)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Part of the M52 disposition-capture follow-up (see docs/handoff.md banner item -12 /

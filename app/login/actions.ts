@@ -25,7 +25,7 @@ export async function loginWithPassword(
 
   await createSession({ sub: user.id, email: user.email, name: user.name, role: user.role as Role });
   await touchLastLogin(getDb(), user.id);
-  redirect("/o/assistant");
+  redirect("/login/welcome");
 }
 
 export async function logout(): Promise<void> {

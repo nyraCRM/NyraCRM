@@ -58,9 +58,9 @@ export async function enrollLeadInCampaign(db: AnyPgDb, lead: LeadRow, campaignI
   if (lead.lemlistCampaignId) {
     return { status: "skipped", reason: "already in another sequence" };
   }
-  // One person, one sequence: the GTM Engine's own sequences (docs/outreach-engine.md) count too.
+  // One person, one sequence: the Nyra's own sequences (docs/outreach-engine.md) count too.
   const [live] = await db.select({ id: enrollments.id }).from(enrollments).where(and(eq(enrollments.leadId, lead.id), inArray(enrollments.status, ["active", "paused"]))).limit(1);
-  if (live) return { status: "skipped", reason: "already in a GTM Engine sequence" };
+  if (live) return { status: "skipped", reason: "already in a Nyra sequence" };
 
   const email = leadEnrollEmail(lead);
   if (!email) return { status: "blocked", reason: "missing email" };

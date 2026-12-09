@@ -1,4 +1,4 @@
-import { Icon, LemlistMark, LEMLIST_URL } from "@/components/crm/icons";
+import { Icon } from "@/components/crm/icons";
 import { Hero, Sep } from "@/components/crm/primitives";
 import { AgentsCard, SignalsFeed } from "@/components/crm/lemlist/Prospecting";
 import { getCurrentUser } from "@/lib/auth/dal";
@@ -31,7 +31,6 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
         lead="Reach out when"
         res="something just changed."
         stats="Hiring, funding, job changes, website visits and more, picked up by lemlist Signal Agents."
-        actions={<a className="pillbtn" href={LEMLIST_URL} target="_blank" rel="noopener"><LemlistMark size={14} />Open in Lemlist</a>}
       />
       <div style={{ height: 16 }} />
       {agents.ok ? <AgentsCard agents={agents.v} types={types} roles={roles} /> : <div className="note"><Icon name="sparkles" /><span>{agents.error}</span></div>}

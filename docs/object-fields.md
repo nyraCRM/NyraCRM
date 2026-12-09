@@ -1,6 +1,6 @@
-# Object Field Map — GTM Engine CRM
+# Object Field Map — Nyra CRM
 
-_Status: design draft · owner: Prashanth · last updated: 2026-07-19_
+_Status: design draft · owner: Team · last updated: 2026-07-19_
 
 The **complete field list for every object** in the CRM, in one place. This supersedes the
 scattered per-object tables in `docs/crm-plan.md` §5 and is the reference the Drizzle schema is
@@ -8,7 +8,7 @@ built from.
 
 **Grounding.** The object *shapes* follow **Frappe CRM** (`github.com/frappe/crm`) — we take the
 model, not the framework (per `docs/lead-deal-architecture.md`). Each field notes its **Frappe
-origin** (the source doctype/fieldname) so the pattern is auditable; `ours` = a GTM Engine
+origin** (the source doctype/fieldname) so the pattern is auditable; `ours` = a Nyra
 addition, `new` = introduced this session. Frappe reference doctypes:
 `crm_lead`, `crm_deal`, `crm_organization`, `crm_products`, `crm_contacts`, `crm_lead_status`,
 `crm_deal_status`, `crm_lead_source`.
@@ -420,7 +420,7 @@ Frappe origin: **`crm_status_change_log`**. Appended on every status transition 
 
 ---
 
-## Appendix A · Frappe doctype → GTM Engine object
+## Appendix A · Frappe doctype → Nyra object
 
 | Frappe CRM doctype | Our object / table |
 |---|---|

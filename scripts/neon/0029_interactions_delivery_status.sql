@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0029 (interactions:
+--  Nyra — Neon production: apply migration 0029 (interactions:
 --  provider_message_id, delivery_status)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --

@@ -439,7 +439,7 @@ export type EnrichLeadResult =
  *  still goes through createLead()'s own validation/RBAC when submitted. Gated on canWrite so a
  *  read-only user (who couldn't create the lead anyway) can't spend enrichment credits. */
 export async function enrichLeadByEmail(email: string): Promise<EnrichLeadResult> {
-  if (!prospeoConfigured()) return { ok: false, error: "Prospeo isn't connected — set PROSPEO_KEY." };
+  if (!(await prospeoConfigured())) return { ok: false, error: "Prospeo isn't connected — ask an admin to configure it." };
   const u = await getCurrentUser().catch(() => null);
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich leads." };
@@ -458,7 +458,7 @@ export async function enrichLeadByEmail(email: string): Promise<EnrichLeadResult
  *  enrich with, rather than starting from email). Same read-only/RBAC contract as
  *  enrichLeadByEmail() above. */
 export async function enrichLeadByNameAndCompanyProspeo(firstName: string, lastName: string, companyWebsite: string): Promise<EnrichLeadResult> {
-  if (!prospeoConfigured()) return { ok: false, error: "Prospeo isn't connected — set PROSPEO_KEY." };
+  if (!(await prospeoConfigured())) return { ok: false, error: "Prospeo isn't connected — ask an admin to configure it." };
   const u = await getCurrentUser().catch(() => null);
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich leads." };
@@ -474,7 +474,7 @@ export async function enrichLeadByNameAndCompanyProspeo(firstName: string, lastN
 
 /** Same as enrichLeadByNameAndCompanyProspeo(), Vendor 2 (Lusha) instead. */
 export async function enrichLeadByNameAndCompanyLusha(firstName: string, lastName: string, companyWebsite: string): Promise<EnrichLeadResult> {
-  if (!lushaConfigured()) return { ok: false, error: "Lusha isn't connected — set LUSHA_API_KEY." };
+  if (!(await lushaConfigured())) return { ok: false, error: "Lusha isn't connected — ask an admin to configure it." };
   const u = await getCurrentUser().catch(() => null);
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich leads." };
@@ -503,7 +503,7 @@ export async function enrichLeadWithFloqer(id: string): Promise<FloqerEnrichResu
   if (!begin.ok) return begin;
   const { u, lead } = begin;
 
-  if (!floqerConfigured()) return { ok: false, error: "Floqer isn't connected — set FLOQER_API_KEY." };
+  if (!(await floqerConfigured())) return { ok: false, error: "Floqer isn't connected — ask an admin to configure it." };
 
   const cf = (lead.customFields as Record<string, unknown> | null) ?? {};
   const linkedinUrl = typeof cf.linkedin === "string" ? cf.linkedin.trim() : "";

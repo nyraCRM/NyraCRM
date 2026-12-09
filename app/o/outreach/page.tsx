@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/auth/dal";
 import { atLeast } from "@/lib/auth/rbac";
 import { hasDb } from "@/lib/db/client";
 
-/* GTM Engine's own sequences (docs/outreach-engine.md) — no lemlist needed. */
+/* Nyra's own sequences (docs/outreach-engine.md) — no lemlist needed. */
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Sequences — Nyra" };

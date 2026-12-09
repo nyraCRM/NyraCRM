@@ -73,7 +73,7 @@ async function insertNotification(db: AnyPgDb, type: NotificationType, input: No
       const [recipient] = await db.select({ email: users.email }).from(users).where(eq(users.id, input.recipientId)).limit(1);
       if (recipient?.email) {
         const link = `${process.env.APP_BASE_URL ?? ""}${input.href}`;
-        await sendEmail(recipient.email, input.title, `<p>${input.title}</p><p><a href="${link}">View in GTM Engine</a></p>`);
+        await sendEmail(recipient.email, input.title, `<p>${input.title}</p><p><a href="${link}">View in Nyra</a></p>`);
       }
     } catch {
       /* email is best-effort — never breaks the write that triggered it */

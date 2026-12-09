@@ -1,7 +1,7 @@
 "use client";
 import { useId } from "react";
 
-/* Icon path set — ported from the GTM Engine prototype. */
+/* Icon path set — ported from the Nyra prototype. */
 export const ICONS: Record<string, string> = {
   dashboard: '<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
   pipeline: '<path d="M3 5h18M3 12h12M3 19h6"/>',

@@ -176,7 +176,7 @@ export const leads = pgTable("leads", {
   sourceId: uuid("source_id").references(() => leadSources.id),
   leadOwnerId: uuid("lead_owner_id").references(() => users.id),
   converted: boolean("converted").notNull().default(false),
-  // outreach additions (GTM Engine)
+  // outreach additions (Nyra)
   verifiedEmail: text("verified_email"),
   verifiedPhone: text("verified_phone"),
   enrichmentStatus: text("enrichment_status"), // Not enriched · Enriching · Enriched · Failed
@@ -196,7 +196,7 @@ export const leads = pgTable("leads", {
   // Lead form; either path also adds the lead's phone to phone_blacklist. See that function's own
   // comment for why unchecking this does NOT remove the number from the blacklist.
   doNotContact: boolean("do_not_contact").notNull().default(false),
-  // demo-qualification workflow (GTM Engine)
+  // demo-qualification workflow (Nyra)
   demoOutcome: text("demo_outcome"), // Qualified · Pending Qualification · Disqualified
   disqualifyCategory: text("disqualify_category"),
   disqualifyReason: text("disqualify_reason"),
@@ -1212,3 +1212,10 @@ export type Sequence = typeof sequences.$inferSelect;
 export type SequenceStep = typeof sequenceSteps.$inferSelect;
 export type Enrollment = typeof enrollments.$inferSelect;
 export type OutreachMessage = typeof outreachMessages.$inferSelect;
+
+/** Workspace integration credentials; values are encrypted before they reach Postgres. */
+export const integrationCredentials = pgTable("integration_credentials", {
+  name: text("name").primaryKey(),
+  valueEncrypted: text("value_encrypted").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

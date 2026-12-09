@@ -181,6 +181,7 @@ const workflowEffects: Change[] = [
   ["createRole", "tasks", "notifications"],
 ];
 const crmToolAccess: Record<string, ToolAccess> = {
+  create_custom_field: {}, // Workspace schema administration is separately restricted to admins.
   list_lead_research: { reads: ["leads", "interactions"] },
   save_lead_research: { reads: ["leads", "interactions"], changes: [["createRole", "interactions"]] },
   list_my_tasks: { reads: ["tasks", "leads", "opportunities"] },

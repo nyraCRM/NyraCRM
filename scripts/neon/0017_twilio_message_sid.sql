@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0017 (interactions.twilio_message_sid)
+--  Nyra — Neon production: apply migration 0017 (interactions.twilio_message_sid)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Part of the native Twilio dialer build (see docs/twilio-dialer.md). Dedicated unique column

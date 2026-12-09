@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon, LemlistMark, LEMLIST_URL } from "@/components/crm/icons";
+import { Icon } from "@/components/crm/icons";
 import { Hero, Badge, Sep } from "@/components/crm/primitives";
 import { LinkedinLimitsButton, WebhooksCard } from "@/components/crm/lemlist/LemlistSettings";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -75,7 +75,6 @@ export default async function LemlistSettingsPage() {
             <Link href="/admin/integrations/lemlist/deliverability" className="pillbtn"><Icon name="mail" />Deliverability</Link>
             <Link href="/admin/integrations/lemlist/unsubscribes" className="pillbtn"><Icon name="x" />Unsubscribes</Link>
             <Link href="/admin/integrations/lemlist/enrichment" className="pillbtn"><Icon name="sparkles" />Enrichment</Link>
-            <a className="pillbtn" href={LEMLIST_URL} target="_blank" rel="noopener"><LemlistMark size={14} />Open in Lemlist</a>
           </>
         }
       />

@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration (outreach triage + guards)
+--  Nyra — Neon production: apply migration (outreach triage + guards)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --  Mirrors drizzle/0058_outreach_triage_guards.sql.
 --

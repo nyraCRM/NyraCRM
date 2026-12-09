@@ -8,9 +8,11 @@ next-env.d.ts
 .vercel/
 
 # Local editor and design-review artifacts
+.cursor/.supermemory/
 .codex/
 .impeccable/config.local.json
 .impeccable/questions/
 .impeccable/review/
 .impeccable/mocks/
 **/.openai/hosting.json
+.vercel

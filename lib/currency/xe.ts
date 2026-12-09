@@ -1,3 +1,5 @@
+import { getIntegrationCredential } from "@/lib/integrations/credentials";
+
 type MoneyAmount = { value: number; currency: string };
 type Total = {
   value: number | null;
@@ -11,7 +13,7 @@ export async function totalInCurrency(amounts: MoneyAmount[], currency: string):
     return { value: amounts.reduce((sum, amount) => sum + amount.value, 0), rateTimestamp: null, conversionError: null };
   }
 
-  const key = process.env.XE_API_KEY?.trim();
+  const key = await getIntegrationCredential("XE_API_KEY");
   if (!key) return { value: null, rateTimestamp: null, conversionError: "unconfigured" };
 
   try {

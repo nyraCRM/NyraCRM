@@ -1,6 +1,6 @@
 # Gmail Sync — setup requirements & build outline
 
-_Status: requirements · owner: Prashanth · last updated: 2026-07-19_
+_Status: requirements · owner: Team · last updated: 2026-07-19_
 
 Goal (from `crm-plan.md` §6): each synced email becomes a **permanent** email **Interaction**
 (snapshot, not a live reference), matched to a Contact by address, deduped by Gmail message id.
@@ -16,7 +16,7 @@ unblock it, then the build plan.
 1. **Project + API** — in [console.cloud.google.com](https://console.cloud.google.com), pick (or
    create) a project and **enable the Gmail API** (APIs & Services → Library → "Gmail API" → Enable).
 2. **OAuth consent screen** — APIs & Services → OAuth consent screen:
-   - **User type = Internal** (recommended). GTM Engine is a Google Workspace and SSO is already
+   - **User type = Internal** (recommended). Nyra is a Google Workspace and SSO is already
      domain-restricted, so Internal limits sign-in to your workspace **and avoids Google's app-
      verification review** that the restricted Gmail scope otherwise triggers for External apps.
    - Add the scope **`https://www.googleapis.com/auth/gmail.readonly`** (read-only — we only ingest).

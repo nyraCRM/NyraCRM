@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: migrate hardcoded fields into custom_field_defs
+--  Nyra — Neon production: migrate hardcoded fields into custom_field_defs
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run,
 --  INCLUDING after the columns below have already been dropped (each backfill UPDATE is
 --  guarded by an information_schema check, so a second paste just no-ops on that part).

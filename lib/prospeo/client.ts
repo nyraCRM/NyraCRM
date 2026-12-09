@@ -1,3 +1,5 @@
+import { getIntegrationCredential } from "@/lib/integrations/credentials";
+
 /* Thin Prospeo API client — person enrichment keyed by email.
    Auth: header `X-KEY: <api key>`, per Prospeo's API docs
    (https://prospeo.io/api-docs/enrich-person). One credit per email found; 10 credits if a
@@ -11,8 +13,8 @@
 const BASE_URL = "https://api.prospeo.io";
 
 /** True when a Prospeo API key is configured. Callers should degrade gracefully when false. */
-export function prospeoConfigured(): boolean {
-  return Boolean(process.env.PROSPEO_KEY);
+export async function prospeoConfigured(): Promise<boolean> {
+  return Boolean(await getIntegrationCredential("PROSPEO_KEY"));
 }
 
 export class ProspeoError extends Error {
@@ -122,12 +124,13 @@ function normalize(raw: RawEnrichPersonResponse): ProspeoProfile {
 }
 
 async function enrichPerson(data: Record<string, string>): Promise<ProspeoProfile | null> {
-  if (!prospeoConfigured()) throw new ProspeoError("PROSPEO_KEY is not set", null, 0);
+  const key = await getIntegrationCredential("PROSPEO_KEY");
+  if (!key) throw new ProspeoError("Prospeo is not configured", null, 0);
 
   const res = await fetch(`${BASE_URL}/enrich-person`, {
     method: "POST",
     headers: {
-      "X-KEY": process.env.PROSPEO_KEY ?? "",
+      "X-KEY": key,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ data }),

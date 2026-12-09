@@ -23,10 +23,10 @@ import { objectNames, storeObjectAccess } from "../lib/mcp/object-access";
 import { registerGtmTools } from "../lib/mcp/tools";
 import { createMcpKey, verifyMcpKey, revokeMcpKey, listMcpKeys } from "../lib/mcp/keys";
 
-const ACTOR = "prashanth@example.com"; // seeded by seedReference (SEED_USERS, lib/db/seed.ts)
+const ACTOR = "admin@example.com"; // seeded by seedReference (SEED_USERS, lib/db/seed.ts)
 
 const EXPECTED_TOOLS = [
-  "add_lead", "add_lemlist_note", "add_sequence_step", "check_lemlist_unsubscribe", "complete_lemlist_task", "complete_my_task", "create_campaign", "create_follow_up_task", "create_lemlist_task", "create_rule", "delete_lead", "delete_rule", "describe_crm_object", "disqualify_lead", "duplicate_campaign", "enrich_person", "enroll_in_engine_sequence", "find_leads", "get_call_transcript", "get_campaign", "get_campaign_sequence", "get_engine_sequence", "get_enrichment", "get_lead_activity", "get_lead_engine_sequences", "get_lemlist_contact", "get_lemlist_conversation", "get_lemlist_lead", "get_lemlist_workspace", "list_calls", "list_campaigns", "list_crm_objects", "list_crm_records", "list_disqualify_reasons", "list_engine_sequences", "list_lead_fields", "list_lead_research", "list_lead_statuses", "list_lemlist_inbox", "list_lemlist_tasks", "list_message_templates", "list_my_opportunities", "list_my_tasks", "list_rules", "list_signals", "mark_signals", "pause_campaign", "pause_lemlist_lead", "reassign_leads", "rename_campaign", "resume_lemlist_lead", "save_lead_research", "search_lemlist_contacts", "search_people_database", "send_lemlist_message", "set_lead_status", "set_lemlist_lead_interest", "start_campaign", "stop_engine_enrollment", "unsubscribe_in_lemlist", "update_lead", "update_rule", "update_sequence_step",
+  "add_lead", "add_lemlist_note", "add_sequence_step", "check_lemlist_unsubscribe", "complete_lemlist_task", "complete_my_task", "create_campaign", "create_custom_field", "create_follow_up_task", "create_lemlist_task", "create_rule", "delete_lead", "delete_rule", "describe_crm_object", "disqualify_lead", "duplicate_campaign", "enrich_person", "enroll_in_engine_sequence", "find_leads", "get_call_transcript", "get_campaign", "get_campaign_sequence", "get_engine_sequence", "get_enrichment", "get_lead_activity", "get_lead_engine_sequences", "get_lemlist_contact", "get_lemlist_conversation", "get_lemlist_lead", "get_lemlist_workspace", "list_calls", "list_campaigns", "list_crm_objects", "list_crm_records", "list_disqualify_reasons", "list_engine_sequences", "list_lead_fields", "list_lead_research", "list_lead_statuses", "list_lemlist_inbox", "list_lemlist_tasks", "list_message_templates", "list_my_opportunities", "list_my_tasks", "list_rules", "list_signals", "mark_signals", "pause_campaign", "pause_lemlist_lead", "reassign_leads", "rename_campaign", "resume_lemlist_lead", "save_lead_research", "search_lemlist_contacts", "search_people_database", "send_lemlist_message", "set_lead_status", "set_lemlist_lead_interest", "start_campaign", "stop_engine_enrollment", "unsubscribe_in_lemlist", "update_lead", "update_rule", "update_sequence_step",
 ];
 
 type ToolResult = { isError?: boolean; content: { type: string; text?: string }[] };
@@ -81,6 +81,12 @@ async function main() {
   // ---- reference reads ----------------------------------------------------
   const [rep] = await db.select({ id: users.id }).from(users).where(eq(users.email, ACTOR));
   assert.ok(rep);
+  const createdField = await ok("create_custom_field", { label: "MCP Priority", field_type: "select", entity_types: ["lead", "contact"], options: ["High", "Low"], min_role: "Manager" });
+  assert.equal(createdField.field.key, "mcp_priority");
+  assert.equal(createdField.field.createdBy, rep.id);
+  assert.ok((await ok("describe_crm_object", { object: "leads" })).fields.some((field: { name: string }) => field.name === "custom.mcp_priority"));
+  assert.equal((await db.select().from(schema.auditLogs).where(eq(schema.auditLogs.entityId, createdField.field.id))).length, 1);
+  await fails("create_custom_field", { label: "Bad choice", field_type: "select", entity_types: ["lead"] }, /at least one option/);
   const [otherTask] = await db.insert(schema.tasks).values({ title: "Unassigned task" }).returning();
   const task = await ok("create_follow_up_task", { title: "Follow up tomorrow", due_at: "2026-12-05T10:00:00-05:00" });
   const mine = await ok("list_my_tasks");
@@ -184,7 +190,7 @@ async function main() {
     leadId, channel: "call", direction: "outbound", kind: "call", source: "dialer",
     subject: "Connected — Interested", dialerCallSid: "CA_smoke", meta: { disposition: "connected", sentiment: "positive" },
   });
-  await appendTranscriptLine(db, "CA_smoke", leadId, { track: "inbound_track", text: "Hi, it's Prash", at: new Date().toISOString() });
+  await appendTranscriptLine(db, "CA_smoke", leadId, { track: "inbound_track", text: "Hi, it's Alex", at: new Date().toISOString() });
   const calls = await ok("list_calls", { lead_id: leadId });
   assert.equal(calls.count, 1, "list_calls should return the seeded call");
   assert.equal(calls.calls[0].callSid, "CA_smoke");
@@ -216,7 +222,7 @@ async function main() {
   assert.match(research.records[0].summary, /A call took place/);
   await fails("save_lead_research", { lead_id: leadId, findings: [{ finding: "Unverified", source: "Unknown" }] }, /source URL or CRM activity ID/i);
   const tx = await ok("get_call_transcript", { call_sid: "CA_smoke" });
-  assert.equal(tx.transcript, "Rep: Hi, it's Prash");
+  assert.equal(tx.transcript, "Rep: Hi, it's Alex");
   await fails("get_call_transcript", { call_sid: "CA_none" }, /No transcript/);
   console.log("✓ list_calls + get_call_transcript");
 
@@ -283,6 +289,7 @@ async function main() {
     (await memberClient.callTool({ name, arguments: args })) as ToolResult;
 
   assert.match(text(await memberCall("delete_lead", { lead_id: leadId })), /requires the Admin role/);
+  assert.match(text(await memberCall("create_custom_field", { label: "Forbidden", field_type: "text", entity_types: ["lead"] })), /requires the Admin role/);
   assert.match(text(await memberCall("update_lead", { lead_id: leadId, first_name: "Example" })), /permission to edit/);
   assert.match(text(await memberCall("add_lead", { first_name: "Example", custom_fields: { secret_note: "restricted" } })), /permission to write/);
   const owned = await memberCall("add_lead", { first_name: "Member-owned fixture" });
@@ -426,7 +433,7 @@ async function main() {
     ["check_lemlist_unsubscribe", "describe_crm_object", "find_leads", "get_call_transcript", "get_campaign", "get_campaign_sequence", "get_engine_sequence", "get_enrichment", "get_lead_activity", "get_lead_engine_sequences", "get_lemlist_contact", "get_lemlist_conversation", "get_lemlist_lead", "get_lemlist_workspace", "list_calls", "list_campaigns", "list_crm_objects", "list_crm_records", "list_disqualify_reasons", "list_engine_sequences", "list_lead_fields", "list_lead_research", "list_lead_statuses", "list_lemlist_inbox", "list_lemlist_tasks", "list_message_templates", "list_my_opportunities", "list_my_tasks", "list_rules", "list_signals", "search_lemlist_contacts", "search_people_database"],
     `read scope exposed unexpected tools: ${readTools.join(", ")}`
   );
-  for (const w of ["create_follow_up_task", "complete_my_task", "add_lead", "update_lead", "set_lead_status", "disqualify_lead", "reassign_leads", "delete_lead", "create_rule", "update_rule", "delete_rule", "start_campaign", "pause_campaign", "create_campaign"]) {
+  for (const w of ["create_custom_field", "create_follow_up_task", "complete_my_task", "add_lead", "update_lead", "set_lead_status", "disqualify_lead", "reassign_leads", "delete_lead", "create_rule", "update_rule", "delete_rule", "start_campaign", "pause_campaign", "create_campaign"]) {
     assert.ok(!readTools.includes(w), `${w} must not be registered for a read key`);
   }
   const blocked = (await readClient.callTool({

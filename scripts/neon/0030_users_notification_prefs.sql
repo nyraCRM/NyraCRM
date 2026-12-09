@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration (users: notification_prefs)
+--  Nyra — Neon production: apply migration (users: notification_prefs)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds users.notification_prefs — per-user notification channel overrides, keyed by type

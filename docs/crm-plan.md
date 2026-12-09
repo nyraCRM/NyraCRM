@@ -1,8 +1,8 @@
-# GTM Engine — Plan & Data Model
+# Nyra — Plan & Data Model
 
-_Status: design draft · owner: Prashanth · last updated: 2026-07-17_
+_Status: design draft · owner: Team · last updated: 2026-07-17_
 
-This document is the source of truth for turning GTM Engine into a
+This document is the source of truth for turning Nyra into a
 relationship-and-deal-centric CRM with **two operating modes — Outreach and Deals**.
 It captures the philosophy, the object model, recommended fields per object, the
 money-flow rule, and the architectural shape. Nothing here is built yet — it is the
@@ -31,7 +31,7 @@ We are shifting from a **campaign-first** prospecting tool to a **relationship-f
   communication has taken place. Cold, untouched prospects live on the contact
   record — never on the pipeline board. This keeps the pipeline honest.
 
-### Kept from the GTM Engine
+### Kept from the Nyra
 - Accounts & Contacts data model (seeds the CRM directly).
 
 ### Provider choices
@@ -163,7 +163,7 @@ Lead  ──convert──▶  Account  (SUPREME PARENT · company)
 
 ## 3 · Tenancy & users
 
-**Single-tenant, multi-user.** One shared instance for GTM Engine; several people use it.
+**Single-tenant, multi-user.** One shared instance for Nyra; several people use it.
 
 - **No tenant partitioning** — one shared database, no `orgId` on every row, no tenants table.
 - **Auth required** — real login, sessions, identity behind every action.

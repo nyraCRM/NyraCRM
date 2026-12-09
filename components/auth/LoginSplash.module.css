@@ -1,0 +1,43 @@
+.splash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.splash .mark {
+  width: 96px;
+  height: 96px;
+  animation: wheel 1.5s linear 2;
+}
+
+.name {
+  margin-top: 22px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.status {
+  margin-top: 6px;
+  color: var(--t55);
+  font-size: 13px;
+}
+
+@keyframes wheel {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash .mark { animation: none; }
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>GTM Engine · Mail</title>
+<title>Nyra · Mail</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap');
 :root{
@@ -43,7 +43,7 @@ svg{display:block}
 
 .app{display:flex;height:100vh;overflow:hidden}
 
-/* ---------- icon rail (shared GTM Engine shell) ---------- */
+/* ---------- icon rail (shared Nyra shell) ---------- */
 .iconrail{width:56px;flex-shrink:0;background:radial-gradient(ellipse 120% 16% at 50% 0%, rgba(216,171,254,0.34), transparent 60%),var(--rail);
   border-right:1px solid var(--rail-b);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;height:100vh}
 .iconrail .orb{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#5A4CD9,#1A8AF6);box-shadow:0 0 14px rgba(139,120,245,0.5);margin-bottom:10px;flex-shrink:0}
@@ -208,10 +208,10 @@ svg{display:block}
 
 <div class="app">
 
-  <!-- shared GTM Engine icon rail -->
+  <!-- shared Nyra icon rail -->
   <aside class="iconrail">
     <div class="orb" title="Home"></div>
-    <div class="sw" title="GTM Engine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+    <div class="sw" title="Nyra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
     <div class="sw on" title="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 6 9-6"/></svg></div>
     <div class="sw" title="KIT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div>
     <div class="spring"></div>
@@ -222,7 +222,7 @@ svg{display:block}
   <!-- mail folders -->
   <nav class="mailnav">
     <div class="mailnav-top">
-      <div class="brandline"><span class="nm">Mail</span><span class="tag">GTM Engine</span></div>
+      <div class="brandline"><span class="nm">Mail</span><span class="tag">Nyra</span></div>
       <div class="compose-btn" onclick="openCompose()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
         Compose
@@ -239,7 +239,7 @@ svg{display:block}
       <div class="ni" data-filter="unmatched"><span class="sd" style="background:var(--yel)"></span><span>Unmatched</span><span class="c">2</span></div>
       <div class="ni" data-filter="opp"><span class="sd" style="background:var(--blue)"></span><span>On an opportunity</span><span class="c">2</span></div>
     </div>
-    <div class="mailnav-foot"><span class="d"></span>prashanth@example.com · synced 2m ago</div>
+    <div class="mailnav-foot"><span class="d"></span>admin@example.com · synced 2m ago</div>
   </nav>
 
   <!-- main -->
@@ -295,7 +295,7 @@ svg{display:block}
           <span class="star" onclick="event.stopPropagation();this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
           <span class="av" style="background:var(--org)">BO</span>
           <span class="sender">Brenda Oyelaran</span>
-          <span class="snip"><span class="subject">Quick question about GTM Engine for our portfolio</span> — Hi, a colleague mentioned you're doing interesting work with concept-first…</span>
+          <span class="snip"><span class="subject">Quick question about Nyra for our portfolio</span> — Hi, a colleague mentioned you're doing interesting work with concept-first…</span>
           <span class="matchchip new"><span class="d" style="background:var(--yel)"></span>New sender</span>
           <span class="time">11 Jul</span>
           <span class="hoveracts">
@@ -415,7 +415,7 @@ svg{display:block}
               <div class="msg-body"><p>Thanks — the numbers work. Sending the signed order once our DPA questions are cleared. Can we get the addendum by Friday?</p></div>
             </div>
             <div class="msg">
-              <div class="msg-h"><span class="av" style="background:linear-gradient(135deg,var(--p),var(--pk))">PS</span><div class="who"><div class="nm">You</div><div class="em">prashanth@example.com</div></div><div class="when">12 Jul, 17:02</div></div>
+              <div class="msg-h"><span class="av" style="background:linear-gradient(135deg,var(--p),var(--pk))">AU</span><div class="who"><div class="nm">You</div><div class="em">admin@example.com</div></div><div class="when">12 Jul, 17:02</div></div>
               <div class="msg-body"><p>Hi Eleanor — glad the numbers land well. I've asked legal to turn the DPA addendum around by Thursday so you have a day to review before Friday.</p></div>
             </div>
             <div class="replybox">
@@ -456,7 +456,7 @@ svg{display:block}
         <!-- t3: unmatched cold prospect — triage banner -->
         <div class="thread-detail hidden" id="td-t3">
           <div class="threadinner">
-            <h1 class="threadsubject">Quick question about GTM Engine for our portfolio</h1>
+            <h1 class="threadsubject">Quick question about Nyra for our portfolio</h1>
             <div id="banner-t3" class="banner">
               <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg></span>
               <div class="tx"><b>brenda.oyelaran@corvexcapital.com</b> doesn't match anyone in your CRM. Create a record to start tracking this relationship.</div>

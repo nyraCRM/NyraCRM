@@ -14,7 +14,7 @@ import NotificationPrefsSetting from "@/components/admin/NotificationPrefsSettin
 export const dynamic = "force-dynamic";
 
 const TEAM = [
-  { name: "Prashanth Sridhar", email: "prashanth@example.com", role: "Admin", active: true },
+  { name: "Admin User", email: "admin@example.com", role: "Admin", active: true },
   { name: "Amelia Cross", email: "amelia@example.com", role: "Member", active: true },
   { name: "Daniel Osei", email: "daniel@example.com", role: "Member", active: true },
   { name: "Priya Shah", email: "priya@example.com", role: "Read-only", active: false },
@@ -123,7 +123,7 @@ export default async function SettingsPage() {
         </div>
         <div className="kv">
           <span className="k">Workspace name</span>
-          <span className="v">GTM Engine</span>
+          <span className="v">Nyra</span>
         </div>
         <div className="kv">
           <span className="k">Default mode</span>

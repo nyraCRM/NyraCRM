@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0021 (Campaign Status field)
+--  Nyra — Neon production: apply migration 0021 (Campaign Status field)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Part of the Lemlist enrollment-webhook build (see docs/lemlist-sync.md, docs/handoff.md).

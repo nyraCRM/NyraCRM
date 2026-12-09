@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration (opportunity_snapshots)
+--  Nyra — Neon production: apply migration (opportunity_snapshots)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds opportunity_snapshots (M171) — one row per opportunity per day, written by

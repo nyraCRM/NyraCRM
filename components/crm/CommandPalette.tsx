@@ -13,7 +13,7 @@ const PAGES: Item[] = [
   { label: "My tasks", sub: "Call tasks & follow-ups", href: "/o/tasks", icon: "check", kind: "Page" },
   { label: "Leads", sub: "Enriched, then worked", href: "/o/leads", icon: "users", kind: "Page" },
   { label: "Enrichment", sub: "Prospeo & Vendor 2", href: "/o/enrichment", icon: "sparkles", kind: "Page" },
-  { label: "Sequences", sub: "Sent by GTM Engine", href: "/o/outreach", icon: "send", kind: "Page" },
+  { label: "Sequences", sub: "Sent by Nyra", href: "/o/outreach", icon: "send", kind: "Page" },
   { label: "Sending accounts", sub: "Connect Gmail or Microsoft 365 for sequences", href: "/o/outreach/mailboxes", icon: "mail", kind: "Page" },
   { label: "Settings", sub: "Connections, team, catalog", href: "/o/settings", icon: "gear", kind: "Page" },
   { label: "Docs", sub: "MCP server & API reference", href: "/o/docs", icon: "file", kind: "Page" },

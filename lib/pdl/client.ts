@@ -1,3 +1,5 @@
+import { getIntegrationCredential } from "@/lib/integrations/credentials";
+
 /* Thin People Data Labs (PDL) API client — company enrichment keyed by domain or name.
    Auth: header `X-Api-Key: <api key>`, per PDL's published Company Enrichment API
    (https://docs.peopledatalabs.com/docs/company-enrichment-api). GET /v5/company/enrich with a
@@ -17,8 +19,8 @@
 const BASE_URL = "https://api.peopledatalabs.com/v5";
 
 /** True when a PDL API key is configured. Callers should degrade gracefully when false. */
-export function pdlConfigured(): boolean {
-  return Boolean(process.env.PDL_KEY);
+export async function pdlConfigured(): Promise<boolean> {
+  return Boolean(await getIntegrationCredential("PDL_KEY"));
 }
 
 export class PDLError extends Error {
@@ -154,7 +156,8 @@ function normalize(raw: RawCompany): PDLCompanyProfile {
  *  returns HTTP 404 for this endpoint) — throws PDLError for everything else (bad key, no
  *  credits, rate limit) so the caller can tell "no data" apart from "broken". */
 export async function enrichCompany(params: { domain?: string; name?: string }): Promise<PDLCompanyProfile | null> {
-  if (!pdlConfigured()) throw new PDLError("PDL_KEY is not set", 0);
+  const key = await getIntegrationCredential("PDL_KEY");
+  if (!key) throw new PDLError("PDL is not configured", 0);
   if (!params.domain && !params.name) throw new PDLError("enrichCompany needs a domain or name", 0);
 
   const qs = new URLSearchParams();
@@ -163,7 +166,7 @@ export async function enrichCompany(params: { domain?: string; name?: string }):
 
   const res = await fetch(`${BASE_URL}/company/enrich?${qs.toString()}`, {
     method: "GET",
-    headers: { "X-Api-Key": process.env.PDL_KEY ?? "" },
+    headers: { "X-Api-Key": key },
   });
 
   if (res.status === 404) return null;

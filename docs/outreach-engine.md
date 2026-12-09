@@ -1,6 +1,6 @@
 # Outreach engine — sequences without Lemlist
 
-Goal (set 2026-10-26): GTM Engine runs multichannel sequences itself, so Lemlist (or any outreach
+Goal (set 2026-10-26): Nyra runs multichannel sequences itself, so Lemlist (or any outreach
 tool) becomes optional. The engine owns the sequences, the schedule, the sending, reply detection,
 tracking and unsubscribes. LinkedIn is the exception: it can't be automated from here, so a LinkedIn
 step becomes a task for a rep. A LinkedIn tool (Lemlist, Traxio…) can still be plugged in for it.

@@ -1,6 +1,6 @@
-# Release Notes — GTM Engine
+# Release Notes — Nyra
 
-Curated, human-readable changelog for the GTM Engine **GTM Engine** GTM CRM. Entries are
+Curated, human-readable changelog for the Nyra **Nyra** GTM CRM. Entries are
 newest-first. These are **internal pre-release milestones** (the app is `0.1.0` and unpublished);
 they track V1 = Outreach and the start of V2 = Deals (unblocked as of M8). The app is live in
 production (Neon Postgres + auth).
@@ -386,7 +386,7 @@ Up Next + Call Log), not `PowerDialQueue`'s single centered card.
   adaptive light/dark card tokens (the tokens in `app/globals.css`) rather
   than copying S9N/Pro's own branding. Left panel keeps the exact same Active Call logic
   (dial-stage/dial-ring/dialbtn CSS, disposition/sentiment/notes form); center panel repurposed as
-  a live-transcript display (reusing functionality that already existed) with the real GTM Engine
+  a live-transcript display (reusing functionality that already existed) with the real Nyra
   orbital mark (`Mark`) for its idle state, instead of inventing a call-script feature that
   doesn't exist yet.
 

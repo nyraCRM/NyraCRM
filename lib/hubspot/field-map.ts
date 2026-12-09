@@ -4,7 +4,7 @@
    Source: /Users/s9n-workmode/Downloads/hubspot-properties-export-contacts-19-other-objects-2026-08-06
    Generated: 2026-08-09
 
-   Two-way HubSpot ↔ GTM Engine field mapping (M79). FIELD_MAPPINGS is one row per usable
+   Two-way HubSpot ↔ Nyra field mapping (M79). FIELD_MAPPINGS is one row per usable
    HubSpot property across the 6 objects this CRM has a field-capable home for (contact, company,
    deal, product, quote, invoice); DEF_SPECS is the exact set of custom_field_defs this import
    creates or extends (see app/api/admin/import-hubspot-fields and lib/hubspot/import-plan.ts).

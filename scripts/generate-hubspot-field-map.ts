@@ -600,7 +600,7 @@ function buildOutputFile(mappings: FieldMapping[], defSpecs: (DefMeta & { key: s
    Source: ${sourceDir}
    Generated: ${new Date().toISOString().slice(0, 10)}
 
-   Two-way HubSpot ↔ GTM Engine field mapping (M79). FIELD_MAPPINGS is one row per usable
+   Two-way HubSpot ↔ Nyra field mapping (M79). FIELD_MAPPINGS is one row per usable
    HubSpot property across the 6 objects this CRM has a field-capable home for (contact, company,
    deal, product, quote, invoice); DEF_SPECS is the exact set of custom_field_defs this import
    creates or extends (see app/api/admin/import-hubspot-fields and lib/hubspot/import-plan.ts).

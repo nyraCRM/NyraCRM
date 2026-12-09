@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0012 (tasks table)
+--  Nyra — Neon production: apply migration 0012 (tasks table)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --  Adds a real `tasks` table — Outreach/Deals Tasks were previously hardcoded demo data
 --  with no persistence. Backs manual follow-ups plus auto-created tasks off a hot

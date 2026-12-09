@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: split "Location" into City/State/Country + ZIP/Postal Code
+--  Nyra — Neon production: split "Location" into City/State/Country + ZIP/Postal Code
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds 4 new custom fields shared across Leads AND Accounts (one field def row per key, same

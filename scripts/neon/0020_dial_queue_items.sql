@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0020 (dial_queue_items table)
+--  Nyra — Neon production: apply migration 0020 (dial_queue_items table)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Native power-dial queue (Phase 2, see docs/twilio-dialer.md) — one active queue per rep is

@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0011 (interaction opportunity id)
+--  Nyra — Neon production: apply migration 0011 (interaction opportunity id)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --  Adds interactions.opportunity_id — set only when an activity is logged from an
 --  opportunity's own "Log activity" button, so that opportunity's timeline no longer

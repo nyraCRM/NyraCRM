@@ -31,7 +31,7 @@ same `sanitizeActionConfig`/`sanitizeConditions` gates as one created in Admin �
        "gtm-engine": {
          "command": "node_modules/.bin/tsx",
          "args": ["--tsconfig", "scripts/tsconfig.scripts.json", "scripts/mcp-server.ts"],
-         "env": { "MCP_ACTOR_EMAIL": "prashanth@example.com" }
+         "env": { "MCP_ACTOR_EMAIL": "admin@example.com" }
        }
      }
    }
@@ -91,6 +91,7 @@ The object and field minimums both apply to reads. Mutations also require read a
 - `list_crm_objects` returns the business objects available to the connected user's role.
 - `describe_crm_object` lists field names and types, including custom fields configured in Admin → Fields and imported custom keys. Custom field paths use `custom.<key>`.
 - `list_crm_records` returns all visible fields by default. It accepts an explicit field projection and exact-match filters. Follow relationship IDs with a filter on the related object's ID. Use `next_offset` for additional pages.
+- `create_custom_field` lets an active Admin using a write-scoped key create a field for leads, accounts, contacts, opportunities, products, or documents. For example: `{"label":"Buying priority","field_type":"select","entity_types":["lead"],"options":["High","Low"]}`. It returns the definition and generated key, and records the creation in the audit log. Use `describe_crm_object` to discover the resulting `custom.<key>` path. Field dependencies and dynamic logic can be configured in Admin → Fields.
 
 For example, read open opportunity data for a known record using `{"object":"opportunities","fields":["id","name","nextStep"],"filters":[{"field":"id","equals":"OPPORTUNITY_ID"}]}` as the tool arguments. Hidden fields cannot be selected or filtered on.
 

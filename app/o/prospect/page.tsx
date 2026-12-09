@@ -1,4 +1,4 @@
-import { Icon, LemlistMark, LEMLIST_URL } from "@/components/crm/icons";
+import { Icon } from "@/components/crm/icons";
 import { Hero, Sep } from "@/components/crm/primitives";
 import { ProspectSearch, EnrichPerson } from "@/components/crm/lemlist/Prospecting";
 import { Card } from "@/components/crm/lemlist/ui";
@@ -34,7 +34,6 @@ export default async function ProspectPage() {
         lead="Find the right people,"
         res="before anyone else does."
         stats={credits != null ? `${credits.toLocaleString()} lemlist credits left — searching is free; finding emails, phones and buying committees spends credits.` : "Searching is free; finding emails, phones and buying committees spends lemlist credits."}
-        actions={<a className="pillbtn" href={LEMLIST_URL} target="_blank" rel="noopener"><LemlistMark size={14} />Open in Lemlist</a>}
       />
       <div style={{ height: 16 }} />
       <ProspectSearch saved={saved} personas={personas} roles={roles} />

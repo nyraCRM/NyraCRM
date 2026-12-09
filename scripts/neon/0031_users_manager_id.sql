@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration (users: manager_id)
+--  Nyra — Neon production: apply migration (users: manager_id)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds users.manager_id — the reporting hierarchy (M170), a self-FK to users.id. Nullable:

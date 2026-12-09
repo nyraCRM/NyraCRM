@@ -4,7 +4,8 @@ import { Icon } from "@/components/crm/icons";
 import { Badge, Hero } from "@/components/crm/primitives";
 import { requireAdmin } from "@/lib/auth/dal";
 import { integrations } from "@/lib/integrations/catalog";
-import { prospeoConfigured } from "@/lib/prospeo/client";
+import { credentialStatus } from "@/lib/integrations/credentials";
+import { CredentialForm } from "@/components/crm/integrations/CredentialForm";
 
 export const metadata = { title: "Admin · Integrations — Nyra" };
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ const connectionMethods = [
 export default async function AdminIntegrationsPage() {
   await requireAdmin();
 
+  const [prospeoStatus, xeStatus, lushaStatus, pdlStatus, floqerStatus] = await Promise.all([credentialStatus("PROSPEO_KEY"), credentialStatus("XE_API_KEY"), credentialStatus("LUSHA_API_KEY"), credentialStatus("PDL_KEY"), credentialStatus("FLOQER_API_KEY")]);
   const groups = new Map<string, ReactNode[]>();
   function add(vendor: string, row: ReactNode) {
     const rows = groups.get(vendor) ?? [];
@@ -25,7 +27,7 @@ export default async function AdminIntegrationsPage() {
     groups.set(vendor, rows);
   }
 
-  for (const integration of integrations) {
+  for (const integration of integrations.filter(({ id }) => id !== "lemlist" && id !== "gojiberry")) {
     const connected = integration.connected();
     add(integration.vendor,
       <div className="assoc" key={integration.id} style={{ flexWrap: "wrap" }}>
@@ -39,8 +41,11 @@ export default async function AdminIntegrationsPage() {
       </div>
     );
   }
-  add("Prospeo", <ServiceStatus key="enrichment" name="Lead enrichment" description="Enrich contact and company details." connected={prospeoConfigured()} envKey="PROSPEO_KEY" />);
-  add("Xe", <ServiceStatus key="exchange" name="Exchange rates" description="Convert currencies for Deals." connected={Boolean(process.env.XE_API_KEY?.trim())} envKey="XE_API_KEY" />);
+  add("Prospeo", <ServiceStatus key="enrichment" name="Lead enrichment" description="Enrich contact and company details." status={prospeoStatus} credential="PROSPEO_KEY" />);
+  add("Lusha", <ServiceStatus key="enrichment" name="Lead enrichment" description="Enrich contact details." status={lushaStatus} credential="LUSHA_API_KEY" />);
+  add("People Data Labs", <ServiceStatus key="enrichment" name="Company enrichment" description="Enrich company details." status={pdlStatus} credential="PDL_KEY" />);
+  add("Floqer", <ServiceStatus key="enrichment" name="Lead enrichment" description="Enrich leads from LinkedIn." status={floqerStatus} credential="FLOQER_API_KEY" />);
+  add("Xe", <ServiceStatus key="exchange" name="Exchange rates" description="Convert currencies for Deals." status={xeStatus} credential="XE_API_KEY" />);
   for (const [vendor, service] of [["Google", "Gmail"], ["Microsoft", "Microsoft 365"]]) {
     add(vendor, <div className="assoc" key={service}>
       <span className="vlogo" style={{ background: "var(--blue)" }}><Icon name="mail" /></span>
@@ -74,17 +79,13 @@ export default async function AdminIntegrationsPage() {
   );
 }
 
-function ServiceStatus({ name, description, connected, envKey }: { name: string; description: string; connected: boolean; envKey: string }) {
-  return (
+function ServiceStatus({ name, description, status, credential }: { name: string; description: string; status: "admin" | "environment" | "missing"; credential: string }) {
+  return <>
     <div className="assoc">
       <span className="vlogo" style={{ background: "var(--blue)" }}><Icon name="link" /></span>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: 600 }}>{name}</div>
-        <div style={{ fontSize: 12, color: "var(--t55)" }}>
-          {description}{!connected && <> · Set <code>{envKey}</code> on this deployment</>}
-        </div>
-      </div>
-      <Badge txt={connected ? "Configured" : "Not configured"} c={connected ? "#3DD680" : "#E6B800"} />
+      <div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{name}</div><div style={{ fontSize: 12, color: "var(--t55)" }}>{description}</div></div>
+      <Badge txt={status === "missing" ? "Not configured" : "Configured"} c={status === "missing" ? "#E6B800" : "#3DD680"} />
     </div>
-  );
+    <CredentialForm name={credential} status={status} />
+  </>;
 }

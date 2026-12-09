@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration (outreach engine)
+--  Nyra — Neon production: apply migration (outreach engine)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --  Mirrors drizzle/0057_outreach_engine.sql.
 --

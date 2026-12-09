@@ -22,8 +22,9 @@ export default async function EnrichmentPage() {
   ]);
   const signalsEnabled = defs.some((d) => d.key === "sig_profiled_at");
   // Prospeo's connection status is real (env-derived); other vendors stay static demo data.
+  const prospeoConnected = await prospeoConfigured();
   const vendors = enrichVendors.map((v) =>
-    v.name === "Prospeo" ? { ...v, status: prospeoConfigured() ? "Connected" : "Not connected" } : v
+    v.name === "Prospeo" ? { ...v, status: prospeoConnected ? "Connected" : "Not connected" } : v
   );
   return (
     <>
@@ -97,13 +98,13 @@ export default async function EnrichmentPage() {
         ))}
       </div>
 
-      {/* what enrichment resolves — lifted from the original GTM Engine model */}
+      {/* what enrichment resolves — lifted from the original Nyra model */}
       <div style={{ height: 18 }} />
       <div className="card">
         <div className="card-h">
           <h3>What enrichment resolves</h3>
           <div className="r">
-            <Chip>Carried from GTM Engine</Chip>
+            <Chip>Carried from Nyra</Chip>
           </div>
         </div>
         <div className="kpis" style={{ margin: "16px 18px" }}>

@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0018 (call_transcripts table)
+--  Nyra — Neon production: apply migration 0018 (call_transcripts table)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Part of the native Twilio dialer build, Phase 3 slice (see docs/twilio-dialer.md) — real-time

@@ -479,7 +479,7 @@ export async function deleteAccountActivity(accountId: string, interactionId: st
  *  credit enriching a contact for an account they don't own — createContact re-checks this same
  *  gate independently at actual write time. */
 export async function enrichContactByEmail(accountId: string, email: string): Promise<EnrichContactResult> {
-  if (!prospeoConfigured()) return { ok: false, error: "Prospeo isn't connected — set PROSPEO_KEY." };
+  if (!(await prospeoConfigured())) return { ok: false, error: "Prospeo isn't connected — ask an admin to configure it." };
   const u = await actor();
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich contacts." };
@@ -536,7 +536,7 @@ async function contactEnrichContext(
  *  Read-only — the returned fields only pre-fill the review form; updateContact() re-validates
  *  everything at actual save time. */
 export async function enrichContactProspeo(contactId: string): Promise<EnrichContactResult> {
-  if (!prospeoConfigured()) return { ok: false, error: "Prospeo isn't connected — set PROSPEO_KEY." };
+  if (!(await prospeoConfigured())) return { ok: false, error: "Prospeo isn't connected — ask an admin to configure it." };
   const u = await actor();
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich contacts." };
@@ -560,7 +560,7 @@ export async function enrichContactProspeo(contactId: string): Promise<EnrichCon
 
 /** Same as enrichContactProspeo() above, Vendor 2 (Lusha) instead. */
 export async function enrichContactLusha(contactId: string): Promise<EnrichContactResult> {
-  if (!lushaConfigured()) return { ok: false, error: "Lusha isn't connected — set LUSHA_API_KEY." };
+  if (!(await lushaConfigured())) return { ok: false, error: "Lusha isn't connected — ask an admin to configure it." };
   const u = await actor();
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich contacts." };
@@ -588,7 +588,7 @@ export async function enrichContactLusha(contactId: string): Promise<EnrichConta
  *  ownership like enrichContactByEmail above, so a rep can't burn a PDL credit on an account they
  *  don't own. */
 export async function enrichAccount(accountId: string): Promise<EnrichAccountResult> {
-  if (!pdlConfigured()) return { ok: false, error: "PDL isn't connected — set PDL_KEY." };
+  if (!(await pdlConfigured())) return { ok: false, error: "PDL isn't connected — ask an admin to configure it." };
   const u = await actor();
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich accounts." };

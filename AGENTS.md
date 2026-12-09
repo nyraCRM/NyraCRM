@@ -11,4 +11,4 @@ Visual tokens live in `app/globals.css`. The shared horizontal banner uses `app/
 # Project docs
 
 - `docs/crm-plan.md` — product spec & data model (source of truth) for the two-mode "GTM Engine" CRM.
-- `docs/prototypes/gtm-engine.html` — clickable HTML mockup.
+- `docs/prototypes/nyra.html` — clickable HTML mockup.

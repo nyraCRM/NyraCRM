@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — set the Opportunity pipeline stages (status-as-data)
+--  Nyra — set the Opportunity pipeline stages (status-as-data)
 --  Run in the Neon SQL Editor. Idempotent + safe to re-run.
 --
 --  Target order: Demo Booked → Qualified → Proposal → Negotiation →

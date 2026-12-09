@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migrations 0006 + 0007 (custom fields)
+--  Nyra — Neon production: apply migrations 0006 + 0007 (custom fields)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --  Adds the admin-defined custom-fields system: a shared field-defs table plus a
 --  `custom_fields` JSONB column on each of leads/accounts/contacts/opportunities, and

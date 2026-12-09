@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: add "Product Type" custom field to Leads
+--  Nyra — Neon production: add "Product Type" custom field to Leads
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  New Demo Outcome bubble on /o/leads/[id] (M44) shows Demo Date (existing admin-created

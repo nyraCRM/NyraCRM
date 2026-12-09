@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0025 (product/document custom fields)
+--  Nyra — Neon production: apply migration 0025 (product/document custom fields)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  M79: Products and commercial documents (Quotes/Invoices) become custom-field-capable

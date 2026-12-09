@@ -1,3 +1,5 @@
+import { getIntegrationCredential } from "@/lib/integrations/credentials";
+
 /* Thin Lusha API client — person enrichment keyed by name + company (Vendor 2 for New Lead's
    enrich flow, alongside lib/prospeo/client.ts's Vendor 1). Auth: header `api_key: <key>`, per
    Lusha's V3 API docs (docs.lusha.com). Env var is `LUSHA_API_KEY`, matching what's actually set
@@ -12,8 +14,8 @@
 const BASE_URL = "https://api.lusha.com";
 
 /** True when a Lusha API key is configured. Callers should degrade gracefully when false. */
-export function lushaConfigured(): boolean {
-  return Boolean(process.env.LUSHA_API_KEY);
+export async function lushaConfigured(): Promise<boolean> {
+  return Boolean(await getIntegrationCredential("LUSHA_API_KEY"));
 }
 
 export class LushaError extends Error {
@@ -107,12 +109,13 @@ function toDomain(website: string): string {
  *  limit) so the caller can tell "no data" apart from "broken", same contract as
  *  lib/prospeo/client.ts's enrichPersonByEmail(). */
 export async function enrichPersonByNameAndCompany(firstName: string, lastName: string, companyWebsite: string): Promise<LushaProfile | null> {
-  if (!lushaConfigured()) throw new LushaError("LUSHA_API_KEY is not set", 0);
+  const key = await getIntegrationCredential("LUSHA_API_KEY");
+  if (!key) throw new LushaError("Lusha is not configured", 0);
 
   const res = await fetch(`${BASE_URL}/v3/contacts/search-and-enrich`, {
     method: "POST",
     headers: {
-      api_key: process.env.LUSHA_API_KEY ?? "",
+      api_key: key,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

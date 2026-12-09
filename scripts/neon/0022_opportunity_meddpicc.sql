@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0022 (Opportunity MEDDPICC)
+--  Nyra — Neon production: apply migration 0022 (Opportunity MEDDPICC)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Replaces the Opportunity detail page's "Stakeholders" card with "MEDDPICC" (Metrics ·

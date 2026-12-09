@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0026 (custom field defs: section)
+--  Nyra — Neon production: apply migration 0026 (custom field defs: section)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds custom_field_defs.section — lets the Admin -> Fields console assign a custom field to a

@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration (approval processes)
+--  Nyra — Neon production: apply migration (approval processes)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds approval_processes + approval_requests (M172). Purely additive, and INERT until an admin

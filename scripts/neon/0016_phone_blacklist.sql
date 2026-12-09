@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0016 (phone_blacklist table)
+--  Nyra — Neon production: apply migration 0016 (phone_blacklist table)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Part of the native Twilio dialer build (see docs/twilio-dialer.md) — replaces the S9N Power

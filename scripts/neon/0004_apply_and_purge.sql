@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production bundle
+--  Nyra — Neon production bundle
 --  (1) apply migration 0004 (Deals objects)   (2) purge junk Outreach accounts/contacts
 --
 --  Run in the Neon SQL Editor (the sandbox can't reach Neon — see docs/handoff.md §3).

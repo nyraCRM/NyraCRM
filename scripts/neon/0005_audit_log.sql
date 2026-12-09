@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0005 (audit_logs)
+--  Nyra — Neon production: apply migration 0005 (audit_logs)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --  Needed before the admin-console Audit log works (it reads this table).
 --  Note: the Manager role and ownership are code/data only — NO schema change beyond this.

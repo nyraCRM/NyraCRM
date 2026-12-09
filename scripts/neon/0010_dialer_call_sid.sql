@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0010 (dialer call sid)
+--  Nyra — Neon production: apply migration 0010 (dialer call sid)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --  Adds interactions.dialer_call_sid — the Twilio CallSid used as the idempotency key
 --  for the new S9N Power Dialer webhook (app/api/webhooks/dialer), mirroring how

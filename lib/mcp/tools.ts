@@ -1,4 +1,4 @@
-/* The GTM Engine MCP toolset — lead and workflow-rule operations exposed to Claude.
+/* The Nyra MCP toolset — lead and workflow-rule operations exposed to Claude.
 
    Registration is a pure function of (server, db) so the same tools can be driven over stdio
    against the real database (scripts/mcp-server.ts) or in-process against PGlite
@@ -12,7 +12,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { eq, and, isNull, or, ilike, desc, inArray, sql, getTableColumns, type SQL, type Column } from "drizzle-orm";
-import { leads, leadStatuses, leadSources, users } from "@/lib/db/schema";
+import { leads, leadStatuses, leadSources, users, CUSTOM_FIELD_ENTITY_TYPES } from "@/lib/db/schema";
 import {
   createLeadRecord,
   updateLeadRecord,
@@ -24,7 +24,9 @@ import {
 } from "@/lib/db/leads-write";
 import { listLeadStatusRows } from "@/lib/db/lead-statuses";
 import { listLeadSourceRows } from "@/lib/db/lead-sources";
-import { listFieldDefs, listDiscoveredFields, canSeeField } from "@/lib/db/custom-fields";
+import { listFieldDefs, listDiscoveredFields, canSeeField, createFieldDef, FIELD_TYPES, SECTIONS_BY_ENTITY } from "@/lib/db/custom-fields";
+import { ROLES } from "@/lib/auth/constants";
+import { logAudit } from "@/lib/audit";
 import { atLeast, canEditRecord, isSystemLocked } from "@/lib/auth/rbac";
 import type { Role } from "@/lib/auth/config";
 import { listDisqualifyReasons } from "@/lib/db/disqualify-reasons";
@@ -359,6 +361,43 @@ export function registerGtmTools(
   /* ---- a read-scoped key stops here: the write tools below are never registered for it, so an
      agent set to run tools without approval cannot reach them even by name. ---- */
   if (scope !== "write") return server;
+
+  server.registerTool("create_custom_field", {
+    title: "Create custom field",
+    description: "Admin only. Create a custom field for one or more CRM objects. The returned key is used to read and write values. Select and multiselect fields require options; lookup fields require a target object.",
+    inputSchema: {
+      label: z.string().trim().min(1),
+      field_type: z.enum(FIELD_TYPES),
+      entity_types: z.array(z.enum(CUSTOM_FIELD_ENTITY_TYPES)).min(1),
+      options: z.array(z.string()).optional(),
+      required: z.boolean().optional(),
+      max_length: z.number().int().positive().optional(),
+      min: z.number().finite().optional(),
+      max: z.number().finite().optional(),
+      decimal_places: z.number().int().min(0).optional(),
+      lookup_entity_type: z.enum(["lead", "account", "contact", "opportunity"]).optional(),
+      preset_key: z.string().trim().min(1).optional().describe("Exact existing data key to promote; otherwise a key is generated from the label."),
+      section: z.string().optional().describe("Object-qualified section slug, e.g. lead.contact_details; omit for Additional details."),
+      position: z.number().int().min(0).optional(),
+      min_role: z.enum(ROLES).optional(),
+    },
+    annotations: WRITE,
+  }, async (args) => {
+    const user = await requireRole("Admin");
+    if (args.section && !args.entity_types.some((entity) => SECTIONS_BY_ENTITY[entity].some((section) => section.value === args.section))) {
+      throw new Error("Unknown section for the selected objects.");
+    }
+    if (args.min != null && args.max != null && args.min > args.max) throw new Error("Minimum cannot exceed maximum.");
+    const field = await createFieldDef(db, {
+      label: args.label, fieldType: args.field_type, entityTypes: args.entity_types,
+      options: args.options, required: args.required, maxLength: args.max_length,
+      min: args.min, max: args.max, decimalPlaces: args.decimal_places,
+      lookupEntityType: args.lookup_entity_type, presetKey: args.preset_key,
+      section: args.section, position: args.position, minRole: args.min_role,
+    }, user.id);
+    await logAudit(db, { actorId: user.id, action: "field_def.created", entityType: "field_def", entityId: field.id, summary: `Added custom field "${field.label}" (${field.entityTypes.join(", ")})` });
+    return json({ created: true, field });
+  });
 
   server.registerTool(
     "add_lead",

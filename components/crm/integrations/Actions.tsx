@@ -28,13 +28,13 @@ const surfaces: Record<string, Surfaces> = {
 };
 
 export function IntegrationActions({ slot }: { slot: Slot }) {
-  return connectedIntegrations().map(({ id }) => <Fragment key={id}>{surfaces[id]?.[slot]?.()}</Fragment>);
+  return connectedIntegrations().filter(({ id }) => id !== "lemlist" && id !== "gojiberry").map(({ id }) => <Fragment key={id}>{surfaces[id]?.[slot]?.()}</Fragment>);
 }
 
 export function IntegrationLeadActions({ lead }: { lead: LeadDetail }) {
-  return connectedIntegrations().map(({ id }) => <Fragment key={id}>{surfaces[id]?.leadAction?.(lead)}</Fragment>);
+  return connectedIntegrations().filter(({ id }) => id !== "lemlist" && id !== "gojiberry").map(({ id }) => <Fragment key={id}>{surfaces[id]?.leadAction?.(lead)}</Fragment>);
 }
 
 export function IntegrationLeadCards({ lead, roles }: { lead: LeadDetail; roles: Roles }) {
-  return connectedIntegrations().map(({ id }) => <Fragment key={id}>{surfaces[id]?.leadCard?.(lead, roles)}</Fragment>);
+  return connectedIntegrations().filter(({ id }) => id !== "lemlist" && id !== "gojiberry").map(({ id }) => <Fragment key={id}>{surfaces[id]?.leadCard?.(lead, roles)}</Fragment>);
 }

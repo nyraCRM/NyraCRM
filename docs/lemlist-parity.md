@@ -1,10 +1,10 @@
 # Lemlist parity: native support for the whole Lemlist API
 
-Goal (set 2026-10-24): GTM Engine supports every Lemlist API capability natively, with CRM screens
+Goal (set 2026-10-24): Nyra supports every Lemlist API capability natively, with CRM screens
 rather than just a pass-through, so a rep never needs to open Lemlist.
 
 Source: the full API reference at https://developer.lemlist.com/llms-full.txt (crawled 2026-10-24),
-which has **211 endpoints in 28 groups**. GTM Engine called **13** of them when this was written; it now uses **185**.
+which has **211 endpoints in 28 groups**. Nyra called **13** of them when this was written; it now uses **185**.
 client is `lib/lemlist/client.ts`.
 
 ## Constraints that shape every phase
@@ -56,7 +56,7 @@ npm run lemlist:ingest-smoke
 
 ## Phases
 
-| # | Phase | Lemlist groups | What it adds in GTM Engine |
+| # | Phase | Lemlist groups | What it adds in Nyra |
 |---|---|---|---|
 | 0 | Unsubscribe fix ✅ | webhooks (events) | `entityUnsubscribed` / `variableUnsubscribed` / `apiUnsubscribed` / `manualUnsubscribed` are logged as unsubscribes and set the lead to Do Not Contact |
 | 1 | Foundations ✅ (2026-10-24) | team, users, webhooks, activities | **Admin → Integrations → Lemlist** (`/o/admin/integrations/lemlist`): credits, every member's mailboxes (status, daily limit, lemwarm), LinkedIn status and limits editor (Manager), which campaigns each member sends in, and the API key's own channels. **Webhook manager** (Admin): lists every hook with disabled/error state, "Subscribe to all events" registers this deployment once with no `type` (the URL and its secret are built on the server; a 409 "already exists" counts as success), and deletes other hooks but refuses to delete our own. Activity sync fixed: `GET /activities` now sends the mandatory `version=v2` and filters with `minDate` (the old `createdAt[gte]` isn't a documented parameter). 39 of 113 activity types now map to a kind (replies, interest and sends on LinkedIn, WhatsApp and SMS; meetings; out-of-office). MCP: `get_lemlist_workspace`. Shared code for later phases: `lib/lemlist/guard.ts` (role check, audit, refresh), `components/crm/lemlist/ui.tsx`, `lib/mcp/lemlist-tools.ts`, and a spec-checked test stub. **Deferred:** deleting a call's recording and transcript (`DELETE /activities/{id}/recording-transcript`), which has no screen yet |

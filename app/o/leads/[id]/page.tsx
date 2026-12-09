@@ -283,7 +283,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <CustomFieldsCard fieldDefs={extraContactDetailsDefs} values={l.customFields} bare />
           </div>
           {hasDb() && user && !locked && (
-            floqerConfigured() ? (
+            (await floqerConfigured()) ? (
               <FloqerEnrichButton action={enrichLeadWithFloqer.bind(null, l.key)} hasLinkedin={Boolean(l.linkedin)} />
             ) : (
               <div style={{ fontSize: 11.5, color: "var(--t55)" }}>Floqer isn&apos;t connected.</div>

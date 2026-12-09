@@ -1,4 +1,4 @@
-# OXYGEN gtm-skills vs GTM Engine — what they have that we don't
+# OXYGEN gtm-skills vs Nyra — what they have that we don't
 
 Source: github.com/OXYGEN-CRO/gtm-skills (25 skills, ~1.1 MB of playbooks), read 2026-10-28.
 The repo is a set of instruction files for OXYGEN's hosted product (CLI `oxygen …`); the
@@ -39,7 +39,7 @@ TAM contacts × emails per contact ÷ 42 weekdays.
 
 ## Gap table
 
-| Capability | OXYGEN | GTM Engine (before this change) | Action |
+| Capability | OXYGEN | Nyra (before this change) | Action |
 |---|---|---|---|
 | AI reply triage on every reply | yes, labels + suggested reply | engine replies stored as `reply` → shown "neutral"; no `meeting` mapping at all | **built** |
 | Interested reply → act same day | yes | generic follow-up task | **built** (task due now, "interested" in title) |

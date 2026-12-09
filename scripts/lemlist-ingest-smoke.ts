@@ -38,11 +38,11 @@ async function main() {
   // the enrollment webhook) is now supposed to assign ownership to this one account deliberately
   // (resolveLemlistLeadOwnerId(), lib/db/leads-write.ts) rather than createLeadRecord()'s generic
   // "first user on file" fallback — inserted early so every scenario below exercises the real path.
-  const [prashanthUser] = await db
+  const [adminUser] = await db
     .insert(users)
-    .values({ name: "Prashanth Sridhar", email: "prashanth@example.com" })
+    .values({ name: "Admin User", email: "admin@example.com" })
     .returning();
-  process.env.LEMLIST_LEAD_OWNER_EMAIL = prashanthUser.email;
+  process.env.LEMLIST_LEAD_OWNER_EMAIL = adminUser.email;
 
   const [lead] = await db
     .insert(leads)
@@ -336,7 +336,7 @@ async function main() {
     check("email from lemlist profile", newLead?.email === "nora@northwind.io");
     const newLeadCf = newLead?.customFields as Record<string, unknown> | null;
     check("extra lemlist field (not a named one) captured on the new lead", newLeadCf?.industry === "Software", newLeadCf);
-    check("auto-created lead is owned by the deliberate lemlist-lead owner, not an arbitrary 'first user'", newLead?.leadOwnerId === prashanthUser.id, newLead);
+    check("auto-created lead is owned by the deliberate lemlist-lead owner, not an arbitrary 'first user'", newLead?.leadOwnerId === adminUser.id, newLead);
     const rows4 = await db.select().from(interactions).where(eq(interactions.lemlistActivityId, "act_4"));
     check("interaction linked to new lead", rows4[0]?.leadId === newLead?.id);
 
@@ -810,9 +810,9 @@ async function main() {
     check("status created", u1.ok && u1.status === "created", u1);
     const [enrolledLead] = await db.select().from(leads).where(eq(leads.email, "wren@birchcap.io"));
     check("lead created with lemlist linkage", enrolledLead?.lemlistLeadId === "lem_lead_enroll_new" && enrolledLead?.lemlistCampaignId === "cam_1", enrolledLead);
-    check("owned by the deliberate lemlist-lead owner, not repUser or an arbitrary 'first user'", enrolledLead?.leadOwnerId === prashanthUser.id, enrolledLead);
+    check("owned by the deliberate lemlist-lead owner, not repUser or an arbitrary 'first user'", enrolledLead?.leadOwnerId === adminUser.id, enrolledLead);
     const enrollQueueRows = await db.select().from(dialQueueItems).where(eq(dialQueueItems.leadId, enrolledLead!.id));
-    check("a freshly-created lead IS queued for that owner (not stranded until a manual Build Queue)", enrollQueueRows.length === 1 && enrollQueueRows[0].status === "pending" && enrollQueueRows[0].ownerId === prashanthUser.id, enrollQueueRows);
+    check("a freshly-created lead IS queued for that owner (not stranded until a manual Build Queue)", enrollQueueRows.length === 1 && enrollQueueRows[0].status === "pending" && enrollQueueRows[0].ownerId === adminUser.id, enrollQueueRows);
 
     console.log("Scenario U2 — replaying the same enrollment (same email) does not create a duplicate Lead");
     const u2 = await ingestLemlistLeadAdded(db, {

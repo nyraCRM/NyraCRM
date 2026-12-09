@@ -1286,9 +1286,9 @@ async function main() {
   check("the non-lemlist lead is excluded even though it has an owner and no phone", !phoneCandidateIds.has(phoneNotLemlist.id), phoneCandidates);
 
   console.log("Scenario X — fix-lemlist-lead-owner: corrects lemlist leads mis-owned by the old arbitrary 'first user' default");
-  // prashanth@example.com is already seeded by seedReference() above (SEED_USERS, lib/db/seed.ts)
+  // admin@example.com is already seeded by seedReference() above (SEED_USERS, lib/db/seed.ts)
   // as the real Admin account — reuse it rather than inserting a duplicate.
-  const [correctOwner] = await db.select().from(users).where(eq(users.email, "prashanth@example.com")).limit(1);
+  const [correctOwner] = await db.select().from(users).where(eq(users.email, "admin@example.com")).limit(1);
   const [wrongOwnerLead] = await db
     .insert(leads)
     .values({ firstName: "Rakesh-owned", email: "misowned@fixowner.io", statusId: qStatus.id, lemlistLeadId: "lem_fo_1", leadOwnerId: backfillOwner.id })

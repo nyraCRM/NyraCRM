@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0027 (interactions: operator)
+--  Nyra — Neon production: apply migration 0027 (interactions: operator)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Adds interactions.operator — which telephony backend (Twilio or Telnyx) placed a native-

@@ -1,5 +1,5 @@
 -- ============================================================================
---  GTM Engine — Neon production: apply migration 0013 (lead pipeline v2)
+--  Nyra — Neon production: apply migration 0013 (lead pipeline v2)
 --  Run in the Neon SQL Editor (sandbox can't reach Neon). Idempotent + safe to re-run.
 --
 --  Two changes, together:

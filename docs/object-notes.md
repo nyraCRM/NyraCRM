@@ -1,6 +1,6 @@
-# Object Feature Notes — GTM Engine CRM
+# Object Feature Notes — Nyra CRM
 
-_Status: working doc for Prashanth to edit · last updated: 2026-07-20_
+_Status: working doc for the team to edit · last updated: 2026-07-20_
 
 A per-object **feature/behaviour** companion to `docs/object-fields.md` (which is the exhaustive
 field + Frappe-origin reference). For every object this gives: **Purpose**, **Where it surfaces**,

@@ -40,7 +40,7 @@ export async function GET(req: Request) {
   });
   await touchLastLogin(getDb(), user.id);
 
-  const res = NextResponse.redirect(new URL("/o/assistant", origin));
+  const res = NextResponse.redirect(new URL("/login/welcome", origin));
   res.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

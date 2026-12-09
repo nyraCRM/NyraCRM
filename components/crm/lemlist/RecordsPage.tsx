@@ -3,7 +3,7 @@
    offer explicit actions (lists, notes, pushes to the connected CRM, copies into this CRM).
    Nothing syncs on its own. */
 import Link from "next/link";
-import { Icon, LemlistMark, LEMLIST_URL } from "@/components/crm/icons";
+import { Icon } from "@/components/crm/icons";
 import { Hero, Sep } from "@/components/crm/primitives";
 import { RecordsTable } from "@/components/crm/lemlist/CrmViews";
 import { getCurrentUser } from "@/lib/auth/dal";
@@ -44,7 +44,6 @@ export async function LemlistRecordsPage({ entity, sp }: { entity: "contacts" | 
         lead={entity === "contacts" ? "Lemlist's people," : "Lemlist's companies,"}
         res="side by side with yours."
         stats="Read from lemlist's own CRM. Copying into this CRM, pushing to HubSpot/Salesforce/Pipedrive and list changes only happen when you click."
-        actions={<a className="pillbtn" href={LEMLIST_URL} target="_blank" rel="noopener"><LemlistMark size={14} />Open in Lemlist</a>}
       />
       <div style={{ height: 12 }} />
       {tabs}
