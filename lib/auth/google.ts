@@ -2,8 +2,8 @@
    Hand-rolled against Google's endpoints (no NextAuth) to stay portable and to avoid betting the
    auth floor on library compatibility with this fork's renamed `proxy` convention.
 
-   Activates only when GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET are set; the login page hides the
-   Google button otherwise. Restrict sign-ins to a Workspace domain with GOOGLE_ALLOWED_DOMAIN. */
+   Activates only when GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET are set. Restrict sign-ins to a
+   Workspace domain with GOOGLE_ALLOWED_DOMAIN. */
 
 const AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";

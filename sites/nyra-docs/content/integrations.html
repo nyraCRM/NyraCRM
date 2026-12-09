@@ -1,5 +1,13 @@
 <h2 id="google">Google</h2>
 <p>Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>. For CRM sign-in, register <code>/api/auth/google/callback</code> on your HTTPS origin. For sending accounts, also register <code>/api/mailboxes/google/callback</code>, enable the Gmail API and allow <code>gmail.send</code> and <code>gmail.readonly</code>. Connect a test Gmail account under <strong>Admin → Integrations → Google → Manage</strong>, then confirm a test sequence can send and detect a reply.</p>
+<h3 id="google-approval">Google OAuth setup and approval</h3>
+<ol class="steps">
+<li>Create a Google Cloud project, configure its OAuth consent screen and choose Internal for your Workspace organization or External for other users. Create a Web application OAuth client with the exact HTTPS redirect URIs above. Set the client ID and secret on your deployment; optionally set <code>GOOGLE_ALLOWED_DOMAIN</code>.</li>
+<li>Test with Google accounts added as test users where required, and invite their email addresses in Nyra. Google sign-in requests only <code>openid email profile</code> and does not automatically create Nyra users. Internal apps do not need Google verification; basic identity scopes have different testing rules from Gmail scopes.</li>
+<li>For an external production app, complete the consent screen branding, verify authorized domains, provide a homepage, privacy policy and support contact, and publish the app. Submit branding for Google verification when you want its name or logo shown and respond to any review requests.</li>
+<li>Gmail permissions are separate from sign-in. Public apps requesting sensitive or restricted scopes require additional verification; prepare scope justifications and a demonstration video. A security assessment may be required when restricted data is stored or transmitted through servers.</li>
+</ol>
+<p>See Google's <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/overview">OAuth app state and verification guide</a> and <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification">restricted scope requirements</a>.</p>
 
 <h2 id="gojiberry">Gojiberry AI</h2>
 <p>Create separate lead-creation and reply webhooks in Gojiberry. Configure <code>GOJIBERRY_WEBHOOK_SECRET</code> and <code>GOJIBERRY_WEBHOOK_SECRET_REPLY</code> and use the matching event URLs in the <a href="hooks.html#provider-hooks">webhook reference</a>. Send one test event of each type. Check Outreach → Leads and the matched lead’s timeline. Check runtime logs if a reply cannot be matched.</p>

@@ -60,7 +60,7 @@ export default function LoginForm({
         </button>
       </form>
 
-      {googleEnabled && (
+      {
         <>
           <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--t40)", fontSize: 11 }}>
             <span style={{ flex: 1, height: 1, background: "var(--border)" }} />
@@ -68,7 +68,7 @@ export default function LoginForm({
             <span style={{ flex: 1, height: 1, background: "var(--border)" }} />
           </div>
           <a
-            href="/api/auth/google"
+            href={googleEnabled ? "/api/auth/google" : "/login?error=google"}
             style={{
               display: "flex",
               alignItems: "center",
@@ -86,8 +86,9 @@ export default function LoginForm({
           >
             Continue with Google
           </a>
+          {!googleEnabled && <div style={{ fontSize: 12, color: "var(--t55)", textAlign: "center" }}>Google sign-in requires setup by your workspace admin.</div>}
         </>
-      )}
+      }
     </div>
   );
 }

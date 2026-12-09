@@ -70,6 +70,7 @@ export default async function DocsPage() {
 
   const nav = [
     ["overview", "Overview"],
+    ["google-sign-in", "Google sign-in"],
     ["mcp", "MCP server"],
     ["mcp-tools", "MCP tool reference"],
     ["lead-webhook", "Web-to-lead API"],
@@ -116,6 +117,18 @@ export default async function DocsPage() {
         </table>
         </div>
         <div className="note"><Icon name="sparkles" /><span>Keys are shown once when created. Treat them like passwords: anyone holding a write key can change records as the user it belongs to.</span></div>
+      </Section>
+
+      <Section id="google-sign-in" title="Google sign-in and approval">
+        <p>Google sign-in uses <C>openid email profile</C> and is limited to users already invited to this workspace. It does not create accounts automatically.</p>
+        <ol style={{ paddingLeft: 18 }}>
+          <li>In Google Cloud, create a project and configure the OAuth consent screen. Choose Internal for your Workspace organization or External for users outside it.</li>
+          <li>Create a Web application OAuth client and register <C>{origin}/api/auth/google/callback</C> as an authorized redirect URI. Set <C>GOOGLE_CLIENT_ID</C> and <C>GOOGLE_CLIENT_SECRET</C> on the deployment; optionally set <C>GOOGLE_ALLOWED_DOMAIN</C> to restrict Workspace accounts.</li>
+          <li>For testing, add test users where required and invite their email addresses in Nyra. Test the full sign-in flow. Internal apps do not require Google verification; basic identity scopes have different testing rules from Gmail scopes.</li>
+          <li>For an external production app, complete the consent screen branding, verify your authorized domains, and provide your homepage, privacy policy, and support contact. Publish the app and submit branding for Google verification when you want its name or logo shown. Respond to Google&apos;s review requests.</li>
+          <li>Gmail sending and reading require separate permissions and may require sensitive or restricted scope verification, a demonstration video, and a security assessment if restricted data is stored or transmitted through servers. Register <C>{origin}/api/mailboxes/google/callback</C> and enable the Gmail API for that integration.</li>
+        </ol>
+        <p>Review Google&apos;s <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/overview">app state and verification guide</a> and <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification">restricted scope requirements</a> before submitting.</p>
       </Section>
 
       <Section id="mcp" title="MCP server" chip="Streamable HTTP">
