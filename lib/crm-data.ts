@@ -93,6 +93,10 @@ export const companies: Company[] = [
   { id: "c3", name: "Brackenfield Construction", sector: "Construction", hq: "Manchester", employees: "520", status: "Active", score: 7 },
   { id: "c4", name: "Verity Professional Services", sector: "Professional Services", hq: "Bristol", employees: "160", status: "Customer", score: 8 },
   { id: "c5", name: "Northwind Health Group", sector: "Healthcare", hq: "Leeds", employees: "1,100", status: "Lead", score: 6 },
+  { id: "c6", name: "Larkmere Components", sector: "Manufacturing", hq: "Sheffield", employees: "310", status: "Active", score: 8 },
+  { id: "c7", name: "Fenwick Quay Logistics", sector: "Logistics", hq: "Liverpool", employees: "74", status: "Lead", score: 7 },
+  { id: "c8", name: "Morrowvale Housing", sector: "Housing", hq: "Birmingham", employees: "680", status: "Customer", score: 9 },
+  { id: "c9", name: "Tallowbrook Retail", sector: "Retail", hq: "Cardiff", employees: "125", status: "Churned", score: 4 },
 ];
 
 export const contacts: Contact[] = [
@@ -103,6 +107,11 @@ export const contacts: Contact[] = [
   { id: "p5", name: "James Okafor", role: "Head of Operations", company: "c3", email: "james.okafor@brackenfield.co.uk", last: "3 days ago" },
   { id: "p6", name: "Sophie Laurent", role: "Head of Transformation", company: "c4", email: "sophie.laurent@verity.co.uk", last: "2 weeks ago" },
   { id: "p7", name: "Marcus Bell", role: "Chief Executive", company: "c5", email: "marcus.bell@northwindhealth.nhs.uk", last: "5 days ago" },
+  { id: "p8", name: "Nadia Farrow", role: "Operations Director", company: "c6", email: "nadia.farrow@larkmere.example", last: "3 days ago" },
+  { id: "p9", name: "Daniel Mirek", role: "IT Manager", company: "c6", email: "daniel.mirek@larkmere.example", last: "1 week ago" },
+  { id: "p10", name: "Leila Rowen", role: "Managing Director", company: "c7", email: "leila.rowen@fenwickquay.example", last: "6 days ago" },
+  { id: "p11", name: "Owen Ellery", role: "Head of Customer Services", company: "c8", email: "owen.ellery@morrowvale.example", last: "2 weeks ago" },
+  { id: "p12", name: "Mira Kersey", role: "Finance Director", company: "c9", email: "mira.kersey@tallowbrook.example", last: "3 months ago" },
 ];
 
 // M159 — mirrors lib/db/opportunity-stages.ts's ROLE_DEFAULTS; the demo-mode (no DATABASE_URL)
@@ -141,6 +150,10 @@ export const opps: Opportunity[] = [
   { id: "o4", name: "Knowledge synthesis programme", company: "c4", stage: "Closed Won", value: 34000, contacts: ["p6"], primary: "p6", doc: "Receipt", docNo: "REC-0009", opened: "8 May" },
   { id: "o5", name: "Legacy DMS replacement", company: "c1", stage: "Closed Lost", value: 22000, contacts: ["p1"], primary: "p1", doc: "Quote", docNo: "QUO-0021", opened: "3 Apr" },
   { id: "o6", name: "Nyra evaluation", company: "c5", stage: "Demo Done", value: 15000, estimated: true, contacts: ["p7"], primary: "p7", doc: null, docNo: null, opened: "16 Jul", fromOutreach: true },
+  { id: "o7", name: "Production reporting pilot", company: "c6", stage: "Technical Validation", value: 32000, contacts: ["p8", "p9"], primary: "p8", doc: null, docNo: null, opened: "4 Jul" },
+  { id: "o8", name: "Dispatch workflow assessment", company: "c7", stage: "Demo Done", value: 12000, estimated: true, contacts: ["p10"], primary: "p10", doc: null, docNo: null, opened: "10 Jul" },
+  { id: "o9", name: "Resident enquiries rollout", company: "c8", stage: "Closed Won", value: 42000, contacts: ["p11"], primary: "p11", doc: "Receipt", docNo: "REC-0011", opened: "22 Apr" },
+  { id: "o10", name: "Store operations pilot", company: "c9", stage: "Closed Lost", value: 16500, contacts: ["p12"], primary: "p12", doc: "Quote", docNo: "QUO-0028", opened: "19 Mar" },
 ];
 
 export const interactions: Interaction[] = [
@@ -151,6 +164,10 @@ export const interactions: Interaction[] = [
   { id: "i5", type: "note", contact: "p3", opp: "o2", title: "Champion identified", date: "14 Jul", text: "Priya is our champion; Tomas (CFO) holds the budget and will want an ROI view before proposal sign-off." },
   { id: "i6", type: "email", contact: "p7", opp: null, title: "Re: Introduction from HIMSS", date: "11 Jul", synced: "Outreach", dir: "in", text: '"Happy to find 30 minutes next fortnight. We are early in exploring this — no active project yet, but curious." Logged against the contact; no opportunity opened yet.' },
   { id: "i7", type: "meeting", contact: "p6", opp: "o4", title: "Kick-off & handover", date: "1 Jul", text: "Programme signed. Ran kick-off with Sophie and her transformation leads; receipt issued and onboarding scheduled." },
+  { id: "i8", type: "meeting", contact: "p8", opp: "o7", title: "Pilot requirements review", date: "12 Jul", text: "Nadia wants to reduce time spent consolidating production reports across two sites. Daniel will review the data export and security requirements before a pilot is approved." },
+  { id: "i9", type: "call", contact: "p10", opp: "o8", title: "Initial discovery", date: "9 Jul", text: "Leila described a small dispatch team managing exceptions in shared spreadsheets. She is comparing options and plans to revisit the budget next quarter." },
+  { id: "i10", type: "meeting", contact: "p11", opp: "o9", title: "First-month review", date: "3 Jul", text: "Owen reported a smoother handoff for resident enquiries. The team asked for a follow-up on reporting before expanding to another office." },
+  { id: "i11", type: "note", contact: "p12", opp: "o10", title: "Pilot closed", date: "20 Apr", text: "Mira confirmed the team paused the project after a budget review. No further evaluation is scheduled." },
 ];
 
 /* Deal-mode tasks (kept for the shared contact record). */
