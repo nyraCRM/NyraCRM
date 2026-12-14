@@ -18,6 +18,7 @@ export default function NewRecord({
   action,
   submitLabel,
   disabledReason,
+  hidden,
 }: {
   button: string;
   buttonClass?: string;
@@ -31,6 +32,7 @@ export default function NewRecord({
   action: (fd: FormData) => Promise<Result>;
   submitLabel: string;
   disabledReason?: string; // e.g. "Create an account first" when a required select has no options
+  hidden?: { name: string; value: string }[];
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -90,6 +92,7 @@ export default function NewRecord({
             </div>
 
             <div className="modal-b">
+              {hidden?.map((h) => <input key={h.name} type="hidden" name={h.name} value={h.value} />)}
               {disabledReason ? (
                 <p style={{ color: "var(--t55)", fontSize: 13, padding: "6px 2px" }}>{disabledReason}</p>
               ) : (

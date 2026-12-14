@@ -14,6 +14,7 @@ import OpportunityOverviewCard from "@/components/crm/cards/OpportunityOverviewC
 import OpportunityMeddpiccCard from "@/components/crm/cards/OpportunityMeddpiccCard";
 import ActivityCommsTimeline from "@/components/crm/cards/ActivityCommsTimeline";
 import OpportunityCommercialCard from "@/components/crm/cards/OpportunityCommercialCard";
+import OpportunityContactsCard from "@/components/deals/OpportunityContactsCard";
 import ExtraFieldsSection from "@/components/crm/ExtraFieldsSection";
 import { money, msaMeta, stageColor } from "@/lib/crm-data";
 import { fmtDate, fmtDateTime } from "@/lib/format-date";
@@ -211,6 +212,20 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
           customFields={o.customFields}
         />
       </EditableCard>
+    ),
+    "opportunity.contacts": (
+      <div className="card">
+        <div className="card-h">
+          <h2>Contacts</h2>
+          <span className="chip">{o.contacts.length}</span>
+        </div>
+        <OpportunityContactsCard
+          opportunityId={o.id}
+          contacts={o.contacts}
+          candidates={o.accountContacts.filter((c) => !o.contacts.some((linked) => linked.id === c.id))}
+          canEdit={hasDb() && Boolean(user) && !locked}
+        />
+      </div>
     ),
     "opportunity.timeline": (
       <div className="card" style={{ gridColumn: `span ${spanFor("opportunity.timeline")}`, minHeight: heightFor("opportunity.timeline") }}>

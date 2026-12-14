@@ -166,6 +166,61 @@ export async function createOpportunityRecord(
   return { id: row.id };
 }
 
+/** Link another contact. The first contact on an opportunity becomes primary. */
+export async function addOpportunityContactLink(db: AnyPgDb, opportunityId: string, contactId: string): Promise<void> {
+  const contact = clean(contactId);
+  if (!contact) throw new Error("Pick a contact.");
+  const [person] = await db.select({ id: contacts.id }).from(contacts).where(and(eq(contacts.id, contact), isNull(contacts.deletedAt))).limit(1);
+  if (!person) throw new Error("Contact not found.");
+  const [existing] = await db
+    .select({ contactId: opportunityContacts.contactId })
+    .from(opportunityContacts)
+    .where(and(eq(opportunityContacts.opportunityId, opportunityId), eq(opportunityContacts.contactId, contact)))
+    .limit(1);
+  if (existing) throw new Error("That contact is already on this opportunity.");
+  const [primary] = await db
+    .select({ contactId: opportunityContacts.contactId })
+    .from(opportunityContacts)
+    .where(and(eq(opportunityContacts.opportunityId, opportunityId), eq(opportunityContacts.isPrimary, true)))
+    .limit(1);
+  await db.insert(opportunityContacts).values({ opportunityId, contactId: contact, isPrimary: !primary });
+}
+
+/** Move the single primary checkmark. Clears the previous primary first so the unique index holds. */
+export async function setOpportunityPrimaryContact(db: AnyPgDb, opportunityId: string, contactId: string): Promise<void> {
+  const contact = clean(contactId);
+  if (!contact) throw new Error("Pick a contact.");
+  await db.transaction(async (tx) => {
+    const [link] = await tx
+      .select({ contactId: opportunityContacts.contactId })
+      .from(opportunityContacts)
+      .where(and(eq(opportunityContacts.opportunityId, opportunityId), eq(opportunityContacts.contactId, contact)))
+      .limit(1);
+    if (!link) throw new Error("That contact is not on this opportunity.");
+    await tx.update(opportunityContacts).set({ isPrimary: false }).where(eq(opportunityContacts.opportunityId, opportunityId));
+    await tx
+      .update(opportunityContacts)
+      .set({ isPrimary: true })
+      .where(and(eq(opportunityContacts.opportunityId, opportunityId), eq(opportunityContacts.contactId, contact)));
+  });
+}
+
+/** A primary contact stays until another contact is marked primary. */
+export async function removeOpportunityContactLink(db: AnyPgDb, opportunityId: string, contactId: string): Promise<void> {
+  const contact = clean(contactId);
+  if (!contact) throw new Error("Pick a contact.");
+  const [link] = await db
+    .select({ isPrimary: opportunityContacts.isPrimary })
+    .from(opportunityContacts)
+    .where(and(eq(opportunityContacts.opportunityId, opportunityId), eq(opportunityContacts.contactId, contact)))
+    .limit(1);
+  if (!link) throw new Error("That contact is not on this opportunity.");
+  if (link.isPrimary) throw new Error("Make another contact primary before removing this one.");
+  await db
+    .delete(opportunityContacts)
+    .where(and(eq(opportunityContacts.opportunityId, opportunityId), eq(opportunityContacts.contactId, contact)));
+}
+
 export async function createProductRecord(
   db: AnyPgDb,
   input: { sku: string; name: string; listPrice?: number | null; productLine?: string; unit?: string; billingFrequency?: string; active?: boolean },

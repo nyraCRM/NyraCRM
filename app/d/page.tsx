@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Hero, Sdot, Sep, AvG } from "@/components/crm/primitives";
 import { money, currencySymbol, stageColor, senti } from "@/lib/crm-data";
-import { listOpps, listAccounts, getDealsFunnel, getClosedWonArrTrend, getClosedArrSummary, listStages, STAGNANT_DAYS } from "@/lib/data/deals";
+import { listOpps, listContactsWithAccounts, getDealsFunnel, getClosedWonArrTrend, getClosedArrSummary, listStages, STAGNANT_DAYS } from "@/lib/data/deals";
 import { getCurrentCurrency, getCurrentFiscalYearStartMonth } from "@/lib/db/org-settings";
 import { hasDb, getDb } from "@/lib/db/client";
 import { listLeadSourceRows } from "@/lib/db/lead-sources";
@@ -15,9 +15,9 @@ export const dynamic = "force-dynamic"; // reads the DB per-request when DATABAS
 
 export default async function DealsDashboard() {
   const fyStartMonth = await getCurrentFiscalYearStartMonth();
-  const [all, accounts, funnel, arrTrend, arrSummary, currency, sourceRows, stages] = await Promise.all([
+  const [all, contactChoices, funnel, arrTrend, arrSummary, currency, sourceRows, stages] = await Promise.all([
     listOpps(),
-    listAccounts(),
+    listContactsWithAccounts(),
     getDealsFunnel(),
     getClosedWonArrTrend(),
     getClosedArrSummary(fyStartMonth),
@@ -25,7 +25,7 @@ export default async function DealsDashboard() {
     hasDb() ? listLeadSourceRows(getDb()) : Promise.resolve([]),
     listStages(),
   ]);
-  const accOpts = accounts.map((a) => ({ value: a.id, label: a.name }));
+  const contactOpts = contactChoices.map((c) => ({ value: c.id, label: c.name }));
   const sourceOpts = sourceRows.map((s) => ({ value: s.label, label: s.label }));
   // M159 — per-stage forecast weight now lives on the stage row itself (Admin → Pipeline),
   // replacing the old hardcoded STAGE_WEIGHT literal that broke the moment a stage was renamed.
@@ -57,14 +57,14 @@ export default async function DealsDashboard() {
             button="New opportunity"
             buttonClass="pillbtn"
             title="New opportunity"
-            subtitle="Create a deal directly"
+            subtitle="The contact you pick becomes the primary contact"
             icon="handshake"
             submitLabel="Create opportunity"
             action={createOpportunity}
-            disabledReason={accOpts.length === 0 ? "Add an account first — an opportunity belongs to an account." : undefined}
+            disabledReason={contactOpts.length === 0 ? "Add a contact on an account first — an opportunity belongs to a contact." : undefined}
             fields={[
               { name: "name", label: "Opportunity name", required: true, full: true, placeholder: "Cognitive OS rollout" },
-              { name: "accountId", label: "Account", type: "select", required: true, options: accOpts },
+              { name: "primaryContactId", label: "Primary contact", type: "select", required: true, options: contactOpts },
               { name: "stageLabel", label: "Stage", type: "select", options: stages.map((s) => ({ value: s.label, label: s.label })) },
               { name: "sourceLabel", label: "Source", type: "select", options: sourceOpts },
               { name: "estimatedValue", label: `Estimated value (${currencySymbol(currency)})`, type: "number", placeholder: "25000" },

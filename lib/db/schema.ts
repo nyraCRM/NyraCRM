@@ -302,7 +302,9 @@ export const opportunitySnapshots = pgTable(
   ]
 );
 
-/* ---- opportunity ↔ contacts (many-to-many, one primary) ---- */
+/* ---- opportunity ↔ contacts (many-to-many, one primary) ----
+   The primary contact is the opportunity's parent. The partial unique index is the lock:
+   an opportunity can list several contacts, and exactly one of them is primary. */
 export const opportunityContacts = pgTable(
   "opportunity_contacts",
   {
@@ -310,7 +312,10 @@ export const opportunityContacts = pgTable(
     contactId: uuid("contact_id").references(() => contacts.id).notNull(),
     isPrimary: boolean("is_primary").notNull().default(false),
   },
-  (t) => [primaryKey({ columns: [t.opportunityId, t.contactId] })]
+  (t) => [
+    primaryKey({ columns: [t.opportunityId, t.contactId] }),
+    uniqueIndex("opportunity_contacts_one_primary_idx").on(t.opportunityId).where(sql`${t.isPrimary} = true`),
+  ]
 );
 
 /* ---- interactions (replies + calls + engagement) ----

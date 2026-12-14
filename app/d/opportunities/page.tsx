@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/crm/icons";
 import { Hero, Sep } from "@/components/crm/primitives";
 import { money, currencySymbol } from "@/lib/crm-data";
-import { listOpps, listAccounts, listStages, STAGNANT_DAYS } from "@/lib/data/deals";
+import { listOpps, listContactsWithAccounts, listStages, STAGNANT_DAYS } from "@/lib/data/deals";
 import NewRecord from "@/components/deals/NewRecord";
 import OpportunitiesBoard from "@/components/deals/OpportunitiesBoard";
 import OpportunitiesListView from "@/components/deals/OpportunitiesListView";
@@ -25,9 +25,9 @@ export const dynamic = "force-dynamic";
 export default async function OpportunitiesPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { view } = await searchParams;
   const isList = view === "list";
-  const [all, accounts, rawFieldDefs, stages, user, currency, sourceRows] = await Promise.all([
+  const [all, contactChoices, rawFieldDefs, stages, user, currency, sourceRows] = await Promise.all([
     listOpps(),
-    listAccounts(),
+    listContactsWithAccounts(),
     hasDb() ? listFieldDefs(getDb(), "opportunity") : Promise.resolve([]),
     listStages(),
     getCurrentUser().catch(() => null),
@@ -44,7 +44,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const columnPrefs = hasDb() && user ? await getListColumnPrefs(getDb(), user.id, "opportunities") : [];
   const savedViews = hasDb() ? await listSavedViews(getDb(), "opportunity", user?.id ?? null) : [];
   const viewCandidates = buildConditionCandidates(OPPORTUNITY_LIST_CANDIDATES, fieldDefs, stages.map((s) => s.label));
-  const accOpts = accounts.map((a) => ({ value: a.id, label: a.name }));
+  const contactOpts = contactChoices.map((c) => ({ value: c.id, label: c.name }));
   const open = all.filter((o) => o.stage !== "Closed Won" && o.stage !== "Closed Lost");
   const won = all.filter((o) => o.stage === "Closed Won");
   const total = open.reduce((s, o) => s + o.value, 0);
@@ -66,14 +66,14 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           <NewRecord
             button="New opportunity"
             title="New opportunity"
-            subtitle="Create a deal directly"
+            subtitle="The contact you pick becomes the primary contact"
             icon="handshake"
             submitLabel="Create opportunity"
             action={createOpportunity}
-            disabledReason={accOpts.length === 0 ? "Add an account first — an opportunity belongs to an account." : undefined}
+            disabledReason={contactOpts.length === 0 ? "Add a contact on an account first — an opportunity belongs to a contact." : undefined}
             fields={[
               { name: "name", label: "Opportunity name", required: true, full: true, placeholder: "Cognitive OS rollout" },
-              { name: "accountId", label: "Account", type: "select", required: true, options: accOpts },
+              { name: "primaryContactId", label: "Primary contact", type: "select", required: true, options: contactOpts },
               { name: "stageLabel", label: "Stage", type: "select", options: stages.map((s) => ({ value: s.label, label: s.label })) },
               { name: "sourceLabel", label: "Source", type: "select", options: sourceOpts },
               { name: "estimatedValue", label: `Estimated value (${currencySymbol(currency)})`, type: "number", placeholder: "25000" },

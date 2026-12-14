@@ -45,6 +45,9 @@ import {
   createAccountRecord,
   createContactRecord,
   createOpportunityRecord,
+  addOpportunityContactLink,
+  setOpportunityPrimaryContact,
+  removeOpportunityContactLink,
   updateAccountRecord,
   updateContactRecord,
   updateOpportunityRecord,
@@ -3668,6 +3671,26 @@ async function main() {
     check("mergeContactRecords soft-deletes the merged-away contact", gggContactBAfter?.deletedAt != null, gggContactBAfter);
     const gggGroupsCAfter = await findContactDuplicateGroups(db);
     check("findContactDuplicateGroups no longer surfaces a merged-away pair", !gggGroupsCAfter.some((g) => g.email === "ggg.con@test.io"), gggGroupsCAfter);
+  }
+
+  {
+    console.log("Opportunity primary contact — exactly one checkmark, and it cannot be removed");
+    const iiiAccount = await createAccountRecord(db, { name: "III Co" }, null);
+    const iiiA = await createContactRecord(db, { firstName: "Ada", lastName: "Primary", accountId: iiiAccount.id }, null);
+    const iiiB = await createContactRecord(db, { firstName: "Bea", lastName: "Other", accountId: iiiAccount.id }, null);
+    const iiiOpp = await createOpportunityRecord(db, { name: "III Deal", accountId: iiiAccount.id, primaryContactId: iiiA.id }, null);
+    await addOpportunityContactLink(db, iiiOpp.id, iiiB.id);
+    const iiiLinks = await db.select().from(opportunityContacts).where(eq(opportunityContacts.opportunityId, iiiOpp.id));
+    check("adding a contact leaves the creating contact primary", iiiLinks.filter((l) => l.isPrimary).map((l) => l.contactId).join() === iiiA.id, iiiLinks);
+    await setOpportunityPrimaryContact(db, iiiOpp.id, iiiB.id);
+    const iiiAfter = await db.select().from(opportunityContacts).where(eq(opportunityContacts.opportunityId, iiiOpp.id));
+    check("the primary checkmark moves to one contact", iiiAfter.filter((l) => l.isPrimary).map((l) => l.contactId).join() === iiiB.id, iiiAfter);
+    let iiiBlocked = false;
+    try { await removeOpportunityContactLink(db, iiiOpp.id, iiiB.id); } catch { iiiBlocked = true; }
+    check("the primary contact cannot be removed", iiiBlocked);
+    await removeOpportunityContactLink(db, iiiOpp.id, iiiA.id);
+    const iiiLeft = await db.select().from(opportunityContacts).where(eq(opportunityContacts.opportunityId, iiiOpp.id));
+    check("a non-primary contact can be removed", iiiLeft.length === 1 && iiiLeft[0].contactId === iiiB.id, iiiLeft);
   }
 
   {

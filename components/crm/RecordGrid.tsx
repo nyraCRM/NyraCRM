@@ -20,6 +20,7 @@ const CARD_ROWS: Record<RecordLayoutEntity, string[][]> = {
   ],
   opportunity: [
     ["opportunity.overview", "opportunity.commercial"],
+    ["opportunity.contacts"],
     ["opportunity.meddpicc"],
     ["opportunity.activity", "opportunity.attachments"],
     ["opportunity.additional_details"],

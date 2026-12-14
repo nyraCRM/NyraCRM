@@ -189,6 +189,14 @@ conversion) and reject the alternative below:
    the Quote → Invoice → Receipt money chain (it is not one of its statuses). See
    `docs/object-fields.md` for its fields.
 
+### 7.2 · Locked refinement (2026-12-14)
+
+An opportunity is a child of a contact. This supersedes the opportunity leg of §7.1.2. Account stays the parent of Contact.
+
+- A successful lead still becomes a contact and an opportunity. That contact is the opportunity's primary contact.
+- An opportunity can list several contacts. Exactly one is primary.
+- Creating an opportunity from a contact makes that contact primary. The opportunity's account is copied from that contact at creation and does not follow a later primary change.
+
 **Field reference:** every object's full field list now lives in `docs/object-fields.md`
 (grounded in the Frappe CRM doctypes named in §9 below), replacing the scattered per-object tables.
 

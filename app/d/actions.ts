@@ -3,7 +3,7 @@
    audit. Ownership rule: Members edit only records they own; Managers/Admins edit any (rbac.ts).
    The account "owns" its book — contacts/opportunities mirror the account owner. */
 import { revalidatePath } from "next/cache";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, isNull } from "drizzle-orm";
 import { hasDb, getDb } from "@/lib/db/client";
 import { CURRENCIES, getDefaultCurrency, getCurrentClosedWonEditorUserId } from "@/lib/db/org-settings";
 import { notifyOwnerAssigned, notifyApproval, listApproverIds } from "@/lib/db/notifications";
@@ -29,6 +29,9 @@ import {
   createAccountRecord,
   createContactRecord,
   createOpportunityRecord,
+  addOpportunityContactLink,
+  setOpportunityPrimaryContact,
+  removeOpportunityContactLink,
   createQuoteRecord,
   createMsaRecord,
   updateAccountRecord,
@@ -950,12 +953,19 @@ export async function createOpportunity(fd: FormData): Promise<Result> {
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot create records." };
   const name = str(fd, "name");
-  const accountId = str(fd, "accountId");
+  const primaryContactId = str(fd, "primaryContactId");
   if (!name) return { ok: false, error: "Opportunity name is required." };
-  if (!accountId) return { ok: false, error: "Pick an account." };
+  if (!primaryContactId) return { ok: false, error: "Pick a primary contact." };
   try {
     const db = getDb();
-    if (!canEditRecord(u.role, u.id, await accOwner(db, accountId))) {
+    const [contact] = await db
+      .select({ accountId: contacts.accountId })
+      .from(contacts)
+      .where(and(eq(contacts.id, primaryContactId), isNull(contacts.deletedAt)))
+      .limit(1);
+    if (!contact) return { ok: false, error: "Contact not found." };
+    if (!contact.accountId) return { ok: false, error: "This contact needs an account before an opportunity can be opened." };
+    if (!canEditRecord(u.role, u.id, await accOwner(db, contact.accountId))) {
       return { ok: false, error: "You can only open opportunities on accounts you own." };
     }
     const cf = parseCustomFields(fd, await listFieldDefs(db, "opportunity"), "opportunity", u.role);
@@ -963,14 +973,74 @@ export async function createOpportunity(fd: FormData): Promise<Result> {
     const validation = await runValidationRules(db, "opportunity", null, { ...cf.values, stage: str(fd, "stageLabel"), estimatedValue: num(fd, "estimatedValue") });
     if (!validation.ok) return { ok: false, error: validation.errors.join(" ") };
     const { id } = await createOpportunityRecord(db, {
-      name, accountId, stageLabel: str(fd, "stageLabel"), sourceLabel: str(fd, "sourceLabel"), estimatedValue: num(fd, "estimatedValue"),
+      name, accountId: contact.accountId, primaryContactId, stageLabel: str(fd, "stageLabel"), sourceLabel: str(fd, "sourceLabel"), estimatedValue: num(fd, "estimatedValue"),
       customFields: cf.values,
     }, u.id);
     await logAudit(db, { actorId: u.id, action: "opportunity.created", entityType: "opportunity", entityId: id, summary: `Created opportunity ${name}` });
     revalidatePath("/d/opportunities");
     revalidatePath("/d");
+    revalidatePath(`/d/contacts/${primaryContactId}`);
     return { ok: true, message: `Created ${name}.` };
   } catch (e) { return { ok: false, error: (e as Error).message }; }
+}
+
+async function beginOpportunityContactEdit(opportunityId: string) {
+  return beginBubbleEdit(opportunityId, oppGate, "Opportunity not found.");
+}
+
+export async function addOpportunityContact(opportunityId: string, fd: FormData): Promise<Result> {
+  const begin = await beginOpportunityContactEdit(opportunityId);
+  if (!begin.ok) return begin;
+  try {
+    const db = getDb();
+    const contactId = str(fd, "contactId");
+    await addOpportunityContactLink(db, opportunityId, contactId);
+    await logAudit(db, { actorId: begin.u.id, action: "opportunity.contact_added", entityType: "opportunity", entityId: opportunityId, summary: "Added a contact" });
+    revalidatePath(`/d/opportunities/${opportunityId}`);
+    if (contactId) revalidatePath(`/d/contacts/${contactId}`);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: (e as Error).message }; }
+}
+
+export async function makeOpportunityContactPrimary(opportunityId: string, contactId: string): Promise<Result> {
+  const begin = await beginOpportunityContactEdit(opportunityId);
+  if (!begin.ok) return begin;
+  try {
+    const db = getDb();
+    await setOpportunityPrimaryContact(db, opportunityId, contactId);
+    await logAudit(db, { actorId: begin.u.id, action: "opportunity.primary_contact", entityType: "opportunity", entityId: opportunityId, summary: "Changed the primary contact" });
+    revalidatePath(`/d/opportunities/${opportunityId}`);
+    revalidatePath(`/d/contacts/${contactId}`);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: (e as Error).message }; }
+}
+
+export async function removeOpportunityContact(opportunityId: string, contactId: string): Promise<Result> {
+  const begin = await beginOpportunityContactEdit(opportunityId);
+  if (!begin.ok) return begin;
+  try {
+    const db = getDb();
+    await removeOpportunityContactLink(db, opportunityId, contactId);
+    await logAudit(db, { actorId: begin.u.id, action: "opportunity.contact_removed", entityType: "opportunity", entityId: opportunityId, summary: "Removed a contact" });
+    revalidatePath(`/d/opportunities/${opportunityId}`);
+    revalidatePath(`/d/contacts/${contactId}`);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: (e as Error).message }; }
+}
+
+/** Native <form action> wrappers — Next expects void, not Result. */
+async function throwUnlessOk(r: Result): Promise<void> {
+  if (!r.ok) throw new Error(r.error);
+}
+
+export async function addOpportunityContactForm(opportunityId: string, fd: FormData): Promise<void> {
+  await throwUnlessOk(await addOpportunityContact(opportunityId, fd));
+}
+export async function makeOpportunityContactPrimaryForm(opportunityId: string, contactId: string): Promise<void> {
+  await throwUnlessOk(await makeOpportunityContactPrimary(opportunityId, contactId));
+}
+export async function removeOpportunityContactForm(opportunityId: string, contactId: string): Promise<void> {
+  await throwUnlessOk(await removeOpportunityContact(opportunityId, contactId));
 }
 
 /** "Overview" card — name + estimated value. Stage stays exclusively on StageSelect

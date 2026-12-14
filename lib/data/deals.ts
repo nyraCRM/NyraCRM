@@ -1,7 +1,7 @@
 /* Deals-side view layer — DB-backed when DATABASE_URL is set, otherwise mapped from the
    demo dataset so the app works with no database connected. Mirrors lib/data/leads.ts.
    One shape per surface; pages consume these, never the schema or demo data directly. */
-import { eq, inArray, desc, and, or, isNull } from "drizzle-orm";
+import { eq, inArray, desc, and, or, isNull, isNotNull } from "drizzle-orm";
 import { hasDb, getDb } from "@/lib/db/client";
 import {
   opportunities,
@@ -1286,6 +1286,18 @@ async function latestActivityByContact(db: ReturnType<typeof getDb>, contactIds:
   const out: Record<string, Date> = {};
   for (const r of rows) if (r.contactId && !out[r.contactId]) out[r.contactId] = r.occurredAt;
   return out;
+}
+
+/** Contacts that can parent an opportunity: they already belong to an account. */
+export async function listContactsWithAccounts(): Promise<{ id: string; name: string }[]> {
+  if (!hasDb()) return demo.contacts.map((p) => ({ id: p.id, name: p.name }));
+  const rows = await getDb()
+    .select({ id: contacts.id, firstName: contacts.firstName, lastName: contacts.lastName })
+    .from(contacts)
+    .where(and(isNull(contacts.deletedAt), isNotNull(contacts.accountId)))
+    .orderBy(contacts.firstName)
+    .limit(500);
+  return rows.map((r) => ({ id: r.id, name: [r.firstName, r.lastName].filter(Boolean).join(" ") || "Unnamed contact" }));
 }
 
 export async function listDealContacts(): Promise<ContactRowView[]> {

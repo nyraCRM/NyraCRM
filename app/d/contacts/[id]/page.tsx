@@ -14,7 +14,11 @@ import ActivityTilesCard from "@/components/crm/cards/ActivityTilesCard";
 import OpportunitiesListCard from "@/components/crm/cards/OpportunitiesListCard";
 import ExtraFieldsSection from "@/components/crm/ExtraFieldsSection";
 import { fmtDate, fmtDateTime } from "@/lib/format-date";
-import { getContactDetail } from "@/lib/data/deals";
+import { getContactDetail, listStages } from "@/lib/data/deals";
+import { currencySymbol } from "@/lib/crm-data";
+import NewRecord from "@/components/deals/NewRecord";
+import { createOpportunity } from "@/app/d/actions";
+import { listLeadSourceRows } from "@/lib/db/lead-sources";
 import { hasDb, getDb } from "@/lib/db/client";
 import { listFieldDefs, toFieldCfgs, RESERVED_FIELD_KEYS, canSeeField } from "@/lib/db/custom-fields";
 import { getCurrentCurrency } from "@/lib/db/org-settings";
@@ -41,10 +45,12 @@ export const dynamic = "force-dynamic";
 export default async function ContactDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await getCurrentUser();
-  const [p, rawFieldDefs, currency] = await Promise.all([
+  const [p, rawFieldDefs, currency, stages, sourceRows] = await Promise.all([
     getContactDetail(id),
     hasDb() ? listFieldDefs(getDb(), "contact") : Promise.resolve([]),
     getCurrentCurrency(),
+    listStages(),
+    hasDb() ? listLeadSourceRows(getDb()) : Promise.resolve([]),
   ]);
   if (!p) notFound();
 
@@ -282,6 +288,22 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
         </Link>
         {hasDb() && user && (
           <div style={{ display: "flex", gap: 8 }}>
+            <NewRecord
+              button="New opportunity"
+              title="New opportunity"
+              subtitle="This contact becomes the primary contact"
+              icon="handshake"
+              submitLabel="Create opportunity"
+              action={createOpportunity}
+              disabledReason={p.accountId ? undefined : "This contact needs an account before an opportunity can be opened."}
+              hidden={[{ name: "primaryContactId", value: p.id }]}
+              fields={[
+                { name: "name", label: "Opportunity name", required: true, full: true, placeholder: "Cognitive OS rollout" },
+                { name: "stageLabel", label: "Stage", type: "select", options: stages.map((s) => ({ value: s.label, label: s.label })) },
+                { name: "sourceLabel", label: "Source", type: "select", options: sourceRows.map((s) => ({ value: s.label, label: s.label })) },
+                { name: "estimatedValue", label: `Estimated value (${currencySymbol(currency)})`, type: "number", placeholder: "25000" },
+              ]}
+            />
             <EnrichContact
               contactId={p.id}
               firstName={p.firstName}
