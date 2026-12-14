@@ -105,6 +105,7 @@ Enter the initial password when prompted. For sample data, run `npm run db:seed`
 
 The documentation is available at **[nyracrm.github.io/docs](https://nyracrm.github.io/docs/)**. It covers what Nyra is and why it is built that way, the user workflow, API, MCP, webhooks, integrations and deployment.
 
+- [Product story](https://nyracrm.github.io/NyraCRM/) — why Nyra is relationship-first
 - [Overview and user guide](https://nyracrm.github.io/docs/)
 - [Record relationships](https://nyracrm.github.io/docs/relationships/)
 - [Self-host](https://nyracrm.github.io/docs/deploy/)
