@@ -33,7 +33,7 @@ check_route_inventory()
 subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", str(root / "openapi.mjs")], check=True)
 spec = json.loads((root / "dist/openapi.json").read_text())
 chapters = [
-    ("index", "User guide", "Nyra user guide", "Start in Outreach with a new lead, plan your follow-up, and carry a qualified conversation into Deals."),
+    ("index", "Overview", "Nyra Documentation", "An open-source CRM where people and their agents carry the same sales relationship from first contact to closed deal."),
     ("relationships", "Relationships", "Record relationships", "Account → Contact → Opportunity: how Deals records nest, how leads convert, and where activity lives."),
     ("deploy", "Self-host", "Self-host Nyra", "Set up your workspace, configure scheduled jobs and verify your deployment."),
     ("integrations", "Integrations", "Set up integrations", "Connect each vendor and verify its first run."),
@@ -100,8 +100,9 @@ for slug, label, title, intro in chapters:
     if slug in ("api", "mcp"):
         noun = "endpoints" if slug == "api" else "tools"
         filter_ui = f'<div class="filter" hidden><label for="query">Filter {noun}</label><input type="search" id="query" placeholder="Search by name or description"><output aria-live="polite"></output></div>'
+    head_title = "Nyra Documentation" if title == "Nyra Documentation" else title + " · Nyra Documentation"
     page = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(intro)}"><link rel="icon" href="{asset}nyra-mark.svg"><link rel="stylesheet" href="{asset}docs.css"><title>{title} · Nyra Documentation</title><script src="{asset}docs.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(intro)}"><link rel="icon" href="{asset}nyra-mark.svg"><link rel="stylesheet" href="{asset}docs.css"><title>{head_title}</title><script src="{asset}docs.js" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="{page_href(slug, "index")}"><img alt="" src="{asset}nyra-mark.svg">NYRA <small>Documentation</small></a><nav aria-label="Documentation">{nav}</nav></div></header>
 <div class="layout"><aside class="rail"><h2>On this page</h2><nav aria-label="On this page">{contents}</nav></aside>
 <main id="main"><div class="mast"><h1>{title}</h1><p>{intro}</p></div>{filter_ui}<article>{body}</article></main></div><footer><span>Nyra Documentation</span><a href="#main">Back to top</a></footer></body></html>'''
