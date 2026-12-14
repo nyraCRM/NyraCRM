@@ -1,6 +1,9 @@
 <h2 id="objects">Objects and records</h2>
 <p>An object is a type of information in your CRM; a record is one instance of that type. For example, an Account represents a company, a Contact represents a person, and an Opportunity represents a potential deal. Outreach also uses Leads for prospects before conversion. Products, commercial documents, tasks and interactions hold related information.</p>
-<p>Admins can add custom fields to supported objects under <strong>Admin → Fields</strong>. Fields describe records within an object; they do not create a new object type. Nyra does not yet support creating custom objects.</p>
+<p>Admins can add custom fields to supported objects under <strong>Admin → Fields</strong>. Fields describe records within an object; they do not create a new object type.</p>
+<h3 id="custom-objects">Create a custom object</h3>
+<p>To track properties, for example, an admin opens <strong>Admin → Objects → Create object</strong> and enters <strong>Property</strong> as the singular name, <strong>Properties</strong> as the plural name and <code>property</code> as the unique key.</p>
+<p>Open <strong>Deals → Objects</strong> and select <strong>Properties</strong> to browse records. Members can create named records and rename their own. Roles with broader edit permissions can rename other members’ records. Custom objects currently support these basic record operations. Workflow triggers and public API access for custom objects are unavailable.</p>
 
 <h2 id="hierarchy">The Deals hierarchy</h2>
 <p>The <strong>Account</strong> is the company record. Contacts describe people associated with it. Each Opportunity belongs to one Account and can link to several Contacts as stakeholders. A primary contact identifies the main person on a deal. The deal’s parent is still the Account.</p>

@@ -46,7 +46,7 @@ import {
 import { emitWebhook } from "@/lib/webhooks/outbound";
 import { logManualInteraction, updateManualInteraction, deleteManualInteraction, type ActivityType, type ActivityDirection } from "@/lib/db/interactions-write";
 import { createAttachment, deleteAttachment, ATTACHMENT_CATEGORIES, type AttachmentKind, type AttachmentCategory } from "@/lib/db/attachments";
-import { prospeoConfigured, enrichPersonByEmail, enrichPersonByNameAndCompany as prospeoEnrichByNameAndCompany, ProspeoError } from "@/lib/prospeo/client";
+import { prospeoConfigured, enrichPerson, enrichPersonByEmail, ProspeoError } from "@/lib/prospeo/client";
 import { mapProspeoToContactFields, type MappedContactFields } from "@/lib/prospeo/mapContact";
 import { lushaConfigured, enrichPersonByNameAndCompany as lushaEnrichByNameAndCompany, LushaError } from "@/lib/lusha/client";
 import { mapLushaToContactFields } from "@/lib/lusha/mapContact";
@@ -530,6 +530,21 @@ async function contactEnrichContext(
   return { ok: true, firstName: row.firstName, lastName: row.lastName, companyWebsite: row.domain };
 }
 
+async function personEnrichContext(contactId: string, u: { role: Role; id: string }): Promise<{ ok: true; data: Record<string, string> } | { ok: false; error: string }> {
+  const [row] = await getDb().select({ firstName: contacts.firstName, lastName: contacts.lastName, email: contacts.email, customFields: contacts.customFields, ownerId: contacts.ownerId, domain: accounts.domain }).from(contacts).leftJoin(accounts, eq(contacts.accountId, accounts.id)).where(eq(contacts.id, contactId)).limit(1);
+  if (!row) return { ok: false, error: "Contact not found." };
+  if (!canEditRecord(u.role, u.id, row.ownerId)) return { ok: false, error: "You can only enrich contacts you own." };
+  const cf = (row.customFields ?? {}) as Record<string, unknown>;
+  const data: Record<string, string> = {};
+  if (row.email) data.email = row.email;
+  if (typeof cf.linkedin === "string" && cf.linkedin.trim()) data.linkedin_url = cf.linkedin.trim();
+  if (row.firstName) data.first_name = row.firstName;
+  if (row.lastName) data.last_name = row.lastName;
+  if (row.domain) data.company_website = row.domain;
+  if (!data.email && !data.linkedin_url && !(data.first_name && data.last_name && data.company_website)) return { ok: false, error: "Add an email, LinkedIn URL, or name and account domain first." };
+  return { ok: true, data };
+}
+
 /** Looks up an existing contact by first name + last name + its account's domain via Prospeo —
  *  the Contact detail page's "Enrich" button, Vendor 1 (mirrors the New Lead modal's two-vendor
  *  name+company flow, applied to a record that already exists instead of one being created).
@@ -541,21 +556,33 @@ export async function enrichContactProspeo(contactId: string): Promise<EnrichCon
   if (!u) return { ok: false, error: "Not signed in." };
   if (!canWrite(u.role)) return { ok: false, error: "Read-only users cannot enrich contacts." };
   if (!hasDb()) return { ok: false, error: "Connect a database first." };
-  let ctx: Awaited<ReturnType<typeof contactEnrichContext>>;
+  let ctx: Awaited<ReturnType<typeof personEnrichContext>>;
   try {
-    ctx = await contactEnrichContext(contactId, u);
+    ctx = await personEnrichContext(contactId, u);
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
   if (!ctx.ok) return ctx;
   try {
-    const profile = await prospeoEnrichByNameAndCompany(ctx.firstName, ctx.lastName, ctx.companyWebsite);
+    const profile = await enrichPerson(ctx.data, "Prospeo");
     if (!profile) return { ok: true, found: false };
     return { ok: true, found: true, fields: mapProspeoToContactFields(profile) };
   } catch (e) {
     const message = e instanceof ProspeoError ? e.message : e instanceof Error ? e.message : "Enrichment failed.";
     return { ok: false, error: message };
   }
+}
+
+export async function enrichContactTreg(contactId: string): Promise<EnrichContactResult> {
+  const u = await actor();
+  if (!u || !canWrite(u.role)) return { ok: false, error: "You cannot enrich contacts." };
+  if (!hasDb()) return { ok: false, error: "Connect a database first." };
+  try {
+    const ctx = await personEnrichContext(contactId, u);
+    if (!ctx.ok) return ctx;
+    const profile = await enrichPerson(ctx.data, "Treg");
+    return profile ? { ok: true, found: true, fields: mapProspeoToContactFields(profile) } : { ok: true, found: false };
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Enrichment failed." }; }
 }
 
 /** Same as enrichContactProspeo() above, Vendor 2 (Lusha) instead. */

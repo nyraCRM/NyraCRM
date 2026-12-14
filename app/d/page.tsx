@@ -45,12 +45,10 @@ export default async function DealsDashboard() {
   return (
     <>
       <Hero
-        eyebrow={<>Deals <Sep /> {open.length} open opportunities</>}
-        lead="Move the pipeline."
-        res="Close what's real."
+        lead="Deals dashboard"
         stats={
           <>
-            <b>{money(pipeline, currency)}</b> open pipeline <Sep /> <b>{money(weighted, currency)}</b> weighted <Sep />{" "}
+            <b>{open.length}</b> open opportunities <Sep /> <b>{money(pipeline, currency)}</b> open pipeline <Sep /> <b>{money(weighted, currency)}</b> weighted <Sep />{" "}
             <Sdot c={senti.happy} label={`${winRate}% win rate`} />
           </>
         }
@@ -103,14 +101,14 @@ export default async function DealsDashboard() {
         </div>
         <div style={{ padding: "2px 0" }}>
           {recent.length === 0 && (
-            <div style={{ fontSize: 12, color: "var(--t40)", padding: "12px 2px" }}>No open opportunities yet.</div>
+            <div style={{ fontSize: 12, color: "var(--t40)", padding: "12px 18px" }}>No open opportunities yet.</div>
           )}
           {recent.map((o) => (
             <Link key={o.id} href={`/d/opportunities/${o.id}`} className="seqperf" style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <span className="dot" style={{ background: stageColor[o.stage], width: 8, height: 8, flex: "0 0 auto" }} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 12.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{o.name}</div>
-                <div style={{ fontSize: 11, color: isStagnant(o) ? "var(--red)" : "var(--t55)" }}>
+                <div style={{ fontSize: 11, color: isStagnant(o) ? "var(--reddeep)" : "var(--t55)" }}>
                   {o.account} · {o.stage}{o.fromOutreach ? " · from Outreach" : ""}
                   {isStagnant(o) ? ` · stagnant ${o.daysSinceActivity}d` : ""}
                 </div>
@@ -139,7 +137,7 @@ export default async function DealsDashboard() {
               <tr>
                 <th>Opportunity</th>
                 <th>Account</th>
-                <th>Value</th>
+                <th className="num">Value</th>
                 <th>Document</th>
               </tr>
             </thead>

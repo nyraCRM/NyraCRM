@@ -19,8 +19,7 @@ export default async function TasksPage() {
     <>
       <Hero
         eyebrow={<>Tasks <Sep /> what needs you</>}
-        lead="What needs you,"
-        res="today."
+        lead="My tasks"
         stats="Review assigned calls and follow-ups."
         actions={
           <>

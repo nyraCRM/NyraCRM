@@ -156,8 +156,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
     <>
       <Hero
         eyebrow={<>Forecast <Sep /> {totalOpen} open opportunities</>}
-        lead="What's actually"
-        res="coming in."
+        lead="Forecast"
         stats={
           <>
             <b>{money(Math.round(totalWeighted), currency)}</b> weighted across the open pipeline <Sep />{" "}

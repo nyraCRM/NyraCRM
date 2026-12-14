@@ -27,6 +27,11 @@ import { LookupValue } from "./LookupField";
 
 export type SystemField = { label: string; value: string };
 
+export function EmailAddress({ address }: { address: string }) {
+  const split = address.lastIndexOf("@") + 1;
+  return <>{address.slice(0, split)}<wbr />{address.slice(split)}</>;
+}
+
 /** Type-aware read-only rendering for one field def's value — plain String() was the only
  *  behavior before M126's four new field types; url/multiselect/currency each read badly as a
  *  raw string (an unclickable link, a JS array's toString, an unformatted number). `validation`
@@ -48,7 +53,7 @@ function renderValue(
   if (fieldType === "email" && typeof value === "string") {
     return (
       <a href={`mailto:${value}`} style={{ color: "var(--p)" }}>
-        {value}
+        <EmailAddress address={value} />
       </a>
     );
   }

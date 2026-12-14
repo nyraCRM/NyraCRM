@@ -15,6 +15,7 @@ const DEAL_NAV: NavGroup[] = [
     { href: "/d/opportunities", label: "Opportunities", navIcon: { badge: "deals" } },
     { href: "/d/accounts", label: "Accounts", navIcon: { badge: "accounts" } },
     { href: "/d/contacts", label: "Contacts", navIcon: { badge: "contacts" } },
+    { href: "/d/objects", label: "Objects", navIcon: { icon: "box", fill: "#7C3AED" } },
   ] },
   { grp: "Catalog", items: [{ href: "/d/products", label: "Products", navIcon: { icon: "box", fill: "#B45309" } }] },
 ];
@@ -27,6 +28,7 @@ const CRUMB: Record<string, string> = {
   "/d/opportunities": "Opportunities",
   "/d/accounts": "Accounts",
   "/d/contacts": "Contacts",
+  "/d/objects": "Objects",
   "/d/products": "Products",
   "/d/quote": "Quote",
   "/d/msas": "MSAs",
@@ -37,6 +39,7 @@ function crumbFor(path: string) {
   if (path.startsWith("/d/opportunities/")) return "Opportunity";
   if (path.startsWith("/d/accounts/")) return "Account";
   if (path.startsWith("/d/contacts/")) return "Contact";
+  if (path.startsWith("/d/objects/")) return "Objects";
   return "Deals";
 }
 

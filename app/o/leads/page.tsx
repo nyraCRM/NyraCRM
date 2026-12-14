@@ -76,8 +76,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             Leads <Sep /> enriched, then worked
           </>
         }
-        lead="Enrich,"
-        res="then reach."
+        lead="Leads"
         stats="Qualify leads, review activity, and add them to outreach sequences."
         actions={
           <>

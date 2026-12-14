@@ -11,26 +11,16 @@
   align-items: center;
   column-gap: 16px;
   padding: 0 clamp(12px, 3.3vw, 48px) 6px;
-  background: var(--nav-bg);
-  border-bottom: 1px solid rgba(20, 33, 61, 0.42);
+  background: var(--card);
+  border-bottom: 1px solid var(--border-s);
   position: sticky;
   top: 0;
   z-index: 20;
-  color: var(--nav-ink);
-}
-
-/* Nyra's film perforation becomes one restrained signature edge on the working CRM shell. */
-.crm-banner::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 5px;
-  pointer-events: none;
-  background: radial-gradient(ellipse 4px 2px at center, var(--nav-ink) 98%, transparent 100%) 0 0 / 28px 5px repeat-x;
+  color: var(--text);
 }
 
 .crm-banner :focus-visible, .crm-skip:focus-visible {
-  outline: 2px solid var(--nav-ink);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -41,8 +31,8 @@
   align-items: center;
   gap: 8px;
   min-height: 58px;
-  color: var(--nav-ink);
-  font-size: 16px;
+  color: var(--text);
+  font-size: var(--type-brand);
   font-weight: 700;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -55,15 +45,15 @@
   height: 34px;
   flex: none;
   border-radius: 50%;
-  background: url("/nyra-mark.svg") center / contain no-repeat;
+  background: #FFF9EF url("/nyra-mark.svg") center / contain no-repeat;
 }
 .crm-demo {
-  color: var(--nav-ink);
-  font-size: 11px;
+  color: var(--t72);
+  font-size: var(--type-label);
   font-weight: 550;
   padding: 2px 5px;
-  border: 1px solid rgba(20, 33, 61, 0.45);
-  border-radius: 2px;
+  border: 1px solid var(--border-s);
+  border-radius: var(--r-sm);
 }
 
 .crm-modes {
@@ -72,21 +62,20 @@
   gap: 3px;
   padding: 3px;
   border-radius: var(--r-md);
-  background: rgba(20, 33, 61, 0.12);
+  background: var(--bg);
 }
 
 .crm-modes a {
   padding: 7px 13px;
-  border-radius: 2px;
-  color: rgba(20, 33, 61, 0.78);
-  font-weight: 620;
-  font-size: 13px;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  border-radius: var(--r-sm);
+  color: var(--t72);
+  font-weight: 600;
+  font-size: var(--type-body);
+  font-family: var(--font);
   white-space: nowrap;
 }
 
-.crm-modes a:hover, .crm-section-link:hover { color: var(--nav-ink); background: rgba(20, 33, 61, 0.12); }
+.crm-modes a:hover, .crm-section-link:hover { color: var(--text); background: var(--hover); }
 .crm-modes a[aria-current], .crm-section-link[aria-current] {
   color: var(--nav-active-ink);
   background: var(--workspace-selection);
@@ -101,7 +90,7 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   padding: 5px 3px;
-  border-top: 1px solid rgba(20, 33, 61, 0.30);
+  border-top: 1px solid var(--hair);
   scrollbar-width: thin;
   scrollbar-color: var(--border-s) transparent;
 }
@@ -114,11 +103,10 @@
   min-height: 35px;
   padding: 0 9px;
   border-radius: var(--r-sm);
-  color: rgba(20, 33, 61, 0.78);
-  font-size: 12.5px;
+  color: var(--t72);
+  font-size: var(--type-label);
   font-weight: 600;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
+  font-family: var(--font);
   white-space: nowrap;
 }
 
@@ -187,7 +175,7 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 12px;
-  font-size: 12px;
+  font-size: var(--type-label);
   color: var(--t72);
 }
 .crm-page-label svg { width: 13px; height: 13px; }
@@ -210,9 +198,9 @@
     column-gap: 6px;
   }
 
-  .crm-brand { min-height: 52px; font-size: 14px; }
+  .crm-brand { min-height: 52px; font-size: var(--type-heading); }
   .crm-modes { justify-self: end; }
-  .crm-modes a { padding: 7px 8px; font-size: 12px; }
+  .crm-modes a { padding: 7px 8px; font-size: var(--type-label); }
   .crm-demo, .crm-search span, .crm-search kbd { display: none; }
   .crm-search { width: 34px; padding: 0; }
   .crm-tools { gap: 4px; }
@@ -236,12 +224,12 @@
     background: var(--card);
     border: 1px solid var(--border-s);
     border-radius: var(--r-sm);
-    font: 600 12px var(--font);
+    font: 600 var(--type-label) var(--font);
   }
 }
 
 @media (max-width: 400px) {
-  .crm-brand { gap: 6px; font-size: 13px; }
+  .crm-brand { gap: 6px; font-size: var(--type-body); }
   .crm-brand-mark { width: 26px; height: 26px; }
-  .crm-modes a { padding-inline: 7px; font-size: 11.5px; }
+  .crm-modes a { padding-inline: 7px; font-size: var(--type-label); }
 }

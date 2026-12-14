@@ -45,8 +45,7 @@ export default async function DealsAccountsPage() {
     <div className="record-list-page">
       <Hero
         eyebrow={<>Accounts <Sep /> {rows.length} organisations</>}
-        lead="Every account,"
-        res="one relationship."
+        lead="Accounts"
         stats="The supreme parent — companies you have a deal with. The owner's book (contacts + opportunities) moves with it."
         actions={
           <NewRecord

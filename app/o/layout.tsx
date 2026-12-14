@@ -16,6 +16,7 @@ const OUT_NAV: NavGroup[] = [
   ] },
   { grp: "Follow-up", items: [
     { href: "/o/calendar", label: "Calendar", navIcon: { icon: "calendar", fill: "#8058B8" } },
+    { href: "/o/integrations", label: "Integrations", navIcon: { icon: "link", fill: "#8058B8" } },
   ] },
 ];
 
@@ -33,6 +34,7 @@ const CRUMB: Record<string, string> = {
   "/o/prospect": "Prospect",
   "/o/signals": "Signals",
   "/o/settings": "Settings",
+  "/o/integrations": "Integrations",
 };
 
 function crumbFor(path: string) {

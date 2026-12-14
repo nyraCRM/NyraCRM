@@ -30,8 +30,7 @@ export default async function EnrichmentPage() {
     <>
       <Hero
         eyebrow={<>Enrichment <Sep /> a name becomes a lead</>}
-        lead="Turn a name"
-        res="into a working lead."
+        lead="Enrichment"
         stats="Vendors resolve verified contact and company data before a lead ever enters a sequence. Two sources to start — each configured with its own steps."
         actions={
           <button className="pillbtn dark">

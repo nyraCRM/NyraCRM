@@ -10,6 +10,7 @@ const groups = [
     { href: "/admin/notifications", label: "Notifications" },
   ] },
   { label: "CRM setup", items: [
+    { href: "/admin/objects", label: "Objects" },
     { href: "/admin/fields", label: "Fields" },
     { href: "/admin/pipeline", label: "Pipeline" },
     { href: "/admin/sources", label: "Sources" },

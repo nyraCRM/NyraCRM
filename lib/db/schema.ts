@@ -1219,3 +1219,37 @@ export const integrationCredentials = pgTable("integration_credentials", {
   valueEncrypted: text("value_encrypted").notNull(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/** Admin approval is workspace-wide; credentials belong to individual users. */
+export const integrationApprovals = pgTable("integration_approvals", {
+  provider: text("provider").primaryKey(),
+  approved: boolean("approved").notNull().default(false),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+export const userIntegrationConnections = pgTable("user_integration_connections", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(),
+  credentialEncrypted: text("credential_encrypted").notNull(),
+  verifiedAt: timestamp("verified_at").notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.provider] })]);
+
+export const customObjects = pgTable("custom_objects", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  key: text("key").notNull().unique(),
+  singularLabel: text("singular_label").notNull(),
+  pluralLabel: text("plural_label").notNull(),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const customObjectRecords = pgTable("custom_object_records", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  objectId: uuid("object_id").notNull().references(() => customObjects.id),
+  name: text("name").notNull(),
+  customFields: jsonb("custom_fields").$type<Record<string, unknown>>().notNull().default({}),
+  ownerId: uuid("owner_id").references(() => users.id),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  deletedAt: timestamp("deleted_at"),
+}, (t) => [index("custom_object_records_object_id_idx").on(t.objectId)]);

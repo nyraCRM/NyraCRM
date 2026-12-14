@@ -126,10 +126,10 @@ export default function RevenueFunnel({
     const maxV = Math.max(1, val(stages[0]));
     const unit = MAXW / maxV;
     const w = (s: FunnelStage) => Math.max(30, val(s) * unit);
-    const W = 980;
+    const W = 760;
     const CX = W / 2;
-    const LEFT_END = 168;
-    const RIGHT_END = W - 178;
+    const LEFT_END = 145;
+    const RIGHT_END = W - 145;
     const last = stages.length - 1;
     const height = y1(last) + 110;
 
@@ -165,10 +165,10 @@ export default function RevenueFunnel({
         {valueToggle && (
           <div className="r">
             <div className="tabs" style={{ margin: 0, padding: 3 }}>
-              <button type="button" className={"tab" + (mode === "count" ? " on" : "")} onClick={() => setMode("count")}>
+              <button type="button" aria-pressed={mode === "count"} className={"tab" + (mode === "count" ? " on" : "")} onClick={() => setMode("count")}>
                 Count
               </button>
-              <button type="button" className={"tab" + (mode === "value" ? " on" : "")} onClick={() => setMode("value")}>
+              <button type="button" aria-pressed={mode === "value"} className={"tab" + (mode === "value" ? " on" : "")} onClick={() => setMode("value")}>
                 Value
               </button>
             </div>
@@ -211,7 +211,7 @@ export default function RevenueFunnel({
 
               {geometry.lines.map(({ stage: s, bw, cy, drop, pend }) => (
                 <g key={s.label}>
-                  {bw >= 108 ? (
+                  {bw >= Math.max(108, s.label.length * 7) ? (
                     <>
                       <text x={geometry.CX} y={cy - 3} textAnchor="middle" fontSize="12" fill="rgba(255,255,255,.9)">
                         {s.label}

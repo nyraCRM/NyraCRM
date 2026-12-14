@@ -5,7 +5,7 @@ import { AvG, MetaLine } from "@/components/crm/primitives";
 import EnrichContact from "@/components/deals/EnrichContact";
 import LogActivity from "@/components/crm/LogActivity";
 import Timeline from "@/components/crm/Timeline";
-import CustomFieldsCard from "@/components/crm/CustomFieldsCard";
+import CustomFieldsCard, { EmailAddress } from "@/components/crm/CustomFieldsCard";
 import EditableCard from "@/components/crm/EditableCard";
 import DialerDrawer from "@/components/crm/DialerDrawer";
 import RecordGrid from "@/components/crm/RecordGrid";
@@ -151,7 +151,7 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
             <div className="fld">
               <div className="fld-l">Email</div>
               {p.email ? (
-                <a className="fld-v" href={`mailto:${p.email}`} style={{ display: "block" }}>{p.email}</a>
+                <a className="fld-v" href={`mailto:${p.email}`} style={{ display: "block" }}><EmailAddress address={p.email} /></a>
               ) : (
                 <div className="fld-v unset">Not set</div>
               )}

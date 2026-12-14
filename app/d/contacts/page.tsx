@@ -38,8 +38,7 @@ export default async function DealsContactsPage() {
     <>
       <Hero
         eyebrow={<>Contacts <Sep /> {rows.length} people</>}
-        lead="The people"
-        res="behind the deals."
+        lead="Contacts"
         stats="Contacts live under their account, associated to opportunities."
         actions={
           <NewRecord

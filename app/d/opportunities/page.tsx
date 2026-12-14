@@ -60,8 +60,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     <>
       <Hero
         eyebrow={<>Opportunities <Sep /> {accountsInPlay} accounts in play</>}
-        lead="The deals."
-        res={money(total, currency) + " open."}
+        lead="Opportunities"
         stats="Every opportunity, as a board or a list. A booked demo in Outreach lands a deal here."
         actions={
           <NewRecord

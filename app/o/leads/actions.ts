@@ -15,8 +15,8 @@ import { notifyOwnerAssigned } from "@/lib/db/notifications";
 import { runWorkflowRules, runFieldConditionWorkflowRules } from "@/lib/db/workflow-rules";
 import { runValidationRules } from "@/lib/db/validation-rules";
 import { logAudit } from "@/lib/audit";
-import { listFieldDefs, parseCustomFields, RESERVED_FIELD_KEYS } from "@/lib/db/custom-fields";
-import { prospeoConfigured, enrichPersonByEmail, enrichPersonByNameAndCompany as enrichProspeoByNameAndCompany, ProspeoError } from "@/lib/prospeo/client";
+import { listFieldDefs, parseCustomFields, RESERVED_FIELD_KEYS, canSeeField } from "@/lib/db/custom-fields";
+import { prospeoConfigured, enrichPerson, enrichPersonByEmail, enrichPersonByNameAndCompany as enrichProspeoByNameAndCompany, ProspeoError } from "@/lib/prospeo/client";
 import { mapProspeoToLeadFields, type MappedLeadFields } from "@/lib/prospeo/mapLead";
 import { lushaConfigured, enrichPersonByNameAndCompany as enrichLushaByNameAndCompany, LushaError } from "@/lib/lusha/client";
 import { mapLushaToLeadFields } from "@/lib/lusha/mapLead";
@@ -489,6 +489,52 @@ export async function enrichLeadByNameAndCompanyLusha(firstName: string, lastNam
 }
 
 export type FloqerEnrichResult = { ok: true; filled: string[] } | { ok: false; error: string };
+
+/** Enrich existing fields only; re-read and lock the record after the external lookup. */
+export async function enrichExistingLead(id: string, provider: "Treg" | "Prospeo"): Promise<FloqerEnrichResult> {
+  if (provider !== "Treg" && provider !== "Prospeo") return { ok: false, error: "Invalid provider." };
+  const begin = await beginLeadEdit(id);
+  if (!begin.ok) return begin;
+  const { lead, u } = begin;
+  const cf = (lead.customFields ?? {}) as Record<string, unknown>;
+  const input: Record<string, string> = {};
+  if (lead.email) input.email = lead.email;
+  if (typeof cf.linkedin === "string" && cf.linkedin.trim()) input.linkedin_url = cf.linkedin.trim();
+  if (lead.firstName) input.first_name = lead.firstName;
+  if (typeof cf.last_name === "string" && cf.last_name.trim()) input.last_name = cf.last_name.trim();
+  if (typeof cf.website === "string" && cf.website.trim()) input.company_website = cf.website.trim();
+  if (!input.email && !input.linkedin_url && !(input.first_name && input.last_name && input.company_website)) return { ok: false, error: "Add an email, LinkedIn URL, or name and company website first." };
+  try {
+    const profile = await enrichPerson(input, provider);
+    if (!profile) return { ok: true, filled: [] };
+    const mapped = mapProspeoToLeadFields(profile);
+    const db = getDb();
+    const filled = await db.transaction(async tx => {
+      const [current] = await tx.select().from(leads).where(eq(leads.id, id)).for("update");
+      if (!current || current.deletedAt || !canEditRecord(u.role, u.id, current.leadOwnerId) || isSystemLocked(current.createdBy, u.role)) throw new Error("This lead can no longer be edited.");
+      if (current.email !== lead.email || current.firstName !== lead.firstName || JSON.stringify(current.customFields) !== JSON.stringify(lead.customFields)) throw new Error("This lead changed during enrichment. Please try again.");
+      const defs = await listFieldDefs(tx, "lead");
+      const currentFields = (current.customFields ?? {}) as Record<string, unknown>;
+      const patch: Record<string, string> = {};
+      const labels: string[] = [];
+      for (const [key, value] of Object.entries(mapped.customFields)) {
+        const def = defs.find(d => d.key === key && canSeeField(u.role, d));
+        if (!def || (currentFields[key] != null && String(currentFields[key]).trim())) continue;
+        if (def.fieldType === "select" && !def.options?.includes(value)) continue;
+        if (!["text", "textarea", "url", "email", "phone", "select"].includes(def.fieldType)) continue;
+        patch[key] = value; labels.push(def.label);
+      }
+      const email = !current.email ? mapped.verifiedEmail : null;
+      if (email) labels.push("Email");
+      if (!labels.length) return labels;
+      await updateLeadRecord(tx, id, { customFields: patch, ...(email ? { email, verifiedEmail: email } : {}), enrichmentStatus: "Enriched", enrichmentSource: provider });
+      await logAudit(tx, { actorId: u.id, action: "lead.enriched", entityType: "lead", entityId: id, summary: `Enriched ${current.firstName} via ${provider} (${labels.join(", ")})` });
+      return labels;
+    });
+    revalidatePath(`/o/leads/${id}`);
+    return { ok: true, filled };
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Enrichment failed." }; }
+}
 
 /** "Enrich with Floqer" button on the lead detail page — looks up the lead's own LinkedIn URL (the
  *  only input this org's published Shortcut currently accepts; there's no first-name+last-name+

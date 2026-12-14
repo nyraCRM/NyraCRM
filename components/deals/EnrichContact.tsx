@@ -16,11 +16,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/crm/icons";
-import { enrichContactProspeo, enrichContactLusha, updateContact } from "@/app/d/actions";
+import { enrichContactProspeo, enrichContactTreg, enrichContactLusha, updateContact } from "@/app/d/actions";
 import type { MappedContactFields } from "@/lib/prospeo/mapContact";
 import CustomFieldInputs, { type FieldDef } from "@/components/crm/CustomFieldInputs";
 
-type Vendor = "Prospeo" | "Lusha";
+type Vendor = "Prospeo" | "Treg" | "Lusha";
 
 export default function EnrichContact({
   contactId,
@@ -60,7 +60,7 @@ export default function EnrichContact({
 
   function runEnrich(v: Vendor) {
     start(async () => {
-      const res = await (v === "Prospeo" ? enrichContactProspeo(contactId) : enrichContactLusha(contactId));
+      const res = await (v === "Prospeo" ? enrichContactProspeo(contactId) : v === "Treg" ? enrichContactTreg(contactId) : enrichContactLusha(contactId));
       setVendor(v);
       if (res.ok && res.found) {
         setResult(res.fields);
@@ -92,9 +92,12 @@ export default function EnrichContact({
     });
   }
 
-  const mergedCustomFields = { ...(customFields ?? {}), ...(result?.customFields ?? {}) };
-  const lastNameDefault = result?.lastName ?? lastName ?? "";
-  const emailDefault = result?.verifiedEmail ?? email ?? "";
+  const mergedCustomFields = { ...(customFields ?? {}) };
+  for (const [key, value] of Object.entries(result?.customFields ?? {})) {
+    if (fieldDefs.some(f => f.key === key) && !String(mergedCustomFields[key] ?? "").trim()) mergedCustomFields[key] = value;
+  }
+  const lastNameDefault = lastName || result?.lastName || "";
+  const emailDefault = email || result?.verifiedEmail || "";
 
   return (
     <>
@@ -123,8 +126,7 @@ export default function EnrichContact({
               <div className="note">
                 <Icon name="sparkles" />
                 <span>
-                  <b>Prospeo</b> or <b>Lusha</b> resolve job title + contact details from this
-                  contact&rsquo;s name and their account&rsquo;s domain. Review before saving —
+                  Find missing contact details using the contact&rsquo;s name and account domain. Provider charges may apply. Review before saving —
                   nothing is written until you save.
                 </span>
               </div>
@@ -139,6 +141,7 @@ export default function EnrichContact({
                 <Icon name="sparkles" />
                 {pending && vendor === "Prospeo" ? "Enriching…" : "Prospeo"}
               </button>
+              <button type="button" className="pillbtn" onClick={() => runEnrich("Treg")} disabled={pending}>Treg</button>
               <button type="button" className="pillbtn grad" onClick={() => runEnrich("Lusha")} disabled={pending}>
                 <Icon name="sparkles" />
                 {pending && vendor === "Lusha" ? "Enriching…" : "Lusha"}

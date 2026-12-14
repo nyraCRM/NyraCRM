@@ -34,8 +34,7 @@ export default async function ReportsPage() {
     <>
       <Hero
         eyebrow={<>Reports <Sep /> source performance & win/loss</>}
-        lead="What's working."
-        res="What isn't."
+        lead="Reports"
         stats={<>Two curated views — real numbers from your own pipeline, no benchmarks or estimates mixed in.</>}
       />
 

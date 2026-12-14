@@ -5,7 +5,7 @@ import { Icon } from "./icons";
 
 type Item = { label: string; sub: string; href: string; icon: string; kind: string };
 
-const INTEGRATIONS_PATH = "/admin/integrations";
+const INTEGRATIONS_PATH = "/o/integrations";
 
 const PAGES: Item[] = [
   { label: "Assistants", sub: "Connect an AI assistant and start a sales workflow", href: "/o/assistant", icon: "sparkles", kind: "Page" },
@@ -30,7 +30,7 @@ const PAGES: Item[] = [
 ];
 
 /* Mounted only while open (parent conditionally renders it), so state starts fresh each time. */
-export default function CommandPalette({ onClose, canManageIntegrations }: { onClose: () => void; canManageIntegrations: boolean }) {
+export default function CommandPalette({ onClose }: { onClose: () => void; canManageIntegrations: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
@@ -41,22 +41,20 @@ export default function CommandPalette({ onClose, canManageIntegrations }: { onC
   // keystroke doesn't fire a request. The page destinations are also searchable.
   useEffect(() => {
     const term = q.trim();
-    if (!term) {
-      setDbItems([]);
-      return;
-    }
+    if (!term) return;
+    const controller = new AbortController();
     const id = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(term)}`)
+      fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: controller.signal })
         .then((r) => (r.ok ? r.json() : { items: [] }))
         .then((data) => setDbItems(data.items ?? []))
-        .catch(() => setDbItems([]));
+        .catch(() => { if (!controller.signal.aborted) setDbItems([]); });
     }, 200);
-    return () => clearTimeout(id);
+    return () => { clearTimeout(id); controller.abort(); };
   }, [q]);
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
-    const visiblePages = canManageIntegrations ? PAGES : PAGES.filter((item) => item.href !== INTEGRATIONS_PATH);
+    const visiblePages = PAGES;
     if (!term) return visiblePages;
     const pages = visiblePages.filter((it) => (it.label + " " + it.sub + " " + it.kind).toLowerCase().includes(term));
     const seen = new Set<string>();
@@ -68,7 +66,7 @@ export default function CommandPalette({ onClose, canManageIntegrations }: { onC
       merged.push(it);
     }
     return merged.slice(0, 8);
-  }, [q, dbItems, canManageIntegrations]);
+  }, [q, dbItems]);
 
   // focus the input once on mount (DOM side-effect only — no state changes)
   useEffect(() => {
@@ -93,6 +91,7 @@ export default function CommandPalette({ onClose, canManageIntegrations }: { onC
             ref={inputRef}
             value={q}
             onChange={(e) => {
+              setDbItems([]);
               setQ(e.target.value);
               setSel(0);
             }}

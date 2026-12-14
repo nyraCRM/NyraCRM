@@ -5,11 +5,12 @@ import { Icon } from "@/components/crm/icons";
 import { AvG, Badge, MetaLine } from "@/components/crm/primitives";
 import LogActivity from "@/components/crm/LogActivity";
 import Timeline from "@/components/crm/Timeline";
-import CustomFieldsCard from "@/components/crm/CustomFieldsCard";
+import CustomFieldsCard, { EmailAddress } from "@/components/crm/CustomFieldsCard";
 import EditableCard from "@/components/crm/EditableCard";
 import DialerDrawer from "@/components/crm/DialerDrawer";
 import DemoOutcomeControl from "@/components/crm/DemoOutcomeControl";
 import FloqerEnrichButton from "@/components/crm/FloqerEnrichButton";
+import PersonEnrichButton from "@/components/crm/PersonEnrichButton";
 import { EnrollInEngineModal } from "@/components/crm/outreach/Controls";
 import ResearchAgents from "@/components/crm/ResearchAgents";
 import RecordGrid from "@/components/crm/RecordGrid";
@@ -244,7 +245,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <div className="fld">
               <div className="fld-l">Email</div>
               {l.email ? (
-                <a className="fld-v" href={`mailto:${l.email}`} style={{ display: "block" }}>{l.email}</a>
+                <a className="fld-v" href={`mailto:${l.email}`} style={{ display: "block" }}><EmailAddress address={l.email} /></a>
               ) : (
                 <div className="fld-v unset">Not set</div>
               )}
@@ -289,6 +290,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
               <div style={{ fontSize: 11.5, color: "var(--t55)" }}>Floqer isn&apos;t connected.</div>
             )
           )}
+          {hasDb() && user && !locked && atLeast(user.role, "Member") && <PersonEnrichButton id={l.key} />}
         </div>
       </EditableCard>
     ),

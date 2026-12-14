@@ -123,17 +123,19 @@ function normalize(raw: RawEnrichPersonResponse): ProspeoProfile {
   };
 }
 
-async function enrichPerson(data: Record<string, string>): Promise<ProspeoProfile | null> {
-  const key = await getIntegrationCredential("PROSPEO_KEY");
-  if (!key) throw new ProspeoError("Prospeo is not configured", null, 0);
+export async function enrichPerson(data: Record<string, string>, provider: "Prospeo" | "Treg" = "Prospeo"): Promise<ProspeoProfile | null> {
+  const key = await getIntegrationCredential(provider === "Treg" ? "TREG_KEY" : "PROSPEO_KEY");
+  if (!key) throw new ProspeoError(`${provider} is not configured`, null, 0);
 
-  const res = await fetch(`${BASE_URL}/enrich-person`, {
+  const res = await fetch(provider === "Treg" ? "https://treg.to/call/prospeo.people.enrich" : `${BASE_URL}/enrich-person`, {
     method: "POST",
     headers: {
-      "X-KEY": key,
+      [provider === "Treg" ? "X-Treg-Token" : "X-KEY"]: key,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ data }),
+    signal: AbortSignal.timeout(20000),
+    redirect: "error",
   });
 
   const body = (await res.json().catch(() => null)) as RawEnrichPersonResponse | null;
@@ -141,7 +143,7 @@ async function enrichPerson(data: Record<string, string>): Promise<ProspeoProfil
   if (!res.ok || !body || body.error) {
     const code = body?.error_code ?? null;
     if (code === "NO_MATCH") return null;
-    throw new ProspeoError(`Prospeo ${res.status}${code ? ` (${code})` : ""}`, code, res.status);
+    throw new ProspeoError(`${provider} ${res.status}${code ? ` (${code})` : ""}`, code, res.status);
   }
 
   return normalize(body);
