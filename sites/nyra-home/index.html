@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Nyra is an open-source CRM where people and their agents carry the same sales relationship from first contact to closed deal.">
+<meta name="description" content="Nyra is an open-source CRM built relationship-first: an opportunity is earned by a conversation, the person stays at the centre, and your AI assistant works the same records you do.">
 <meta name="theme-color" content="#FF6B5B">
-<meta property="og:title" content="Nyra — relationship-first CRM">
-<meta property="og:description" content="An open-source CRM where people and their agents carry the same sales relationship from first contact to closed deal.">
+<meta property="og:title" content="Nyra — a CRM you actually earned">
+<meta property="og:description" content="Why Nyra was built, how it works, and what is in it.">
 <meta property="og:type" content="website">
 <link rel="icon" href="nyra-mark.svg">
-<title>Nyra — relationship-first CRM</title>
+<title>Nyra — a CRM you actually earned</title>
 <style>
 @font-face{font-family:Barlow;src:url(bc-700.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Barlow;src:url(bc-800.woff2);font-weight:800;font-display:swap}
@@ -18,6 +18,7 @@
   --rule:rgba(20,33,61,.16);--hair:rgba(20,33,61,.08);--quiet:rgba(20,33,61,.62);
   --display:Barlow,"Arial Narrow",sans-serif;
   --sans:"TT Interphases Pro",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -25,12 +26,11 @@ body{margin:0;background:var(--cream);color:var(--navy);font:16px/1.6 var(--sans
 a{color:inherit;text-underline-offset:.2em}
 a:focus-visible{outline:3px solid #416aa2;outline-offset:3px}
 ::selection{background:var(--coral);color:var(--navy)}
-.wrap{max-width:1120px;margin:auto;padding:0 max(6vw,22px)}
+.wrap{max-width:1080px;margin:auto;padding:0 max(6vw,22px)}
 
-/* header */
 header{background:var(--coral);position:relative;padding:0 0 6px}
 header:after{content:"";position:absolute;inset:auto 0 0;height:5px;background:radial-gradient(ellipse 4px 2px at center,var(--navy) 98%,transparent 100%) 0 0/28px 5px repeat-x}
-.bar{max-width:1120px;margin:auto;padding:0 max(6vw,22px);display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:78px}
+.bar{max-width:1080px;margin:auto;padding:0 max(6vw,22px);display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:78px}
 .brand{display:inline-flex;align-items:center;gap:10px;font:800 1.7rem var(--display);letter-spacing:.01em;text-decoration:none}
 .brand img{width:42px;height:42px}
 .bar nav{display:flex;align-items:center;gap:6px}
@@ -39,53 +39,72 @@ header:after{content:"";position:absolute;inset:auto 0 0;height:5px;background:r
 .bar nav a.go{background:var(--navy);color:var(--cream)}
 .bar nav a.go:hover{background:var(--stock)}
 
-/* hero */
-.hero{padding:clamp(56px,9vw,110px) 0 clamp(40px,6vw,72px)}
-.hero h1{font:800 clamp(2.9rem,7.6vw,6.2rem)/.95 var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance;max-width:20ch}
-.hero .lede{font-size:clamp(1.05rem,1.7vw,1.32rem);line-height:1.55;color:var(--quiet);max-width:56ch;margin:26px 0 0}
+.hero{padding:clamp(54px,8.5vw,104px) 0 clamp(38px,5.5vw,64px)}
 .kicker{display:inline-flex;align-items:center;gap:9px;font:700 .82rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;background:var(--navy);color:var(--cream);padding:8px 13px;border-radius:999px;margin:0 0 26px}
 .kicker i{width:7px;height:7px;border-radius:50%;background:var(--coral);display:block}
+.hero h1{font:800 clamp(2.8rem,7.2vw,5.8rem)/.95 var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance;max-width:19ch}
+.hero .lede{font-size:clamp(1.05rem,1.7vw,1.3rem);line-height:1.55;color:var(--quiet);max-width:56ch;margin:26px 0 0}
 
-/* the big docs button */
-.docscta{margin:44px 0 0}
+.docscta{margin:46px 0 0}
 .docscta a{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:nowrap;
   background:var(--navy);color:var(--cream);text-decoration:none;border-radius:14px;
-  padding:clamp(24px,3.6vw,38px) clamp(22px,4vw,42px);transition:transform .16s ease,box-shadow .16s ease}
-.docscta a > div{min-width:0;flex:1 1 auto}
+  padding:clamp(24px,3.6vw,36px) clamp(22px,4vw,40px);transition:transform .16s ease,box-shadow .16s ease}
 .docscta a:hover{transform:translateY(-2px);box-shadow:0 18px 40px -18px rgba(20,33,61,.7)}
-.docscta b{display:block;font:800 clamp(1.6rem,3.4vw,2.5rem)/1 var(--display);letter-spacing:-.02em}
+.docscta a > div{min-width:0;flex:1 1 auto}
+.docscta b{display:block;font:800 clamp(1.55rem,3.3vw,2.4rem)/1 var(--display);letter-spacing:-.02em}
 .docscta span{display:block;color:rgba(244,237,224,.72);margin-top:9px;font-size:.98rem}
 .docscta .arrow{font:800 clamp(1.6rem,3vw,2.2rem)/1 var(--display);color:var(--coral);flex:none}
 .docscta a:hover .arrow{transform:translateX(5px);transition:transform .16s ease}
 
-/* story */
-section{padding:clamp(44px,6.5vw,86px) 0;border-top:1px solid var(--rule)}
-section h2{font:800 clamp(1.9rem,4vw,3.2rem)/1.04 var(--display);letter-spacing:-.02em;margin:0 0 20px;text-wrap:balance;max-width:24ch}
-section p{max-width:66ch;color:var(--quiet);margin:0 0 16px;font-size:1.03rem}
-section p strong{color:var(--navy)}
-section p:last-child{margin-bottom:0}
+section{padding:clamp(42px,6vw,80px) 0;border-top:1px solid var(--rule)}
+section h2{font:800 clamp(1.85rem,3.8vw,3rem)/1.04 var(--display);letter-spacing:-.02em;margin:0 0 20px;text-wrap:balance;max-width:24ch}
+section > p{max-width:66ch;color:var(--quiet);margin:0 0 16px;font-size:1.03rem}
+section > p strong{color:var(--navy)}
+section > p:last-child{margin-bottom:0}
 
-.rules{display:grid;gap:0;margin:34px 0 0;border-top:1px solid var(--rule)}
-.rule{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,3vw,34px);padding:26px 0;border-bottom:1px solid var(--rule);align-items:start}
-.rule n{font:800 clamp(1.05rem,2vw,1.35rem)/1 var(--display);color:var(--coral);padding-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.rule h3{font:800 clamp(1.15rem,2.3vw,1.5rem)/1.2 var(--display);margin:0 0 7px;letter-spacing:-.01em}
-.rule p{margin:0;max-width:60ch}
+.whycopy p{color:var(--quiet);max-width:64ch;margin:0 0 16px}
+.whycopy p:last-child{margin-bottom:0}
+.whycopy strong{color:var(--navy)}
 
-/* surfaces */
-.surfaces{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:34px 0 0}
-.card{background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:24px 22px}
-.card h3{font:800 1.2rem/1.2 var(--display);margin:0 0 8px;letter-spacing:-.01em}
-.card p{margin:0;font-size:.96rem}
-.card .tag{display:inline-block;font:700 .72rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--coraldeep);margin:0 0 11px}
+/* two modes */
+.modes{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,2.5vw,26px);align-items:stretch;margin:32px 0 0}
+.mode{background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:clamp(20px,3vw,28px)}
+.mode .tag{display:inline-block;font:700 .72rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--coraldeep);margin:0 0 11px}
+.mode h3{font:800 1.35rem/1.15 var(--display);margin:0 0 10px;letter-spacing:-.01em}
+.mode p{margin:0 0 12px;font-size:.96rem;color:var(--quiet)}
+.mode ul{margin:0;padding-left:1.1rem;font-size:.94rem;color:var(--quiet)}
+.mode li{margin-bottom:4px}
+.seam{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-width:120px}
+.seam .arrow{font:800 1.5rem/1 var(--display);color:var(--coral)}
+.seam small{font:700 .7rem/1.35 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);max-width:14ch}
 
-/* stack strip */
-.stack{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
-.stack li{font:700 .8rem/1 var(--display);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);border-radius:999px;padding:9px 14px;color:var(--quiet)}
+.chain{margin:30px 0 0;background:var(--stock);color:var(--cream);border-radius:12px;padding:clamp(20px,3.4vw,30px);font-family:var(--mono);font-size:clamp(.7rem,1.55vw,.86rem);line-height:1.9;overflow-x:auto;white-space:pre}
+.chain b{color:var(--coral);font-weight:700}
+.chainnote{margin:14px 0 0;font-size:.94rem;color:var(--quiet);max-width:64ch}
 
-/* closing cta */
-.closing{background:var(--navy);color:var(--cream);border-radius:16px;padding:clamp(34px,5vw,60px);margin:clamp(44px,6vw,80px) 0 0}
+/* feature detail list */
+.feats{display:grid;gap:0;margin:30px 0 0;border-top:1px solid var(--rule)}
+.featrow{display:grid;grid-template-columns:minmax(150px,215px) 1fr;gap:clamp(14px,3vw,34px);padding:24px 0;border-bottom:1px solid var(--rule);align-items:start}
+.featrow dt{font:800 clamp(1.02rem,2vw,1.22rem)/1.2 var(--display);letter-spacing:-.01em}
+.featrow dt small{display:block;font:700 .68rem/1 var(--display);letter-spacing:.11em;text-transform:uppercase;color:var(--coraldeep);margin-bottom:7px}
+.featrow dd{margin:0}
+.featrow dd p{margin:0;font-size:.96rem;color:var(--quiet);max-width:62ch}
+.featrow dd p + p{margin-top:8px}
+.featrow dd strong{color:var(--navy)}
+.featrow dd code{font-family:var(--mono);font-size:.9em;background:rgba(20,33,61,.06);padding:1px 5px;border-radius:4px}
+
+.rules{display:grid;gap:0;margin:32px 0 0;border-top:1px solid var(--rule)}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,3vw,32px);padding:24px 0;border-bottom:1px solid var(--rule);align-items:start}
+.rule n{font:800 clamp(1rem,2vw,1.3rem)/1 var(--display);color:var(--coral);padding-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rule h3{font:800 clamp(1.12rem,2.2vw,1.4rem)/1.2 var(--display);margin:0 0 7px;letter-spacing:-.01em}
+.rule p{margin:0;max-width:60ch;color:var(--quiet);font-size:.99rem}
+
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none}
+.stack li{font:700 .78rem/1 var(--display);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);border-radius:999px;padding:9px 14px;color:var(--quiet)}
+
+.closing{background:var(--navy);color:var(--cream);border-radius:16px;padding:clamp(32px,4.6vw,56px);margin:clamp(42px,5.6vw,76px) 0 0}
 .closing h2{color:var(--cream);margin:0 0 14px}
-.closing p{color:rgba(244,237,224,.74);max-width:52ch}
+.closing p{color:rgba(244,237,224,.74);max-width:52ch;margin:0}
 .closing .actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
 .btn{font:700 1.02rem var(--display);letter-spacing:.02em;text-decoration:none;padding:14px 24px;border-radius:7px;display:inline-block}
 .btn.solid{background:var(--coral);color:var(--navy)}
@@ -93,17 +112,22 @@ section p:last-child{margin-bottom:0}
 .btn.ghost{border:1px solid rgba(244,237,224,.3);color:var(--cream)}
 .btn.ghost:hover{border-color:rgba(244,237,224,.6)}
 
-footer{margin-top:clamp(48px,7vw,90px);border-top:1px solid var(--rule);padding:28px 0 44px;font-size:.9rem;color:var(--quiet)}
+footer{margin-top:clamp(44px,6vw,80px);border-top:1px solid var(--rule);padding:28px 0 44px;font-size:.9rem;color:var(--quiet)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
 footer nav{display:flex;flex-wrap:wrap;gap:18px}
 footer a{text-decoration:none}
 footer a:hover{text-decoration:underline}
 
+@media(max-width:760px){
+  .modes{grid-template-columns:1fr}
+  .seam{min-width:0;padding:6px 0}
+  .seam .arrow{transform:rotate(90deg)}
+  .featrow{grid-template-columns:1fr;gap:8px}
+}
 @media(max-width:620px){
   .bar{display:block;padding-top:12px;padding-bottom:8px;min-height:0}
   .bar nav{margin-top:10px;flex-wrap:wrap}
   .bar nav a{padding:6px 9px}
-  .docscta a{gap:10px}
   .docscta .arrow{display:none}
   .rule{grid-template-columns:1fr;gap:8px}
   .rule n{padding-top:0}
@@ -118,9 +142,9 @@ footer a:hover{text-decoration:underline}
 <header><div class="bar">
   <a class="brand" href="./"><img src="nyra-mark.svg" alt="">Nyra</a>
   <nav aria-label="Main">
-    <a href="./docs/">Docs</a>
+    <a href="https://nyracrm.github.io/docs/">Docs</a>
     <a href="https://github.com/nyraCRM/NyraCRM">GitHub</a>
-    <a class="go" href="./docs/">Read the docs</a>
+    <a class="go" href="https://nyracrm.github.io/docs/">Read the docs</a>
   </nav>
 </div></header>
 
@@ -132,10 +156,10 @@ footer a:hover{text-decoration:underline}
     <p class="lede">Nyra is a CRM for people who sell by talking to people. It keeps the person at the centre, refuses to let a deal exist before a conversation has happened, and lets your AI assistant work the same records you do.</p>
 
     <div class="docscta">
-      <a href="./docs/">
+      <a href="https://nyracrm.github.io/docs/">
         <div>
           <b>Read the documentation</b>
-          <span>The product story, the workflow, self-hosting, integrations, the API and MCP.</span>
+          <span>The user guide, record relationships, self-hosting, integrations, the API and MCP.</span>
         </div>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
@@ -143,10 +167,121 @@ footer a:hover{text-decoration:underline}
   </div>
 
   <section>
-    <h2>Most CRMs start with a list. Nyra starts with a person.</h2>
-    <p>The usual tool begins with a hundred companies to work and a pipeline board that fills up whether or not anyone has spoken to the person on the other end. Six weeks later the forecast is a description of hope, and nobody can say which number came from a real conversation.</p>
-    <p>Nyra is <strong>relationship-first</strong>. Records follow the shape a relationship actually has: the person, the company they work at, the deals in flight, and a timeline of everything that happened. A lead is a lead until you have earned the right to call it a deal.</p>
-    <p>That single constraint is what keeps the pipeline honest — and it turns out to be the thing AI assistants need most, because it gives them a clear rule about which records may be acted on.</p>
+    <h2>Why Nyra was created</h2>
+    <div class="whycopy">
+      <p>Most CRMs are <strong>campaign-first</strong>. You start with a list of a hundred companies to work, and the pipeline board fills up whether or not anyone has actually spoken to the person on the other end. Six weeks later the forecast is a description of hope, and nobody can say which number came from a real conversation.</p>
+      <p>The tool rewards activity — emails sent, records touched — rather than the thing that actually moves a sale, which is a person deciding to talk to you. So the pipeline inflates, the data drifts from reality, and the rep spends more time maintaining the CRM than selling.</p>
+      <p>Nyra was built as the opposite. It is <strong>relationship-first</strong>: records follow the shape a relationship actually has — the person, the company they work at, the deals in flight, and a timeline of everything that happened. A lead stays a lead until you have earned the right to call it a deal.</p>
+      <p>That one constraint keeps the pipeline honest. It also turns out to be exactly what an AI assistant needs, because it gives the model a clear, enforceable rule about which records may be acted on and what may enter the forecast.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>How the CRM works</h2>
+    <p>One workspace, two modes over the same accounts and contacts. They are two surfaces on a single funnel, not two applications.</p>
+
+    <div class="modes">
+      <div class="mode">
+        <span class="tag">Outreach · before the opportunity</span>
+        <h3>Earn the conversation</h3>
+        <p>A lead holds the person, their company as plain text, and the state of the outreach.</p>
+        <ul>
+          <li>Leads with owner, status and last touch</li>
+          <li>Enrichment for verified email and phone</li>
+          <li>Sequences, call tasks and matched replies</li>
+        </ul>
+      </div>
+      <div class="seam" aria-hidden="true">
+        <span class="arrow">→</span>
+        <small>Demo booked or positive reply</small>
+      </div>
+      <div class="mode">
+        <span class="tag">Deals · after the opportunity</span>
+        <h3>Close what you earned</h3>
+        <p>The moment a conversation is real, that lead mints the Deals records and enters the pipeline at <strong>Demo Booked</strong>.</p>
+        <ul>
+          <li>Accounts, contacts and opportunities</li>
+          <li>Pipeline stages through to Closed Won</li>
+          <li>Products, quotes, invoices and receipts</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="margin-top:26px">That handoff is the single seam in the product. Nothing cold ever reaches the pipeline board, so the board and the forecast only ever describe work that is genuinely in progress.</p>
+
+    <div class="chain" role="img" aria-label="Account contains contacts; a contact owns opportunities as its primary contact; an opportunity holds activity, agreements and commercial documents.">Account              the company
+└── Contact          the person on that account
+    └── <b>Opportunity</b>    child of its <b>primary contact</b>
+        ├── more stakeholder contacts
+        ├── interactions, notes and tasks
+        ├── agreements and attachments
+        └── commercial documents → line items → products</div>
+    <p class="chainnote">A deal always belongs to one <strong>primary contact</strong>, and the company is copied from that contact as a roll-up. You can add more stakeholders, but exactly one person is accountable for the deal.</p>
+  </section>
+
+  <section>
+    <h2>What is in it</h2>
+    <p>Everything below is built and running in the app today — it is the same workspace you get when you deploy your own copy.</p>
+
+    <dl class="feats">
+      <div class="featrow">
+        <dt><small>Outreach</small>Sequences that run themselves</dt>
+        <dd>
+          <p>Nyra owns the cadence, so no external outreach tool is required. A sequence is an ordered set of steps — <strong>email, SMS, WhatsApp, call, manual task, LinkedIn</strong> — each waiting a set number of days after the previous one. Email steps can carry an A/B variant and can be sent as a reply inside the existing thread.</p>
+          <p>Sending goes through each rep's own Gmail or Microsoft 365 mailbox via OAuth, so mail leaves a real address rather than a shared sending domain. Enrolments are assigned round-robin across the sequence's mailboxes.</p>
+          <p>Safety is enforced at send time, not just at enrolment: suppression lists, do-not-contact and the phone blocklist are all re-checked, a step is sent at most once per enrolment, and a lead active in a connected campaign is never double-enrolled without an explicit override.</p>
+        </dd>
+      </div>
+
+      <div class="featrow">
+        <dt><small>Outreach</small>Enrichment and replies</dt>
+        <dd>
+          <p>Look up verified email and phone plus firmographics through <strong>Prospeo, Lusha, People Data Labs or Floqer</strong>, all behind one swappable interface, so swapping providers is configuration rather than a rewrite. Fill a lead form from a provider, or enrich a single person or a company on demand.</p>
+          <p>Replies are matched back onto the lead timeline, and stop-on-reply pauses the sequence. Tasks, calls and a calendar keep the next action visible.</p>
+        </dd>
+      </div>
+
+      <div class="featrow">
+        <dt><small>Outreach</small>Calling</dt>
+        <dd>
+          <p>Place calls from the browser over <strong>Twilio</strong> or <strong>Telnyx</strong>, with a power-dial queue built from a campaign and answering-machine detection, so a rep is moved to the next live person automatically. SMS runs through the same provider.</p>
+          <p>Call outcomes land on the lead timeline. Live transcription is built and available; recording and consent handling are deliberately left off until your own policy is settled, since call capture is regulated in most jurisdictions.</p>
+        </dd>
+      </div>
+
+      <div class="featrow">
+        <dt><small>Deals</small>The pipeline and the money</dt>
+        <dd>
+          <p>Opportunities move through stages from Demo Booked to Closed Won, with a forecast and reports built from the same records rather than a separate spreadsheet.</p>
+          <p>Money has one source of truth: the quote. A deal carries estimated value until a commercial document exists, then the quote's line-item totals drive the number, through to invoice and receipt. Agreements such as an MSA sit under the deal as their own document, separate from that money chain.</p>
+          <p>Products are a catalog you maintain once and reference from line items, keeping quoted prices even after the catalog changes.</p>
+        </dd>
+      </div>
+
+      <div class="featrow">
+        <dt><small>Agents</small>An assistant on the same records</dt>
+        <dd>
+          <p>The whole workspace is exposed over the <strong>Model Context Protocol</strong> — as a local stdio server or a hosted endpoint at <code>/api/mcp</code>. Connect Grok Build, ChatGPT, Claude, Muse Code or Hermes Agent, give it a scoped API key, and it acts as a named person under that person's role.</p>
+          <p>Because the assistant calls the same functions the interface does, its changes are validated the same way and land on the same timeline, attributed to the user. Ask Nyra adds a record-scoped chat inside the app: open a record, ask a question, and get an answer with the fields and activities it used cited underneath.</p>
+        </dd>
+      </div>
+
+      <div class="featrow">
+        <dt><small>Admin</small>Shape it for your team</dt>
+        <dd>
+          <p>Roles and per-user access, custom fields, <strong>custom objects</strong> for anything the core model does not cover, pipeline and stage settings, validation rules, duplicate review, lead sources, and product catalog management.</p>
+          <p>Workflows and approvals automate the repetitive parts, and an agent access console decides which assistants and tools may run against which records. Every change is attributable, so a handover can be reconstructed from history.</p>
+        </dd>
+      </div>
+
+      <div class="featrow">
+        <dt><small>Integrations</small>Bring your own tools</dt>
+        <dd>
+          <p>An inbound HTTP API with a documented OpenAPI contract, signed outbound webhooks, and a field-mapping preview so you can see what a payload will become before it is imported. Provider connections are grouped by vendor and each one is optional.</p>
+          <p>Personal provider connections are approved per workspace by an admin, so a rep can connect their own account without the workspace handing out its own credentials.</p>
+        </dd>
+      </div>
+    </dl>
   </section>
 
   <section>
@@ -156,53 +291,29 @@ footer a:hover{text-decoration:underline}
         <n>01</n>
         <div>
           <h3>An opportunity is earned, not assumed.</h3>
-          <p>A lead becomes a deal only once a real conversation has taken place. Untouched prospects stay in Outreach and never reach the pipeline board. Forecasts describe work in progress rather than hope.</p>
+          <p>A lead becomes a deal only once a real conversation has taken place. Untouched prospects stay in Outreach and never reach the pipeline board.</p>
         </div>
       </div>
       <div class="rule">
         <n>02</n>
         <div>
           <h3>The person is the centre, not the account.</h3>
-          <p>A deal opens from a contact and keeps that person as its primary contact; the company is a roll-up. You can list more stakeholders on the deal, but exactly one person is responsible for it.</p>
+          <p>Records follow the relationship. A deal opens from a contact and keeps that person as its primary contact; the account is the roll-up.</p>
         </div>
       </div>
       <div class="rule">
         <n>03</n>
         <div>
           <h3>An agent is a colleague, not an integration.</h3>
-          <p>Assistants read and change records through the same functions the interface calls. Their work is permissioned, attributable and visible on the same timeline as anyone else's, so nothing has to be copied between tools.</p>
+          <p>Assistants read and change records through the same functions the interface calls. Their work is scoped to a user, attributable, and visible on the same timeline as anyone else's — nothing is copied between tools.</p>
         </div>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>Two modes, one funnel, a single seam</h2>
-    <p>Outreach covers everything before an opportunity. Deals covers everything after it. Both sit over the same accounts and contacts — they are two surfaces on one funnel, not two applications.</p>
-    <p>The seam between them is one rule: <strong>a booked demo or a positive reply is the communication that opens an opportunity</strong>, and the new deal lands at Demo Booked. It advances to Qualified only once the demo has actually happened.</p>
-    <div class="surfaces">
-      <div class="card">
-        <span class="tag">Outreach</span>
-        <h3>Before the opportunity</h3>
-        <p>Leads, enrichment, sequences, call tasks and replies. The job is to book the conversation.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Deals</span>
-        <h3>After the opportunity</h3>
-        <p>Accounts, contacts, opportunities, products, quotes and invoices. The job is to close what you earned.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Agents</span>
-        <h3>Alongside both</h3>
-        <p>One workspace exposed over MCP, with scoped keys, so an assistant acts as a named person under that person's role.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
     <h2>Yours to run</h2>
-    <p>Nyra is Apache-2.0 and you deploy your own copy. The workspace is a Next.js application over PostgreSQL, so the records stay in a database you control and every vendor connection is optional — including the AI provider.</p>
-    <p>A founder can get value by entering one lead by hand. Connecting an MCP client just adds another way to work on the same records.</p>
+    <p>Nyra is Apache-2.0 and you deploy your own copy. The workspace is a Next.js application over PostgreSQL, so the records stay in a database you control. Every vendor connection is optional, including the AI provider — one lead entered by hand is already useful, and the demo runs with sample data before you provision anything.</p>
     <ul class="stack">
       <li>Next.js</li><li>React</li><li>TypeScript</li><li>PostgreSQL</li><li>Drizzle</li><li>MCP</li><li>HTTP API</li><li>Webhooks</li><li>Vercel</li>
     </ul>
@@ -210,9 +321,9 @@ footer a:hover{text-decoration:underline}
 
   <div class="closing">
     <h2>Start with one lead</h2>
-    <p>Read the docs to run your own workspace, or clone the repository and open the demo. Neither path needs an AI provider to be useful.</p>
+    <p>The documentation covers the workflow end to end, running your own workspace, connecting providers, and letting an AI assistant work the same records.</p>
     <div class="actions">
-      <a class="btn solid" href="./docs/">Read the documentation</a>
+      <a class="btn solid" href="https://nyracrm.github.io/docs/">Read the documentation</a>
       <a class="btn ghost" href="https://github.com/nyraCRM/NyraCRM">View on GitHub</a>
     </div>
   </div>
@@ -222,10 +333,10 @@ footer a:hover{text-decoration:underline}
 <footer><div class="wrap">
   <span>Nyra · Apache License 2.0</span>
   <nav aria-label="Footer">
-    <a href="./docs/">Docs</a>
-    <a href="./docs/relationships/">Relationships</a>
-    <a href="./docs/deploy/">Self-host</a>
-    <a href="./docs/mcp/">Connect agents</a>
+    <a href="https://nyracrm.github.io/docs/">Docs</a>
+    <a href="https://nyracrm.github.io/docs/relationships/">Relationships</a>
+    <a href="https://nyracrm.github.io/docs/deploy/">Self-host</a>
+    <a href="https://nyracrm.github.io/docs/mcp/">Connect agents</a>
     <a href="https://github.com/nyraCRM/NyraCRM">GitHub</a>
   </nav>
 </div></footer>

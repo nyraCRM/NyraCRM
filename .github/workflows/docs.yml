@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - sites/nyra-docs/**
-      - sites/nyra-home/**
       - .github/workflows/docs.yml
   workflow_dispatch:
 
@@ -26,14 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      # Assemble one artifact: the story page at the site root, the reference chapters under /docs/.
-      - run: |
-          mkdir -p _site/docs
-          cp -R sites/nyra-home/. _site/
-          cp -R sites/nyra-docs/dist/. _site/docs/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: sites/nyra-docs/dist
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
