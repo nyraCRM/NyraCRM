@@ -34,7 +34,7 @@ subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", str(ro
 spec = json.loads((root / "dist/openapi.json").read_text())
 chapters = [
     ("index", "User guide", "Nyra user guide", "Start in Outreach with a new lead, plan your follow-up, and carry a qualified conversation into Deals."),
-    ("relationships", "Relationships", "Record relationships", "See how leads convert and how accounts, contacts, opportunities, and related records fit together."),
+    ("relationships", "Relationships", "Record relationships", "Account → Contact → Opportunity: how Deals records nest, how leads convert, and where activity lives."),
     ("deploy", "Self-host", "Self-host Nyra", "Set up your workspace, configure scheduled jobs and verify your deployment."),
     ("integrations", "Integrations", "Set up integrations", "Connect each vendor and verify its first run."),
     ("api", "API reference", "HTTP API reference", "Find the method, credentials and request format for each route on your CRM deployment."),
