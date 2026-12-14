@@ -19,10 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +29,19 @@ jobs:
           mkdir -p _site/docs
           cp -R sites/nyra-home/. _site/
           cp -R sites/nyra-docs/dist/. _site/docs/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+
+  # Deploy runs in its own job so the artifact is fully committed before deploy-pages
+  # reads it. In one job, deploy-pages intermittently failed with "No artifacts named
+  # github-pages were found" even though the upload step reported success.
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
