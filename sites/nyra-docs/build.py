@@ -32,8 +32,10 @@ def check_route_inventory():
 check_route_inventory()
 subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", str(root / "openapi.mjs")], check=True)
 spec = json.loads((root / "dist/openapi.json").read_text())
+chapter_sources = {"index": "overview", "guide": "guide"}
 chapters = [
-    ("index", "User guide", "Nyra user guide", "Start in Outreach with a new lead, plan your follow-up, and carry a qualified conversation into Deals."),
+    ("index", "Overview", "Nyra", "An open-source, relationship-first CRM where people and their agents carry the same sale from first contact to closed deal."),
+    ("guide", "User guide", "Nyra user guide", "Start in Outreach with a new lead, plan your follow-up, and carry a qualified conversation into Deals."),
     ("relationships", "Relationships", "Record relationships", "Account → Contact → Opportunity: how Deals records nest, how leads convert, and where activity lives."),
     ("deploy", "Self-host", "Self-host Nyra", "Set up your workspace, configure scheduled jobs and verify your deployment."),
     ("integrations", "Integrations", "Set up integrations", "Connect each vendor and verify its first run."),
@@ -42,7 +44,7 @@ chapters = [
     ("hooks", "Webhooks", "Webhooks", "Bring leads and provider events into Nyra, or send record changes to a system your team uses.")
 ]
 for slug, label, title, intro in chapters:
-    source = "guide" if slug == "index" else slug
+    source = chapter_sources.get(slug, slug)
     body = (root / "content" / (source + ".html")).read_text()
     if slug == "api":
         operations = []
