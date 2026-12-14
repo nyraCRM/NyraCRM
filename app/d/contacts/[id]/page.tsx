@@ -1,3 +1,4 @@
+import { AskRecord } from "@/components/crm/AskNyra";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/crm/icons";
@@ -296,6 +297,7 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
       <div style={{ height: 12 }} />
       <div className="card" style={{ padding: 22, position: "relative", overflow: "hidden" }}>
         <div className="record-identity">
+          <AskRecord object="contacts" id={p.id} name={p.name || "Unnamed record"} />
           <MorphAvatar kind="contact" id={p.id}><AvG name={p.name || "—"} i={0} s={46} /></MorphAvatar>
           <div style={{ minWidth: 0 }}>
             <MorphName kind="contact" id={p.id}><h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{p.name || "—"}</h1></MorphName>

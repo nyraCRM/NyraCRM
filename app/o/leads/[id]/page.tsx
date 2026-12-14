@@ -1,3 +1,4 @@
+import { AskRecord } from "@/components/crm/AskNyra";
 import { IntegrationLeadActions, IntegrationLeadCards } from "@/components/crm/integrations/Actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -380,6 +381,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
       <div style={{ height: 12 }} />
       <div className="card" style={{ padding: 22, position: "relative", overflow: "hidden" }}>
         <div className="record-identity lead-identity">
+          <AskRecord object="leads" id={l.key} name={l.name || "Unnamed record"} />
           <MorphAvatar kind="lead" id={l.key}><AvG name={l.name || "—"} i={0} s={46} /></MorphAvatar>
           <div style={{ minWidth: 0 }}>
             <MorphName kind="lead" id={l.key}><h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{l.name || "—"}</h1></MorphName>

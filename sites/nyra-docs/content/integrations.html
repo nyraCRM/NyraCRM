@@ -1,3 +1,7 @@
+<h2 id="ask-nyra">Enable Ask Nyra</h2>
+<p>In <strong>Admin → Integrations → Anthropic</strong>, save a dedicated API key for Ask Nyra. The deployment needs <code>MAILBOX_TOKEN_KEY</code> to encrypt saved keys. Alternatively, set <code>ASK_NYRA_API_KEY</code> on the server. A saved key takes priority. To disable the connection, remove both keys.</p>
+<p>Ask Nyra uses <code>claude-haiku-4-5</code> by default. Set <code>ASK_NYRA_MODEL</code> to choose another Claude model that supports structured JSON responses. No external MCP key is required.</p>
+<p>Each request sends the current question, up to three preceding questions and permitted record evidence to Anthropic. This can include personal details, notes and messages. Review your workspace’s data-sharing requirements before enabling it. Audit entries record the user, record, model and token counts without storing the chat text.</p>
 <h2 id="personal-connections">Connect your account</h2>
 <p>Open <strong>Outreach → Integrations</strong>. An admin must approve each provider for the workspace before members can connect their own accounts. Choose an approved provider, enter your API key and select <strong>Verify and connect</strong>.</p>
 <p><strong>API verified</strong> means the provider accepted your key. Lead and activity syncing is unavailable for these personal connections. You can replace your key or disconnect at any time. Lead enrichment uses separate workspace credentials managed by an admin.</p>

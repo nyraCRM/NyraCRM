@@ -3,7 +3,7 @@ import { getDb, hasDb } from "@/lib/db/client";
 import { integrationCredentials } from "@/lib/db/schema";
 import { decryptSecret, encryptSecret } from "@/lib/outreach/crypto";
 
-export const credentialNames = ["PROSPEO_KEY", "TREG_KEY", "XE_API_KEY", "LUSHA_API_KEY", "PDL_KEY", "FLOQER_API_KEY"] as const;
+export const credentialNames = ["ASK_NYRA_API_KEY", "PROSPEO_KEY", "TREG_KEY", "XE_API_KEY", "LUSHA_API_KEY", "PDL_KEY", "FLOQER_API_KEY"] as const;
 export type CredentialName = (typeof credentialNames)[number];
 
 /** Stored credentials override deployment settings. Read per operation so rotations reach every instance. */

@@ -1,3 +1,4 @@
+import { AskRecord } from "@/components/crm/AskNyra";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/crm/icons";
@@ -344,6 +345,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
       <div className="card" style={{ padding: 22, position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: stageColor[o.stage] }} />
         <div className="record-identity">
+          <AskRecord object="opportunities" id={o.id} name={o.name || "Unnamed record"} />
           <MorphAvatar kind="opportunity" id={o.id}><AvG name={o.name} i={0} s={46} /></MorphAvatar>
           <div style={{ minWidth: 0 }}>
             <MorphName kind="opportunity" id={o.id}><h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{o.name}</h1></MorphName>

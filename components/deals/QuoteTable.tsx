@@ -1,4 +1,5 @@
 "use client";
+import { AskRecord } from "@/components/crm/AskNyra";
 import { useState } from "react";
 import Link from "next/link";
 import { DocChip, AvG } from "@/components/crm/primitives";
@@ -36,11 +37,11 @@ export default function QuoteTable({ rows }: { rows: DocView[] }) {
             {paged.map((d, i) => {
               const idx = FLOW.indexOf(d.status);
               return (
-                <tr key={d.docNo + d.oppId}>
+                <tr key={d.id}>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <DocChip d={d.status} />
-                      <span style={{ fontFamily: "var(--mono)", fontSize: 11.5, fontWeight: 600 }}>{d.docNo}</span>
+                      <span style={{ fontFamily: "var(--mono)", fontSize: 11.5, fontWeight: 600 }}>{d.docNo}</span><AskRecord row object="commercial_documents" id={d.id} name={d.docNo} />
                     </div>
                   </td>
                   <td>

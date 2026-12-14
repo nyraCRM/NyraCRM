@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import AccountMenu from "@/components/auth/AccountMenu";
 import { useCurrentUser } from "@/components/auth/useCurrentUser";
+import { AskProvider } from "./AskNyra";
 import CommandPalette from "./CommandPalette";
 import { EntityBadge, Icon, IconBadge, type EntityBadgeKind, type IconName } from "./icons";
 import NotificationBell from "./NotificationBell";
@@ -107,6 +108,7 @@ export default function AppShell({
 
   return (
     <div className="app crm-workspace">
+      <AskProvider demo={Boolean(me?.demo)}>
       <a className="crm-skip" href="#crm-main">Skip to content</a>
       <header className="crm-banner">
         <Link href="/" className="crm-brand">
@@ -178,6 +180,7 @@ export default function AppShell({
       </main>
 
       {paletteOpen && <CommandPalette canManageIntegrations={me?.role === "Admin"} onClose={() => setPaletteOpen(false)} />}
+      </AskProvider>
     </div>
   );
 }

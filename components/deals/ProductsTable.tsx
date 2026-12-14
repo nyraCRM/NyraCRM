@@ -1,4 +1,5 @@
 "use client";
+import { AskRecord } from "@/components/crm/AskNyra";
 import { useState } from "react";
 import { Chip } from "@/components/crm/primitives";
 import { Icon } from "@/components/crm/icons";
@@ -35,7 +36,7 @@ export default function ProductsTable({ rows }: { rows: ProductView[] }) {
             {paged.map((p) => (
               <tr key={p.id} style={{ opacity: p.active ? 1 : 0.55 }}>
                 <td style={{ fontFamily: "var(--mono)", fontSize: 11.5, fontWeight: 600 }}>{p.sku}</td>
-                <td style={{ fontWeight: 600 }}>{p.name}</td>
+                <td style={{ fontWeight: 600 }}>{p.name}<AskRecord row object="products" id={p.id} name={p.name} /></td>
                 <td>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <span className="dot" style={{ background: prodLineMeta[p.line] ?? "#969696" }} />

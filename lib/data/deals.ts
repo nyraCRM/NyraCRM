@@ -201,7 +201,7 @@ export type ContactDetail = ContactRowView & {
    *  history for DialerDrawer's Text tab, opened from a Contact's own page. */
   messageThread: MessageThreadItem[];
 };
-export type DocView = { oppId: string; oppName: string; account: string; status: string; docNo: string; value: number; currency: string; opened: string };
+export type DocView = { id: string; oppId: string; oppName: string; account: string; status: string; docNo: string; value: number; currency: string; opened: string };
 export type ProductView = { id: string; sku: string; name: string; line: string; unit: string; freq: string; price: number; currency: string; active: boolean };
 export type MsaView = {
   id: string; docNo: string; account: string; oppId: string; oppName: string;
@@ -1428,14 +1428,14 @@ export async function getContactDetail(id: string): Promise<ContactDetail | null
 export async function listDocuments(): Promise<DocView[]> {
   if (!hasDb()) {
     return demo.documents.map((d) => ({
-      oppId: d.opp, oppName: demo.oById(d.opp).name, account: demo.coById(d.company).name,
+      id: d.docNo, oppId: d.opp, oppName: demo.oById(d.opp).name, account: demo.coById(d.company).name,
       status: d.status, docNo: d.docNo, value: d.value, currency: "USD", opened: d.opened,
     }));
   }
   const db = getDb();
   const rows = await db
     .select({
-      oppId: commercialDocuments.opportunityId,
+      id: commercialDocuments.id, oppId: commercialDocuments.opportunityId,
       oppName: opportunities.name,
       account: accounts.name,
       status: commercialDocuments.status,
@@ -1451,7 +1451,7 @@ export async function listDocuments(): Promise<DocView[]> {
     .orderBy(desc(commercialDocuments.createdAt))
     .limit(500);
   return rows.map((r) => ({
-    oppId: r.oppId, oppName: r.oppName ?? "—", account: r.account ?? "—",
+    id: r.id, oppId: r.oppId, oppName: r.oppName ?? "—", account: r.account ?? "—",
     status: r.status, docNo: r.docNo ?? "—", value: r.subtotal ?? 0, currency: r.currency, opened: fmtDate(r.issuedAt ?? r.createdAt),
   }));
 }

@@ -1,3 +1,4 @@
+import { AskRecord } from "@/components/crm/AskNyra";
 import { notFound } from "next/navigation";
 import { Hero, Sep } from "@/components/crm/primitives";
 import NewRecord from "@/components/deals/NewRecord";
@@ -21,7 +22,7 @@ export default async function CustomObjectPage({ params }: { params: Promise<{ k
       actions={canWrite(user.role) ? <NewRecord button={`Add ${object.singularLabel}`} title={`New ${object.singularLabel}`} submitLabel="Create record" action={createObjectRecordAction.bind(null, object.key)} fields={[{ name: "name", label: "Name", required: true }]} /> : undefined} />
     <div className="card"><div className="tablewrap"><table><thead><tr><th>Name</th><th /></tr></thead><tbody>
       {records.length === 0 && <tr><td colSpan={2}>No records yet.</td></tr>}
-      {records.map((record) => <tr key={record.id}><td>{record.name}</td><td>{canWrite(user.role) && (record.ownerId === user.id || canEditAny(user.role)) && <NewRecord button="Edit" title={`Edit ${object.singularLabel}`} icon="note" submitLabel="Save" action={renameObjectRecordAction.bind(null, object.key, record.id)} fields={[{ name: "name", label: "Name", required: true, defaultValue: record.name }]} />}</td></tr>)}
+      {records.map((record) => <tr key={record.id}><td>{record.name}<AskRecord row object="custom" id={record.id} name={record.name} /></td><td>{canWrite(user.role) && (record.ownerId === user.id || canEditAny(user.role)) && <NewRecord button="Edit" title={`Edit ${object.singularLabel}`} icon="note" submitLabel="Save" action={renameObjectRecordAction.bind(null, object.key, record.id)} fields={[{ name: "name", label: "Name", required: true, defaultValue: record.name }]} />}</td></tr>)}
     </tbody></table></div></div>
   </div>;
 }
