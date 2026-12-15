@@ -1,0 +1,99 @@
+<h2 id="choose">When to use a custom object</h2>
+<p>A custom object gives your team a named list in <strong>Deals → Objects</strong>. For example, an admin can create a <strong>Property</strong> object once. Team members can then add individual records such as <strong>Harbour Centre</strong> and <strong>King Street Annex</strong> to the <strong>Properties</strong> list.</p>
+<p><strong>Before you create one, check two things.</strong> Every signed-in user in the workspace can read the names in this list. The app has no control to rename or remove the object type after creation. Agree on the labels and key first, and keep private information out of record names.</p>
+<table>
+<thead><tr><th scope="col">What you need</th><th scope="col">What to use</th></tr></thead>
+<tbody>
+<tr><td>A shared directory of properties, venues or service regions</td><td>A custom object works if each entry only needs a name.</td></tr>
+<tr><td>A territory on each account or a renewal date on each opportunity</td><td>Use <strong>Admin → Fields</strong> on a supported built-in object. A field describes an existing record.</td></tr>
+<tr><td>A sale with a primary contact, stage and forecast</td><td>Use an <a href="relationships.html#hierarchy">Opportunity</a> so it participates in the Deals hierarchy.</td></tr>
+<tr><td>A property with separate address, rent and lease expiry fields, linked to multiple contacts</td><td>A custom object cannot model those fields or links. Creating a Properties list only gives you the property names.</td></tr>
+</tbody></table>
+<p>Jump to <a href="#create">admin setup</a> to create a type or <a href="#records">record entry</a> to use a list that already exists.</p>
+
+<h2 id="create">Create an object as an admin</h2>
+<p>Sign in with the <strong>Admin</strong> role on a workspace with a connected database. If you are setting up your own deployment, <a href="deploy.html#verify">verify the workspace</a> first.</p>
+<ol class="steps">
+<li>Open <strong>Admin → Objects</strong> (<code>/admin/objects</code>). Check the <strong>Object</strong>, <strong>Singular</strong> and <strong>Key</strong> columns for an existing type that meets your needs. Select its plural name to open its records.</li>
+<li>If the list is missing, select <strong>Create object</strong>. The <strong>New object</strong> dialog opens.</li>
+<li>Enter <strong>Property</strong> for <strong>Singular name</strong>, <strong>Properties</strong> for <strong>Plural name</strong> and <code>property</code> for <strong>Object key</strong>. Nyra uses the plural exactly as entered. Check the spelling of both labels.</li>
+<li>Review the <a href="#names">key rules</a> and select <strong>Create object</strong> once. Creating the type does not add any records.</li>
+<li>Find <strong>Properties</strong> in the list and confirm its singular name and key. Select <strong>Properties</strong>. A new list shows <strong>No records yet.</strong></li>
+</ol>
+<p>The same list is available under <strong>Deals → Objects → Properties</strong>. In this example its path is <code>/d/objects/property</code>. Share that path on your own Nyra domain with teammates who have workspace access.</p>
+
+<h2 id="names">Naming rules and examples</h2>
+<p>Nyra removes leading and trailing spaces from all four inputs below. A blank value or one made entirely of spaces fails validation. The first three values define the object. The last belongs to each individual record.</p>
+<table>
+<thead><tr><th scope="col">Input</th><th scope="col">Limit</th><th scope="col">Where it appears</th></tr></thead>
+<tbody>
+<tr><th scope="row">Singular name</th><td>1–80 characters</td><td><strong>Property</strong> appears in <strong>Add Property</strong>, <strong>New Property</strong> and <strong>Edit Property</strong>.</td></tr>
+<tr><th scope="row">Plural name</th><td>1–80 characters</td><td><strong>Properties</strong> appears in the object directory and above the record list.</td></tr>
+<tr><th scope="row">Object key</th><td>1–48 characters</td><td><code>property</code> identifies the list in its URL. It must be unique among custom objects.</td></tr>
+<tr><th scope="row">Record name</th><td>1–200 characters</td><td><strong>Harbour Centre</strong> appears in the list and in Ask Nyra record search.</td></tr>
+</tbody></table>
+<p><strong>Choose a short, stable key.</strong> Nyra converts the key to lowercase. Start with a letter from <code>a</code> to <code>z</code>. After that, use those letters, digits <code>0</code> to <code>9</code> or underscores. Use spaces and punctuation in the display names if needed.</p>
+<table>
+<thead><tr><th scope="col">Key entered</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td><code>Service_Region2</code></td><td>Saved as <code>service_region2</code> if available.</td></tr>
+<tr><td><code>PROPERTY</code></td><td>Conflicts if <code>property</code> already exists. Changing case will not create another key.</td></tr>
+<tr><td><code>2026_sites</code> or <code>_sites</code></td><td>Invalid first character. Try <code>sites_2026</code>.</td></tr>
+<tr><td><code>service region</code> or <code>service-region</code></td><td>Spaces and hyphens are invalid. Use <code>service_region</code>.</td></tr>
+</tbody></table>
+<p>Only the key must be unique. Two types with the same plural label are hard to distinguish in Deals, which lists only their plural names. Choose distinct labels such as <strong>Event venues</strong> and <strong>Office sites</strong>. Avoid reusing built-in names such as <strong>Contacts</strong>.</p>
+
+<h2 id="records">Add and rename records</h2>
+<ol class="steps">
+<li>Switch to <strong>Deals</strong>, open <strong>Objects</strong> (<code>/d/objects</code>) and select the plural name. The directory is sorted by plural name.</li>
+<li>Check the list for an existing entry. Duplicate names are allowed. If two buildings share a name, add a distinguishing detail such as <strong>Harbour Centre (East)</strong> and <strong>Harbour Centre (West)</strong>.</li>
+<li>Select <strong>Add Property</strong>. Enter the <strong>Name</strong> in the <strong>New Property</strong> dialog, then select <strong>Create record</strong>. The button and dialog use the singular label for your object.</li>
+<li>Confirm the entry in the alphabetically sorted list and check the record count. Nyra assigns ownership to the person who created the record.</li>
+<li>To correct a name, select <strong>Edit</strong> beside the record, change <strong>Name</strong> and select <strong>Save</strong>. The row may move after sorting. Its owner stays the same.</li>
+</ol>
+<p>Use <strong>Edit</strong> to correct an existing entry. Creating a second record leaves both in the list, and the current interface has no delete or merge action.</p>
+
+<h2 id="roles">Visibility and permissions</h2>
+<p>Ownership determines which records a Member can rename. It does not hide the other records. An admin who creates the object type does not automatically own the records that teammates add.</p>
+<table>
+<thead><tr><th scope="col">Action</th><th scope="col">Read-only</th><th scope="col">Member</th><th scope="col">Manager</th><th scope="col">Admin</th></tr></thead>
+<tbody>
+<tr><th scope="row">Browse types and records in Deals</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Create a record</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Rename a record you own</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Rename another person’s record</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Open Admin → Objects and create a type</th><td>No</td><td>No</td><td>No</td><td>Yes</td></tr>
+</tbody></table>
+<p>For example, if Maya creates <strong>Harbour Centre</strong>, another Member can see the row but cannot rename it. Maya, a Manager or an Admin can correct the name. There is no per-type visibility setting or owner reassignment control in the custom record list.</p>
+<p>Nyra logs object creation as <code>custom_object.created</code>, record creation as <code>custom_object_record.created</code> and renaming as <code>custom_object_record.updated</code>. These audit entries identify the actor and include the object label or record name.</p>
+
+<h2 id="ask">Use Ask Nyra with a record</h2>
+<p>Select the Nyra logo beside a record, or open <a href="guide.html#ask-nyra">Ask Nyra</a> and type <code>@</code> followed by the record name. Choose a match and confirm the selection at the top of the panel. The singular object label helps distinguish search results.</p>
+<p>For a custom record, Ask Nyra receives only its name. It can confirm the selected name. It cannot look up the building’s tenants, infer an owner from the list, or retrieve linked opportunities. Use the corresponding built-in record for questions about a sale.</p>
+
+<h2 id="limits">Current limits</h2>
+<ul>
+<li><strong>Number of objects and records.</strong> Nyra enforces no fixed count limit when creating types or records. Each list loads all its records at once. For a large directory, test with a representative list in a separate workspace before committing to this setup.</li>
+<li><strong>Fields.</strong> The record form accepts only a name. Admin → Fields does not add dates, amounts, picklists or required fields to a custom type.</li>
+<li><strong>Relationships.</strong> A custom record cannot link to an Account, Contact, Opportunity or another custom record. Matching a record name to an account name creates no connection. Lead conversion does not populate custom lists.</li>
+<li><strong>Changes and removal.</strong> The app provides no action to change the type’s labels or key, remove a type, delete a record or transfer ownership. Renaming an individual record is supported.</li>
+<li><strong>Automation.</strong> Custom objects have no workflow triggers or public API endpoints for managing their records. Use the <a href="api.html">API reference</a> to check which built-in operations are available.</li>
+</ul>
+
+<h2 id="troubleshoot">Troubleshooting</h2>
+<dl>
+<dt>I can see Objects in Deals but cannot create a type</dt>
+<dd>Deals lists the types already available. An Admin must open <strong>Admin → Objects</strong> to create a new one. If prompted to connect a database, check the <a href="deploy.html#troubleshoot">deployment settings</a> and sign in again.</dd>
+<dt>“An object with this key already exists.”</dt>
+<dd>Check the Key column under <strong>Admin → Objects</strong>. Reuse the existing type if it serves the same purpose. For a different type, choose a distinct key and label.</dd>
+<dt>The form rejects a name or key</dt>
+<dd>Check the <a href="#names">length and character rules</a>. A long display label can still use a short key. For example, <strong>North American service region</strong> can use <code>na_region</code>.</dd>
+<dt>The list says “No records yet.”</dt>
+<dd>You have opened a type with no entries. Select <strong>Add</strong> followed by its singular name. If the button is missing, check whether your role is Read-only.</dd>
+<dt>I can add a record but cannot edit another row</dt>
+<dd>Members only see <strong>Edit</strong> on records they own. Ask the creator, a Manager or an Admin to correct the entry.</dd>
+<dt>“Record not found or you cannot edit it.”</dt>
+<dd>Refresh the list and reopen the row from the correct object. If it remains unavailable, ask an admin to confirm your role and whether the record still exists.</dd>
+<dt>My saved link opens a missing page</dt>
+<dd>Open the object through <strong>Deals → Objects</strong> and copy the resulting address. Use the stored lowercase key on the correct workspace domain, even if the label has spaces or a different plural spelling.</dd>
+</dl>

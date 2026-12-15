@@ -33,7 +33,7 @@ header{border-bottom:1px solid var(--rule);background:var(--paper)}
 .brand small{padding-left:12px;margin-left:4px;border-left:1px solid var(--rule);font:500 .9375rem/1.4 system-ui;color:var(--quiet)}
 .bar nav{gap:4px;flex-wrap:wrap}
 .bar nav a,.bar button,.rail a,.rail h2{font:500 .875rem/20px system-ui}
-.bar nav a,.bar button{padding:8px 12px;border-radius:8px}
+.bar nav a,.bar button{padding:8px;border-radius:8px}
 .bar nav a:hover,.bar button:hover{background:var(--tint)}
 .bar nav a[aria-current]{background:var(--navy);color:var(--paper)}
 .bar button{display:none;border:1px solid var(--rule);background:transparent;color:inherit;cursor:pointer}
@@ -99,7 +99,7 @@ tbody tr:hover{background:var(--paper)}
 .filter input{display:block;background:var(--paper);border:1px solid #868990;border-radius:8px;padding:8px 12px;width:min(100%,512px);font:inherit;color:inherit}
 .filter output,footer{font-size:.875rem}
 footer{border-top:1px solid var(--rule);padding-block:24px}
-@media(max-width:1200px){
+@media(max-width:1240px){
   .bar{flex-wrap:wrap;padding-block:12px;min-height:64px}
   .bar button{display:block}
   .bar button[aria-expanded=false]:not([hidden])+nav{display:none}

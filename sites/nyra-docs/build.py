@@ -37,6 +37,7 @@ chapters = [
     ("index", "Overview", "Nyra CRM", "Follow a lead from the first conversation in Outreach to a closed opportunity in Deals. Your team and its AI agents work on the same records."),
     ("guide", "User guide", "Nyra user guide", "Start in Outreach with a new lead, plan your follow-up, and carry a qualified conversation into Deals."),
     ("relationships", "Relationships", "Record relationships", "Account → Contact → Opportunity: how Deals records nest, how leads convert, and where activity lives."),
+    ("objects", "Custom objects", "Custom objects", "Create a shared list in Deals, choose a permanent object key and check who can add or rename records."),
     ("deploy", "Self-host", "Self-host Nyra", "Set up your workspace, configure scheduled jobs and verify your deployment."),
     ("integrations", "Integrations", "Set up integrations", "Connect each vendor and verify its first run."),
     ("api", "API reference", "HTTP API reference", "Find the method, credentials and request format for each route on your CRM deployment."),
