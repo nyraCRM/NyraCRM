@@ -34,7 +34,7 @@ subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", str(ro
 spec = json.loads((root / "dist/openapi.json").read_text())
 chapter_sources = {"index": "overview", "guide": "guide"}
 chapters = [
-    ("index", "Overview", "Nyra", "An open-source, relationship-first CRM where people and their agents carry the same sale from first contact to closed deal."),
+    ("index", "Overview", "Nyra CRM", "Follow a lead from the first conversation in Outreach to a closed opportunity in Deals. Your team and its AI agents work on the same records."),
     ("guide", "User guide", "Nyra user guide", "Start in Outreach with a new lead, plan your follow-up, and carry a qualified conversation into Deals."),
     ("relationships", "Relationships", "Record relationships", "Account → Contact → Opportunity: how Deals records nest, how leads convert, and where activity lives."),
     ("deploy", "Self-host", "Self-host Nyra", "Set up your workspace, configure scheduled jobs and verify your deployment."),
@@ -60,7 +60,7 @@ for slug, label, title, intro in chapters:
                 description = operation.get("description")
                 note = f"<p>{escape(description)}</p>" if description else ""
                 operations.append(f'<details id="contract-{operation["operationId"]}"><summary>'
-                                  f'<code>{method.upper()} {path}</code> · {escape(operation["summary"])}</summary>'
+                                  f'<span class="method">{method.upper()}</span> <code>{path}</code> <span>{escape(operation["summary"])}</span></summary>'
                                   f'{note}{sample}<ul>{lines}</ul></details>')
         body = ('<h2 id="openapi">Integration contract</h2>'
                 '<p><a href="openapi.json" download>Download OpenAPI 3.1 JSON</a> and import it into an OpenAPI client. '
@@ -101,10 +101,10 @@ for slug, label, title, intro in chapters:
     filter_ui = ""
     if slug in ("api", "mcp"):
         noun = "endpoints" if slug == "api" else "tools"
-        filter_ui = f'<div class="filter" hidden><label for="query">Filter {noun}</label><input type="search" id="query" placeholder="Search by name or description"><output aria-live="polite"></output></div>'
+        filter_ui = f'<div class="filter" hidden><label for="query">Filter {noun}</label><input type="search" id="query" placeholder="Search {noun}"><output aria-live="polite"></output></div>'
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(intro)}"><link rel="icon" href="{asset}nyra-mark.svg"><link rel="stylesheet" href="{asset}docs.css"><title>{title} · Nyra Documentation</title><script src="{asset}docs.js" defer></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="{page_href(slug, "index")}"><img alt="" src="{asset}nyra-mark.svg">NYRA <small>Documentation</small></a><nav aria-label="Documentation">{nav}</nav></div></header>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="{page_href(slug, "index")}"><img alt="" src="{asset}nyra-mark.svg">NYRA <small>Documentation</small></a><button hidden aria-controls="chapters" aria-expanded="false">Chapters</button><nav id="chapters" aria-label="Documentation">{nav}</nav></div></header>
 <div class="layout"><aside class="rail"><h2>On this page</h2><nav aria-label="On this page">{contents}</nav></aside>
 <main id="main"><div class="mast"><h1>{title}</h1><p>{intro}</p></div>{filter_ui}<article>{body}</article></main></div><footer><span>Nyra Documentation</span><a href="#main">Back to top</a></footer></body></html>'''
     if slug == "index":
