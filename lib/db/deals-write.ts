@@ -16,6 +16,7 @@ import {
 } from "./schema";
 import { jsonbMerge } from "./jsonb-merge";
 import { emitWebhook } from "../webhooks/outbound";
+import { syncRecordToSupermemory } from "@/lib/supermemory/sync";
 import { ensureLeadSource } from "./reference";
 import { listStageRows } from "./opportunity-stages";
 
@@ -98,6 +99,7 @@ export async function createAccountRecord(
   // Outbound sync (lib/webhooks/outbound.ts) — voided, never awaited; see createLeadRecord's
   // comment in lib/db/leads-write.ts for the reasoning.
   void emitWebhook(db, "account", "created", row.id);
+  void syncRecordToSupermemory(db, "account", "created", row.id);
   return { id: row.id };
 }
 
@@ -128,6 +130,7 @@ export async function createContactRecord(
     })
     .returning();
   void emitWebhook(db, "contact", "created", row.id);
+  void syncRecordToSupermemory(db, "contact", "created", row.id);
   return { id: row.id };
 }
 
@@ -163,6 +166,7 @@ export async function createOpportunityRecord(
     await db.insert(opportunityContacts).values({ opportunityId: row.id, contactId: primary, isPrimary: true });
   }
   void emitWebhook(db, "opportunity", "created", row.id);
+  void syncRecordToSupermemory(db, "opportunity", "created", row.id);
   return { id: row.id };
 }
 
@@ -353,6 +357,7 @@ export async function updateAccountRecord(
   if (input.createdAt) set.createdAt = input.createdAt;
   await db.update(accounts).set(set).where(eq(accounts.id, id));
   void emitWebhook(db, "account", "updated", id);
+  void syncRecordToSupermemory(db, "account", "updated", id);
 }
 
 export async function updateContactRecord(
@@ -372,6 +377,7 @@ export async function updateContactRecord(
   if (input.createdAt) set.createdAt = input.createdAt;
   await db.update(contacts).set(set).where(eq(contacts.id, id));
   void emitWebhook(db, "contact", "updated", id);
+  void syncRecordToSupermemory(db, "contact", "updated", id);
 }
 
 export type MeddpiccInput = {
@@ -449,6 +455,7 @@ export async function updateOpportunityRecord(
   if (input.createdAt) set.createdAt = input.createdAt;
   await db.update(opportunities).set(set).where(eq(opportunities.id, id));
   void emitWebhook(db, "opportunity", "updated", id);
+  void syncRecordToSupermemory(db, "opportunity", "updated", id);
 }
 
 /** Reassign an account's owner and cascade to its whole book — every contact + opportunity moves

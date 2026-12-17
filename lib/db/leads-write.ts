@@ -9,6 +9,7 @@ import { normalizePhone } from "@/lib/leads/phone";
 import { addToBlacklist } from "./phone-blacklist";
 import { jsonbMerge } from "./jsonb-merge";
 import { emitWebhook } from "../webhooks/outbound";
+import { syncRecordToSupermemory } from "@/lib/supermemory/sync";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyPgDb = PgDatabase<any, any, any>;
@@ -105,6 +106,7 @@ export async function createLeadRecord(db: AnyPgDb, input: NewLeadInput): Promis
   // down must never slow down or fail the write that triggered it — emitWebhook swallows its own
   // errors and records them on the subscription row.
   void emitWebhook(db, "lead", "created", row.id);
+  void syncRecordToSupermemory(db, "lead", "created", row.id);
   return { id: row.id };
 }
 
@@ -181,6 +183,7 @@ export async function updateLeadRecord(db: AnyPgDb, id: string, input: UpdateLea
   if (input.doNotContact) await markLeadDoNotContact(db, id, { wasFlagged });
 
   void emitWebhook(db, "lead", "updated", id);
+  void syncRecordToSupermemory(db, "lead", "updated", id);
 }
 
 /** Auto-promotes a lead from "Open" to "Working" the moment any activity lands against it — a
@@ -211,6 +214,7 @@ export async function promoteLeadToWorking(db: AnyPgDb, leadId: string): Promise
     changedBy: null,
   });
   void emitWebhook(db, "lead", "updated", leadId);
+  void syncRecordToSupermemory(db, "lead", "updated", leadId);
 }
 
 /** Generic status-setter for the workflow engine's "set_status" action (M141,
@@ -243,6 +247,7 @@ export async function setLeadStatusFromWorkflow(db: AnyPgDb, leadId: string, sta
     changedBy,
   });
   void emitWebhook(db, "lead", "updated", leadId);
+  void syncRecordToSupermemory(db, "lead", "updated", leadId);
 }
 
 /** Flags a lead Do Not Contact and blacklists its phone number (M52) — called either when a call
@@ -327,6 +332,7 @@ export async function disqualifyLead(
     changedBy,
   });
   void emitWebhook(db, "lead", "updated", leadId);
+  void syncRecordToSupermemory(db, "lead", "updated", leadId);
 }
 
 /** Bulk owner reassignment — Mass Update (Leads list view's checkbox multi-select), mirrors

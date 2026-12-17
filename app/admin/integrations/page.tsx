@@ -19,7 +19,7 @@ const connectionMethods = [
 export default async function AdminIntegrationsPage() {
   await requireAdmin();
 
-  const [prospeoStatus, tregStatus, xeStatus, lushaStatus, pdlStatus, floqerStatus] = await Promise.all([credentialStatus("PROSPEO_KEY"), credentialStatus("TREG_KEY"), credentialStatus("XE_API_KEY"), credentialStatus("LUSHA_API_KEY"), credentialStatus("PDL_KEY"), credentialStatus("FLOQER_API_KEY")]);
+  const [prospeoStatus, tregStatus, xeStatus, lushaStatus, pdlStatus, floqerStatus, supermemoryStatus] = await Promise.all([credentialStatus("PROSPEO_KEY"), credentialStatus("TREG_KEY"), credentialStatus("XE_API_KEY"), credentialStatus("LUSHA_API_KEY"), credentialStatus("PDL_KEY"), credentialStatus("FLOQER_API_KEY"), credentialStatus("SUPERMEMORY_API_KEY")]);
   const groups = new Map<string, ReactNode[]>();
   function add(vendor: string, row: ReactNode) {
     const rows = groups.get(vendor) ?? [];
@@ -42,6 +42,7 @@ export default async function AdminIntegrationsPage() {
     );
   }
   add("Anthropic", <ServiceStatus key="ask-nyra" name="Ask Nyra" description="Send questions and permitted record details to Claude for read-only answers." status={await credentialStatus("ASK_NYRA_API_KEY")} credential="ASK_NYRA_API_KEY" />);
+  add("Supermemory", <ServiceStatus key="supermemory" name="Memory sync" description="Mirror leads, deals, accounts, contacts and manual timeline entries to Supermemory via the API." status={supermemoryStatus} credential="SUPERMEMORY_API_KEY" />);
   add("Prospeo", <ServiceStatus key="enrichment" name="Lead enrichment" description="Enrich contact and company details." status={prospeoStatus} credential="PROSPEO_KEY" />);
   add("Treg", <ServiceStatus key="enrichment" name="Person enrichment" description="Use Treg's Prospeo person enrichment route." status={tregStatus} credential="TREG_KEY" />);
   add("Lusha", <ServiceStatus key="enrichment" name="Lead enrichment" description="Enrich contact details." status={lushaStatus} credential="LUSHA_API_KEY" />);

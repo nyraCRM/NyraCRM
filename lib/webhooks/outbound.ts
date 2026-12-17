@@ -112,7 +112,7 @@ export function signPayload(secret: string, body: string): string {
 /** Receivers mostly can't do anything with a statusId UUID, so leads and opportunities carry
  *  their status/stage/source *labels* alongside the raw row — the one join that turns this from
  *  UUID soup into something a Notion database can map onto its own select fields. */
-async function fetchRecord(db: AnyPgDb, entity: WebhookEntity, id: string): Promise<Record<string, unknown> | null> {
+export async function fetchWebhookRecord(db: AnyPgDb, entity: WebhookEntity, id: string): Promise<Record<string, unknown> | null> {
   if (entity === "lead") {
     const [row] = await db
       .select({ lead: leads, status: leadStatuses.label, source: leadSources.label })
@@ -158,7 +158,7 @@ export async function emitWebhook(db: AnyPgDb, entity: WebhookEntity, action: "c
   }
   if (!subs.length) return;
 
-  const data = await fetchRecord(db, entity, id).catch(() => null);
+  const data = await fetchWebhookRecord(db, entity, id).catch(() => null);
   const body = JSON.stringify({ event, occurredAt: new Date().toISOString(), id, data });
 
   await Promise.all(

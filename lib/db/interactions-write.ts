@@ -12,6 +12,7 @@ import { promoteLeadToWorking, markLeadDoNotContact } from "./leads-write";
 import { mapCallOutcome, summarizeCallOutcome, CALL_OUTCOME_LABELS } from "../dialer/disposition";
 import { notifyIntegrations } from "../integrations/catalog";
 import { runFieldConditionWorkflowRules } from "./workflow-rules";
+import { syncInteractionToSupermemory } from "@/lib/supermemory/sync";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyPgDb = PgDatabase<any, any, any>;
@@ -117,6 +118,20 @@ export async function logManualInteraction(db: AnyPgDb, input: ManualActivityInp
       await notifyIntegrations((integration) => integration.callOutcome?.(db, leadId, kind));
     }
   }
+  void syncInteractionToSupermemory({
+    id: row.id,
+    channel: row.channel,
+    direction: row.direction,
+    kind: row.kind,
+    subject: row.subject,
+    body: row.body,
+    source: row.source,
+    leadId: row.leadId,
+    contactId: row.contactId,
+    accountId: row.accountId,
+    opportunityId: row.opportunityId,
+    occurredAt: row.occurredAt,
+  });
   return { id: row.id };
 }
 

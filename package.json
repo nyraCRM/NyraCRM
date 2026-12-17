@@ -29,7 +29,8 @@
     "webhooks:outbound-smoke": "tsx --tsconfig scripts/tsconfig.scripts.json scripts/outbound-webhook-smoke.ts",
     "outreach:smoke": "tsx --tsconfig scripts/tsconfig.scripts.json scripts/outreach-smoke.ts",
     "warm-leads:smoke": "tsx --tsconfig scripts/tsconfig.scripts.json scripts/warm-leads-smoke.ts",
-    "content:smoke": "tsx --tsconfig scripts/tsconfig.scripts.json scripts/content-smoke.ts"
+    "content:smoke": "tsx --tsconfig scripts/tsconfig.scripts.json scripts/content-smoke.ts",
+    "supermemory:smoke": "tsx --tsconfig scripts/tsconfig.scripts.json scripts/supermemory-smoke.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",
@@ -55,6 +56,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "shadcn": "^4.4.0",
+    "supermemory": "^5.1.3",
     "tailwind-merge": "^3.5.0",
     "telnyx": "^7.14.0",
     "twilio": "^6.0.2",

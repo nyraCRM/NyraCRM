@@ -1,3 +1,8 @@
+<h2 id="supermemory">Supermemory</h2>
+<p>In <strong>Admin → Integrations → Supermemory</strong>, save your Supermemory API key. The deployment needs <code>MAILBOX_TOKEN_KEY</code> to encrypt saved keys. Alternatively, set <code>SUPERMEMORY_API_KEY</code> on the server. A saved key takes priority.</p>
+<p>When a key is present, Nyra mirrors <strong>lead, account, contact, and opportunity</strong> creates and updates, plus <strong>manually logged</strong> timeline entries, into your Supermemory namespace (<code>SUPERMEMORY_NAMESPACE</code>, default <code>nyra_crm</code>) via the hosted API — not the Supermemory MCP connection. Sync is fire-and-forget so a Supermemory outage never blocks CRM writes. Lemlist, dialer, and other webhook-ingested activity is not mirrored yet unless you log it manually.</p>
+<p>Run <code>npm run supermemory:smoke</code> with your key set to verify add + search. Optional <code>SUPERMEMORY_DREAMING=instant</code> makes memories available sooner at an extra operation per document.</p>
+
 <h2 id="ask-nyra">Enable Ask Nyra</h2>
 <p>In <strong>Admin → Integrations → Anthropic</strong>, save a dedicated API key for Ask Nyra. The deployment needs <code>MAILBOX_TOKEN_KEY</code> to encrypt saved keys. Alternatively, set <code>ASK_NYRA_API_KEY</code> on the server. A saved key takes priority. To disable the connection, remove both keys.</p>
 <p>Ask Nyra uses <code>claude-haiku-4-5</code> by default. Set <code>ASK_NYRA_MODEL</code> to choose another Claude model that supports structured JSON responses. No external MCP key is required.</p>
