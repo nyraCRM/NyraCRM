@@ -16,7 +16,8 @@ export default async function OutreachDashboard() {
     getLeadsFunnel(),
     getLeadConversionTrend(),
   ]);
-  const needToday = tasks.filter((t) => !t.done && (t.bucket === "today" || t.bucket === "over")).slice(0, 4);
+  const dueTasks = tasks.filter((t) => !t.done && (t.bucket === "today" || t.bucket === "over"));
+  const needToday = dueTasks.slice(0, 4);
 
   // Lead funnel's own terminal ("Converted") and per-stage dropped ("Disqualified") buckets
   // already carry everything the stats panel needs — no separate lead-list fetch required, same
@@ -28,8 +29,8 @@ export default async function OutreachDashboard() {
   const conversionRate = converted + disqualified > 0 ? Math.round((converted / (converted + disqualified)) * 100) : 0;
 
   return (
-    <>
-      <Hero lead="Outreach" actions={<IntegrationActions slot="dashboard" />} />
+    <div className="dashboard-page">
+      <Hero lead="Outreach" stats={<><b>{active}</b> active leads <span className="sep">·</span> <b>{converted}</b> converted <span className="sep">·</span> <b>{dueTasks.length}</b> tasks needing attention</>} actions={<IntegrationActions slot="dashboard" />} />
 
 
       <div className="dashboard-grid">
@@ -67,6 +68,6 @@ export default async function OutreachDashboard() {
           <ActiveLeadsByStatus statusStages={leadFunnel.stages.filter((s) => s.label !== "Converted")} />
         </div>
       </div>
-    </>
+    </div>
   );
 }

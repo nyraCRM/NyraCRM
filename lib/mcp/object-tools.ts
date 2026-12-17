@@ -1,55 +1,27 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { and, asc, getTableColumns, isNull, sql, type SQL } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { ToolContext } from "./context";
-import {
-  CRM_OBJECTS, crmFields, crmRecordScope, loadObjectAccess, mayReadField, mayReadObject, objectNames,
-  type CrmObject, type ObjectSpec,
-} from "./object-access";
+import { objectNames } from "./object-access";
+import { createObjectReader } from "./object-reader";
 
 const object = z.enum(objectNames);
 const read = { readOnlyHint: true };
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data) }] });
 
-export function registerObjectTools(server: McpServer, { db, actor }: ToolContext) {
-  async function access() {
-    const user = await actor();
-    if (!user.id) throw new Error("Connect using an active CRM user.");
-    return { user: { id: user.id, role: user.role }, policies: await loadObjectAccess(db) };
-  }
-
-  async function visibleFields(name: CrmObject) {
-    const { user, policies } = await access();
-    const policy = policies[name];
-    if (!mayReadObject(name, user.role, policy)) throw new Error("Your role cannot read this CRM object.");
-    const fields = (await crmFields(db, name)).filter((field) => mayReadField(field, user.role, policy));
-    return { user, fields };
-  }
-
+export function registerObjectTools(server: McpServer, context: ToolContext) {
+  const reader = createObjectReader(context);
   server.registerTool("list_crm_objects", {
     title: "List available CRM objects",
     description: "List business objects the current role may read. Use describe_crm_object to discover visible fields.",
     annotations: read,
-  }, async () => {
-    const { user, policies } = await access();
-    return json({ objects: objectNames.filter((name) => mayReadObject(name, user.role, policies[name])) });
-  });
+  }, async () => json(await reader.listObjects()));
 
   server.registerTool("describe_crm_object", {
     title: "Describe CRM object fields",
     description: "Discover fields available to the current role, including admin-defined custom fields. Use the field names to select or filter records.",
     inputSchema: { object },
     annotations: read,
-  }, async ({ object }) => {
-    const { fields } = await visibleFields(object);
-    const names = new Set(fields.map((field) => field.name));
-    return json({
-      object,
-      identity_fields: CRM_OBJECTS[object].key.filter((name) => names.has(name)),
-      fields: fields.map(({ name, type, label }) => ({ name, type, label })),
-    });
-  });
+  }, async ({ object }) => json(await reader.describeObject(object)));
 
   server.registerTool("list_crm_records", {
     title: "Read CRM records",
@@ -61,42 +33,17 @@ export function registerObjectTools(server: McpServer, { db, actor }: ToolContex
         field: z.string(), equals: z.union([z.string(), z.number(), z.boolean(), z.null()]),
       })).max(12).optional(),
       limit: z.number().int().min(1).max(100).default(20),
-      offset: z.number().int().min(0).max(100000).default(0),
+      offset: z.number().int().min(0).max(2147483647).default(0),
     },
     annotations: read,
-  }, async ({ object, fields: requested, filters, limit, offset }) => {
-    const { user, fields } = await visibleFields(object);
-    if (!fields.length) throw new Error("Your role has no readable fields on this object.");
-    const spec: ObjectSpec = CRM_OBJECTS[object];
-    const columns = getTableColumns(spec.table);
-    const byName = new Map(fields.map((field) => [field.name, field]));
-    const selectField = (name: string) => {
-      const field = byName.get(name);
-      if (!field) throw new Error(`Field "${name}" is unavailable. Use describe_crm_object.`);
-      return field;
-    };
-    const selection: Record<string, AnyPgColumn | SQL> = Object.fromEntries(
-      (requested ?? fields.map((field) => field.name)).map((name) => {
-        const field = selectField(name);
-        return [name, field.column ?? sql`${columns.customFields} -> ${field.customKey}`];
-      }),
-    );
-    const conditions = crmRecordScope(object, user.role, user.id);
-    for (const { field: name, equals } of filters ?? []) {
-      const field = selectField(name);
-      if (field.column) {
-        conditions.push(equals === null ? isNull(field.column) : sql`${field.column}::text = ${String(equals)}`);
-      } else {
-        const value = sql`${columns.customFields} -> ${field.customKey}`;
-        conditions.push(equals === null
-          ? sql`(${value} is null or ${value} = 'null'::jsonb)`
-          : sql`${value} = ${JSON.stringify(equals)}::jsonb`);
-      }
-    }
-    const rows = await db.select(selection).from(spec.table).where(and(...conditions))
-      .orderBy(...spec.key.map((name) => asc(columns[name]))).limit(limit + 1).offset(offset);
-    return json({ object, records: rows.slice(0, limit), next_offset: rows.length > limit ? offset + limit : null });
-  });
+  }, async (input) => json(await reader.listRecords(input)));
+
+  server.registerTool("report_crm_counts", {
+    title: "Count CRM records by field",
+    description: "Count visible records grouped by one visible field. Use next_offset to fetch further groups.",
+    inputSchema: { object, group_by: z.string().min(1), filters: z.array(z.object({ field: z.string(), equals: z.union([z.string(), z.number(), z.boolean(), z.null()]) })).max(12).optional(), offset: z.number().int().min(0).max(2147483647).default(0) },
+    annotations: read,
+  }, async ({ object, group_by, filters, offset }) => json(await reader.reportCounts(object, group_by, filters, offset)));
 }
 
 export function withLegacyAccessCheck(server: McpServer, check: (name: string) => Promise<void>): McpServer {

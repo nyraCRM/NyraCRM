@@ -43,7 +43,7 @@ export default async function DealsDashboard() {
     .slice(0, 5);
 
   return (
-    <>
+    <div className="dashboard-page">
       <Hero
         lead="Deals dashboard"
         stats={
@@ -162,6 +162,6 @@ export default async function DealsDashboard() {
           </table>
         </div>
       </div>
-    </>
+    </div>
   );
 }

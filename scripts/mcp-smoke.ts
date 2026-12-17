@@ -22,11 +22,12 @@ import { seedReference } from "../lib/db/seed";
 import { objectNames, storeObjectAccess } from "../lib/mcp/object-access";
 import { registerGtmTools } from "../lib/mcp/tools";
 import { createMcpKey, verifyMcpKey, revokeMcpKey, listMcpKeys } from "../lib/mcp/keys";
+import { handleCrmQuery } from "../lib/mcp/http-query";
 
 const ACTOR = "admin@example.com"; // seeded by seedReference (SEED_USERS, lib/db/seed.ts)
 
 const EXPECTED_TOOLS = [
-  "add_lead", "add_lemlist_note", "add_sequence_step", "check_lemlist_unsubscribe", "complete_lemlist_task", "complete_my_task", "create_campaign", "create_custom_field", "create_follow_up_task", "create_lemlist_task", "create_rule", "delete_lead", "delete_rule", "describe_crm_object", "disqualify_lead", "duplicate_campaign", "enrich_person", "enroll_in_engine_sequence", "find_leads", "get_call_transcript", "get_campaign", "get_campaign_sequence", "get_engine_sequence", "get_enrichment", "get_lead_activity", "get_lead_engine_sequences", "get_lemlist_contact", "get_lemlist_conversation", "get_lemlist_lead", "get_lemlist_workspace", "list_calls", "list_campaigns", "list_crm_objects", "list_crm_records", "list_disqualify_reasons", "list_engine_sequences", "list_lead_fields", "list_lead_research", "list_lead_statuses", "list_lemlist_inbox", "list_lemlist_tasks", "list_message_templates", "list_my_opportunities", "list_my_tasks", "list_rules", "list_signals", "mark_signals", "pause_campaign", "pause_lemlist_lead", "reassign_leads", "rename_campaign", "resume_lemlist_lead", "save_lead_research", "search_lemlist_contacts", "search_people_database", "send_lemlist_message", "set_lead_status", "set_lemlist_lead_interest", "start_campaign", "stop_engine_enrollment", "unsubscribe_in_lemlist", "update_lead", "update_rule", "update_sequence_step",
+  "add_lead", "add_lemlist_note", "add_sequence_step", "check_lemlist_unsubscribe", "complete_lemlist_task", "complete_my_task", "create_campaign", "create_custom_field", "create_follow_up_task", "create_lemlist_task", "create_rule", "delete_lead", "delete_rule", "describe_crm_object", "disqualify_lead", "duplicate_campaign", "enrich_person", "enroll_in_engine_sequence", "find_leads", "get_call_transcript", "get_campaign", "get_campaign_sequence", "get_engine_sequence", "get_enrichment", "get_lead_activity", "get_lead_engine_sequences", "get_lemlist_contact", "get_lemlist_conversation", "get_lemlist_lead", "get_lemlist_workspace", "list_calls", "list_campaigns", "list_crm_objects", "list_crm_records", "list_disqualify_reasons", "list_engine_sequences", "list_lead_fields", "list_lead_research", "list_lead_statuses", "list_lemlist_inbox", "list_lemlist_tasks", "list_message_templates", "list_my_opportunities", "list_my_tasks", "list_rules", "list_signals", "mark_signals", "pause_campaign", "pause_lemlist_lead", "reassign_leads", "rename_campaign", "report_crm_counts", "resume_lemlist_lead", "save_lead_research", "search_lemlist_contacts", "search_people_database", "send_lemlist_message", "set_lead_status", "set_lemlist_lead_interest", "start_campaign", "stop_engine_enrollment", "unsubscribe_in_lemlist", "update_lead", "update_rule", "update_sequence_step",
 ];
 
 type ToolResult = { isError?: boolean; content: { type: string; text?: string }[] };
@@ -107,7 +108,7 @@ async function main() {
   console.log("✓ rep tasks and pipeline stay scoped to the connected user");
 
   const newObject = "custom_field_definitions";
-  assert.deepEqual((await ok("list_crm_objects")).objects, objectNames.filter((name) => name !== newObject));
+  assert.deepEqual((await ok("list_crm_objects")).objects, objectNames.filter((name) => ![newObject, "custom_object_types", "custom_object_records"].includes(name)));
   await fails("describe_crm_object", { object: newObject }, /cannot read/);
   await fails("list_crm_records", { object: newObject }, /cannot read/);
   await assert.rejects(storeObjectAccess(db, newObject, { minRole: "Admin", fields: {} }, rep.id), /Choose all MCP permissions/);
@@ -115,12 +116,23 @@ async function main() {
     minRole: "Admin", createRole: "Disabled", editRole: "Disabled", deleteRole: "Disabled",
     fields: {}, reviewed: true,
   }, rep.id);
+  for (const name of ["custom_object_types", "custom_object_records"] as const) {
+    await storeObjectAccess(db, name, { minRole: "Read-only", createRole: "Disabled", editRole: "Disabled", deleteRole: "Disabled", fields: {}, reviewed: true }, rep.id);
+  }
   assert.deepEqual((await ok("list_crm_objects")).objects, objectNames);
   for (const object of objectNames) {
     const catalog = await ok("describe_crm_object", { object });
     assert.ok(catalog.fields.length && catalog.identity_fields.length, object);
     await ok("list_crm_records", { object, limit: 1 });
   }
+  const [customType] = await db.insert(schema.customObjects).values({ key: "smoke_custom", singularLabel: "Smoke", pluralLabel: "Smokes" }).returning();
+  await db.insert(schema.customObjectRecords).values({ objectId: customType.id, name: "Custom smoke", customFields: { secret: "test" } });
+  assert.ok((await ok("describe_crm_object", { object: "custom_object_records" })).fields.some((field: { name: string }) => field.name === "custom.secret"));
+  await storeObjectAccess(db, "custom_object_records", { minRole: "Read-only", createRole: "Disabled", editRole: "Disabled", deleteRole: "Disabled", fields: { "custom.secret": "Manager" }, reviewed: true }, rep.id);
+  await db.update(users).set({ role: "Member" }).where(eq(users.id, rep.id));
+  await fails("list_crm_records", { object: "custom_object_records", fields: ["custom.secret"] }, /unavailable/);
+  await fails("report_crm_counts", { object: "custom_object_records", group_by: "custom.secret" }, /unavailable/);
+  await db.update(users).set({ role: "Admin" }).where(eq(users.id, rep.id));
   const userFields = (await ok("describe_crm_object", { object: "users" })).fields.map((field: { name: string }) => field.name);
   assert.ok(!userFields.includes("passwordHash") && !userFields.includes("googleSub"));
   await fails("list_crm_records", { object: "sending_accounts", fields: ["refreshTokenEnc"] }, /unavailable/);
@@ -140,6 +152,12 @@ async function main() {
   assert.ok(!Object.hasOwn(restrictedAccount.records[0], "custom.mcp_sector"));
   await fails("list_crm_records", accountLookup, /unavailable/);
   await fails("list_crm_records", { object: "accounts", filters: [{ field: "custom.mcp_sector", equals: "Software" }] }, /unavailable/);
+  await fails("report_crm_counts", { object: "accounts", group_by: "custom.mcp_sector" }, /unavailable/);
+  await fails("report_crm_counts", { object: "accounts", group_by: "name", filters: [{ field: "custom.mcp_sector", equals: "Software" }] }, /unavailable/);
+  const counts = await ok("report_crm_counts", { object: "accounts", group_by: "name" });
+  assert.ok(counts.groups.some((group: { value: string; count: number }) => group.value === "MCP Smoke Account" && group.count === 1));
+  assert.equal((await ok("report_crm_counts", { object: "accounts", group_by: "name", filters: [{ field: "name", equals: "MCP Smoke Account" }] })).groups.length, 1);
+  assert.equal(counts.next_offset, null);
   await fails("list_my_opportunities", {}, /MCP access restriction on accounts/);
   await ok("find_leads");
   await ok("list_my_tasks");
@@ -389,6 +407,25 @@ async function main() {
   // what it may do, and trusts registerGtmTools to make a read key physically unable to reach a
   // write tool. Both are asserted here because both are security boundaries, not conveniences.
   const minted = await createMcpKey(db, { name: "Smoke agent", userEmail: ACTOR, scope: "read" }, null);
+  const apiQuery = (body: unknown, key = minted.key) => handleCrmQuery(new Request("https://example.test/api/v1/query", {
+    method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body),
+  }), db);
+  assert.equal((await apiQuery({ operation: "objects" }, "invalid")).status, 401);
+  assert.equal((await apiQuery({ operation: "invalid" })).status, 400);
+  assert.ok((await (await apiQuery({ operation: "objects" })).json()).objects.includes("accounts"));
+  assert.ok((await (await apiQuery({ operation: "count_by", object: "accounts", group_by: "name" })).json()).groups.some((group: { value: string }) => group.value === "MCP Smoke Account"));
+  await db.insert(schema.accounts).values(Array.from({ length: 101 }, (_, i) => ({ name: `Pagination ${i.toString().padStart(3, "0")}` })));
+  const firstPage = await (await apiQuery({ operation: "count_by", object: "accounts", group_by: "name" })).json();
+  assert.equal(firstPage.groups.length, 100);
+  assert.equal(firstPage.next_offset, 100);
+  const secondPage = await (await apiQuery({ operation: "count_by", object: "accounts", group_by: "name", offset: firstPage.next_offset })).json();
+  assert.ok(secondPage.groups.length > 0);
+  assert.equal(secondPage.next_offset, null);
+  await storeObjectAccess(db, "accounts", { minRole: "Read-only", fields: { "custom.mcp_sector": "Manager" } }, actorRow.id);
+  await db.update(users).set({ role: "Member" }).where(eq(users.id, actorRow.id));
+  assert.equal((await apiQuery({ operation: "count_by", object: "accounts", group_by: "custom.mcp_sector" })).status, 403);
+  await db.update(users).set({ role: "Admin" }).where(eq(users.id, actorRow.id));
+  assert.equal((await apiQuery({ operation: "count_by", object: "accounts", group_by: "custom.mcp_sector" })).status, 200);
   assert.match(minted.key, /^gtm_[0-9a-f]{48}$/, `minted key has the wrong shape: ${minted.key.slice(0, 8)}…`);
   assert.equal(minted.scope, "read");
 
@@ -414,6 +451,7 @@ async function main() {
   await db.update(users).set({ active: true }).where(eq(users.id, actorRow.id));
 
   await revokeMcpKey(db, minted.id);
+  assert.equal((await apiQuery({ operation: "objects" })).status, 401);
   assert.equal(await verifyMcpKey(db, minted.key), null, "a revoked key must stop verifying immediately");
   console.log("✓ orphan key refused; revoked key stops verifying");
 
@@ -430,7 +468,7 @@ async function main() {
   const readTools = (await readClient.listTools()).tools.map((t) => t.name).sort();
   assert.deepEqual(
     readTools,
-    ["check_lemlist_unsubscribe", "describe_crm_object", "find_leads", "get_call_transcript", "get_campaign", "get_campaign_sequence", "get_engine_sequence", "get_enrichment", "get_lead_activity", "get_lead_engine_sequences", "get_lemlist_contact", "get_lemlist_conversation", "get_lemlist_lead", "get_lemlist_workspace", "list_calls", "list_campaigns", "list_crm_objects", "list_crm_records", "list_disqualify_reasons", "list_engine_sequences", "list_lead_fields", "list_lead_research", "list_lead_statuses", "list_lemlist_inbox", "list_lemlist_tasks", "list_message_templates", "list_my_opportunities", "list_my_tasks", "list_rules", "list_signals", "search_lemlist_contacts", "search_people_database"],
+    ["check_lemlist_unsubscribe", "describe_crm_object", "find_leads", "get_call_transcript", "get_campaign", "get_campaign_sequence", "get_engine_sequence", "get_enrichment", "get_lead_activity", "get_lead_engine_sequences", "get_lemlist_contact", "get_lemlist_conversation", "get_lemlist_lead", "get_lemlist_workspace", "list_calls", "list_campaigns", "list_crm_objects", "list_crm_records", "list_disqualify_reasons", "list_engine_sequences", "list_lead_fields", "list_lead_research", "list_lead_statuses", "list_lemlist_inbox", "list_lemlist_tasks", "list_message_templates", "list_my_opportunities", "list_my_tasks", "list_rules", "list_signals", "report_crm_counts", "search_lemlist_contacts", "search_people_database"],
     `read scope exposed unexpected tools: ${readTools.join(", ")}`
   );
   for (const w of ["create_custom_field", "create_follow_up_task", "complete_my_task", "add_lead", "update_lead", "set_lead_status", "disqualify_lead", "reassign_leads", "delete_lead", "create_rule", "update_rule", "delete_rule", "start_campaign", "pause_campaign", "create_campaign"]) {

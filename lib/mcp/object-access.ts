@@ -64,6 +64,8 @@ const previouslyAvailableObjects = {
 export const CRM_OBJECTS = {
   ...previouslyAvailableObjects,
   custom_field_definitions: { table: schema.customFieldDefs, key: ["id"], floor: "Admin" },
+  custom_object_types: { table: schema.customObjects, key: ["id"] },
+  custom_object_records: { table: schema.customObjectRecords, key: ["id"] },
 } satisfies Record<string, ObjectSpec>;
 
 export type CrmObject = keyof typeof CRM_OBJECTS;
@@ -142,7 +144,7 @@ export async function crmFields(db: Db, object: CrmObject) {
   const columns = columnsFor(spec);
   const fields: { name: string; type: string; label: string; minRole: Role; column?: AnyPgColumn; customKey?: string }[] =
     Object.entries(columns).map(([name, column]) => ({ name, type: column.dataType, label: name, minRole: "Read-only", column }));
-  if (!spec.customType) return fields;
+  if (!spec.customType && object !== "custom_object_records") return fields;
   const source = getTableColumns(spec.table);
   const [defs, discovered] = await Promise.all([
     db.select({ key: schema.customFieldDefs.key, fieldType: schema.customFieldDefs.fieldType, entityTypes: schema.customFieldDefs.entityTypes,
@@ -151,9 +153,9 @@ export async function crmFields(db: Db, object: CrmObject) {
       key: sql<string>`jsonb_object_keys(case when jsonb_typeof(${source.customFields}) = 'object' then ${source.customFields} else '{}'::jsonb end)`,
     }).from(spec.table).where(source.deletedAt ? sql`${source.deletedAt} is null` : undefined),
   ]);
-  const definedKeys = new Set(defs.map((def) => def.key));
+  const definedKeys = new Set(spec.customType ? defs.map((def) => def.key) : []);
   for (const def of defs) {
-    if (!def.entityTypes.includes(spec.customType)) continue;
+    if (!spec.customType || !def.entityTypes.includes(spec.customType)) continue;
     fields.push({ name: "custom." + def.key, type: def.fieldType, label: def.label, minRole: z.enum(ROLES).parse(def.minRole ?? "Read-only"), customKey: def.key });
   }
   for (const { key } of discovered.sort((left, right) => left.key.localeCompare(right.key))) {

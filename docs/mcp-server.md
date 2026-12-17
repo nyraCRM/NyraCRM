@@ -91,11 +91,20 @@ The object and field minimums both apply to reads. Mutations also require read a
 - `list_crm_objects` returns the business objects available to the connected user's role.
 - `describe_crm_object` lists field names and types, including custom fields configured in Admin → Fields and imported custom keys. Custom field paths use `custom.<key>`.
 - `list_crm_records` returns all visible fields by default. It accepts an explicit field projection and exact-match filters. Follow relationship IDs with a filter on the related object's ID. Use `next_offset` for additional pages.
+- `report_crm_counts` groups visible records by one visible field and returns counts, with `next_offset` for more than 100 groups. It accepts `object`, `group_by` and optional exact-match `filters` and `offset`.
 - `create_custom_field` lets an active Admin using a write-scoped key create a field for leads, accounts, contacts, opportunities, products, or documents. For example: `{"label":"Buying priority","field_type":"select","entity_types":["lead"],"options":["High","Low"]}`. It returns the definition and generated key, and records the creation in the audit log. Use `describe_crm_object` to discover the resulting `custom.<key>` path. Field dependencies and dynamic logic can be configured in Admin → Fields.
 
 For example, read open opportunity data for a known record using `{"object":"opportunities","fields":["id","name","nextStep"],"filters":[{"field":"id","equals":"OPPORTUNITY_ID"}]}` as the tool arguments. Hidden fields cannot be selected or filtered on.
 
 This catalog covers stored business fields. Authentication secrets, tokens, and internal provider payloads are outside the catalog. Derived UI displays are not stored fields. Role changes apply to subsequent tool calls. Nyra blocks affected specialized tools where their bundled results cannot honor the object or field rules. The generic surface is read-only, and write operations use dedicated tools with their existing validation and workflows.
+
+## Read-only HTTP query API
+
+Existing active MCP keys also authenticate `POST /api/v1/query` using the same bearer or `X-API-Key` headers. The endpoint applies the key user's current MCP object and field policies; both read and write keys can read, but it does not perform writes. Revoke an existing key if it should no longer be used with either interface.
+
+Send JSON such as `{"operation":"objects"}`, `{"operation":"describe","object":"opportunities"}`, `{"operation":"records","object":"opportunities","fields":["id","name"],"limit":20}`, or `{"operation":"count_by","object":"opportunities","group_by":"stageId"}`. Record reads and counts accept exact-match `filters` and use `next_offset` for pagination. Each grouped report returns at most 100 groups per page.
+
+Custom object types and records are separate catalog objects requiring admin review. Their discovered `custom.<key>` fields share one policy across all custom object types. The API does not yet provide arbitrary joins, numeric aggregates, saved reports or every CRM data model.
 
 ## Tools
 
